@@ -29,6 +29,12 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 
 The request editor supports method, URL, params, headers, auth (bearer, basic, API key, OAuth2 client credentials), body (JSON, form, multipart, raw, GraphQL), scripts, tests, and extracts.
 
+![Collections tree and request editor](packages/vscode/media/screenshots/tree-and-editor.png)
+
+![Request response viewer](packages/vscode/media/screenshots/request-response.png)
+
+![Collection run results](packages/vscode/media/screenshots/collection-results.png)
+
 ## Cursor, Windsurf, and VSCodium
 
 Cursor installs extensions from Open VSX and can also install a `.vsix` directly.

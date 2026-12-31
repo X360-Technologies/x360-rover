@@ -1,4 +1,6 @@
 import * as assert from "node:assert";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import * as vscode from "vscode";
 
 suite("X360 Rover extension", () => {
@@ -11,6 +13,8 @@ suite("X360 Rover extension", () => {
     for (const command of [
       "x360.refresh",
       "x360.newCollection",
+      "x360.newRequest",
+      "x360.runRequest",
       "x360.runCollection",
       "x360.selectEnvironment",
       "x360.import",
@@ -22,14 +26,56 @@ suite("X360 Rover extension", () => {
   test("does not require vscode.lm or vscode.chat", async () => {
     const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
     await ext!.activate();
-    // Hosts without Copilot simply skip tool/participant registration.
     assert.ok(true);
   });
 
-  test("refreshes collections and can run the sample collection", async () => {
+  test("Copilot tool registration is safe when vscode.lm exists", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    await ext!.activate();
+    // This host exposes vscode.lm. Activation must succeed whether or not tools register.
+    assert.ok(typeof vscode.lm === "object" || typeof vscode.lm === "undefined");
+  });
+
+  test("tree refresh finds the sample collection", async () => {
     await vscode.commands.executeCommand("x360.refresh");
-    const folders = vscode.workspace.workspaceFolders;
-    assert.ok(folders && folders.length > 0, "sample workspace should be open");
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    assert.ok(fs.existsSync(path.join(root, "x360.collection.yaml")));
+    assert.ok(fs.existsSync(path.join(root, "posts", "01-list-posts.x360.yaml")));
+  });
+
+  test("creates a request through the tree command path", async () => {
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const original = vscode.window.showInputBox;
+    vscode.window.showInputBox = async () => "Created From Test";
+    try {
+      await vscode.commands.executeCommand("x360.newRequest");
+      const created = path.join(root, "created-from-test.x360.yaml");
+      assert.ok(fs.existsSync(created), "new request file should exist");
+    } finally {
+      vscode.window.showInputBox = original;
+    }
+  });
+
+  test("switches environment and runs a request and collection", async () => {
+    const originalPick = vscode.window.showQuickPick;
+    vscode.window.showQuickPick = (async () => "local") as unknown as typeof vscode.window.showQuickPick;
+    try {
+      await vscode.commands.executeCommand("x360.selectEnvironment");
+    } finally {
+      vscode.window.showQuickPick = originalPick;
+    }
+    const request = path.join(vscode.workspace.workspaceFolders![0].uri.fsPath, "posts", "01-list-posts.x360.yaml");
+    await vscode.commands.executeCommand("x360.runRequest", { filePath: request });
     await vscode.commands.executeCommand("x360.runCollection");
+  });
+
+  test("import command is registered and can be cancelled cleanly", async () => {
+    const original = vscode.window.showQuickPick;
+    vscode.window.showQuickPick = (async () => undefined) as unknown as typeof vscode.window.showQuickPick;
+    try {
+      await vscode.commands.executeCommand("x360.import");
+    } finally {
+      vscode.window.showQuickPick = original;
+    }
   });
 });

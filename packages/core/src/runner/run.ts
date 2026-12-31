@@ -18,6 +18,7 @@ import { defaultDotenvPaths, loadDotenvFiles } from "../vars/dotenv.js";
 import {
   collectSecretValues,
   interpolate,
+  maskResultSecrets,
   maskSecrets,
   type ResolveContext,
 } from "../vars/resolve.js";
@@ -263,41 +264,43 @@ async function executeRequest(
     const passed = !failedAssert;
     const maskedLogs = logs.map((l) => maskSecrets(l, secretValues()));
 
-    return {
-      name: data.name,
-      relativePath: loaded.relativePath,
-      method: prepared.method,
-      url: maskSecrets(prepared.url, secretValues()),
-      status: response.status,
-      timeMs: Date.now() - started,
-      passed,
-      error: failedAssert ? "One or more assertions failed" : undefined,
-      assertions,
-      extracts,
-      requestHeaders: maskHeaders(prepared.headers, secretValues()),
-      response: {
-        ...response,
-        bodyText: maskSecrets(response.bodyText, secretValues()),
-        headers: maskHeaders(response.headers, secretValues()),
+    return maskResultSecrets(
+      {
+        name: data.name,
+        relativePath: loaded.relativePath,
+        method: prepared.method,
+        url: prepared.url,
+        status: response.status,
+        timeMs: Date.now() - started,
+        passed,
+        error: failedAssert ? "One or more assertions failed" : undefined,
+        assertions,
+        extracts,
+        requestHeaders: maskHeaders(prepared.headers, secretValues()),
+        response: {
+          ...response,
+          headers: maskHeaders(response.headers, secretValues()),
+        },
+        logs: maskedLogs,
       },
-      logs: maskedLogs,
-    };
+      secretValues(),
+    );
   } catch (err) {
-    return {
-      name: data.name,
-      relativePath: loaded.relativePath,
-      method: data.request.method,
-      url: maskSecrets(data.request.url, secretValues()),
-      timeMs: Date.now() - started,
-      passed: false,
-      error: maskSecrets(
-        err instanceof Error ? `${err.message}${err.stack ? `\n${err.stack}` : ""}` : String(err),
-        secretValues(),
-      ),
-      assertions,
-      extracts,
-      logs: logs.map((l) => maskSecrets(l, secretValues())),
-    };
+    return maskResultSecrets(
+      {
+        name: data.name,
+        relativePath: loaded.relativePath,
+        method: data.request.method,
+        url: data.request.url,
+        timeMs: Date.now() - started,
+        passed: false,
+        error: err instanceof Error ? `${err.message}${err.stack ? `\n${err.stack}` : ""}` : String(err),
+        assertions,
+        extracts,
+        logs,
+      },
+      secretValues(),
+    );
   }
 }
 

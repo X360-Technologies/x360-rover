@@ -98,12 +98,12 @@ export async function startMcpServer(): Promise<void> {
     } catch {
       continue;
     }
-    const response = await handle(msg);
+    const response = await handleMcpMessage(msg);
     if (response) process.stdout.write(JSON.stringify(response) + "\n");
   }
 }
 
-async function handle(msg: JsonRpc): Promise<unknown> {
+export async function handleMcpMessage(msg: JsonRpc): Promise<unknown> {
   if (!msg.method) return undefined;
   if (msg.method === "notifications/initialized" || msg.method.startsWith("notifications/")) {
     return undefined;

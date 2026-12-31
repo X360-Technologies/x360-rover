@@ -102,3 +102,8 @@ export function maskSecrets(text: string, secretValues: string[]): string {
 export function maskUnknownSecretsInObject<T>(value: T, secretValues: string[]): T {
   return JSON.parse(maskSecrets(JSON.stringify(value), secretValues)) as T;
 }
+
+export function maskResultSecrets<T>(value: T, secretValues: string[]): T {
+  if (!secretValues.length) return value;
+  return maskUnknownSecretsInObject(value, secretValues);
+}

@@ -25,7 +25,7 @@
     "build": "npm run build -w @x360ai/rover-core && npm run build -w @x360ai/rover && npm run build -w x360-rover",
     "lint": "npm run build -w @x360ai/rover-core && npm run lint -w @x360ai/rover-core && npm run lint -w @x360ai/rover && npm run lint -w x360-rover",
     "test": "npm run build -w @x360ai/rover-core && npm run test -w @x360ai/rover-core && npm run build -w @x360ai/rover && npm run test -w @x360ai/rover",
-    "test:coverage": "npm run test:coverage -w @x360ai/rover-core",
+    "test:coverage": "npm run test:coverage -w @x360ai/rover-core && npm run build -w @x360ai/rover && npm run test:coverage -w @x360ai/rover",
     "test:e2e": "node scripts/e2e-sample.mjs",
     "package:vsix": "npm run package -w x360-rover",
     "test:vscode": "npm run test -w x360-rover"

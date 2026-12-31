@@ -22,6 +22,16 @@ import { startMcpServer } from "./mcp.js";
 
 const program = new Command();
 
+class CliExit extends Error {
+  constructor(public readonly code: number) {
+    super(`exit:${code}`);
+  }
+}
+
+function exit(code: number): never {
+  throw new CliExit(code);
+}
+
 program
   .name("x360-rover")
   .description("X360 Rover — a rover that explores your APIs and reports back. `x360` is a short alias.")
@@ -65,7 +75,7 @@ program
     });
     if (!license.ok) {
       console.error(license.reason);
-      process.exit(2);
+      exit(2);
     }
     if (license.grace && license.reason) {
       console.error(`WARNING: ${license.reason}`);
@@ -117,10 +127,11 @@ program
       const written = writeReports(summary, reporters, outDir);
       if (written.consoleText) console.log(written.consoleText);
       for (const file of written.files) console.error(`Wrote ${file}`);
-      process.exit(summary.failed > 0 ? 1 : 0);
+      exit(summary.failed > 0 ? 1 : 0);
     } catch (err) {
+      if (err instanceof CliExit) throw err;
       console.error(err instanceof Error ? err.message : String(err));
-      process.exit(1);
+      exit(1);
     }
   });
 
@@ -156,7 +167,7 @@ program
 program
   .command("import")
   .description("Import Bruno, Postman, or OpenAPI collections")
-  .argument("<format>", "bruno | postman | postman-env | openapi")
+  .argument("<format>", "bruno | postman | postman-env | openapi | curl")
   .argument("<source>", "Source file or directory")
   .argument("<dest>", "Destination collection directory")
   .action((format: string, source: string, dest: string) => {
@@ -174,7 +185,7 @@ program
     }
     else {
       console.error(`Unknown import format: ${format}`);
-      process.exit(1);
+      exit(1);
     }
     console.log(`Imported ${format} into ${out}`);
   });
@@ -186,7 +197,7 @@ program
   .action((opts: { license?: string }) => {
     const result = checkLicense({ licenseKey: opts.license });
     console.log(JSON.stringify({ ci: result.ci, ok: result.ok, grace: result.grace, licensee: result.payload?.licensee, reason: result.reason }, null, 2));
-    process.exit(result.ok ? 0 : 2);
+    exit(result.ok ? 0 : 2);
   });
 
 program
@@ -198,7 +209,7 @@ program
     const data = readYamlFile<RequestFile>(path.resolve(requestFile));
     if (opts.lang !== "curl") {
       console.error("Only curl snippets are supported in v1");
-      process.exit(1);
+      exit(1);
     }
     console.log(toCurl(data));
   });
@@ -210,7 +221,27 @@ program
     await startMcpServer();
   });
 
-program.parseAsync(process.argv);
+export async function runCli(argv = process.argv): Promise<number> {
+  try {
+    await program.parseAsync(argv);
+    return 0;
+  } catch (err) {
+    if (err instanceof CliExit) return err.code;
+    throw err;
+  }
+}
+
+const entry = process.argv[1] || "";
+if (entry.endsWith("cli.js") || entry.endsWith("cli.ts")) {
+  runCli(process.argv)
+    .then((code) => {
+      process.exitCode = code;
+    })
+    .catch((err) => {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 1;
+    });
+}
 
 function collect(value: string, previous: string[]): string[] {
   return previous.concat([value]);

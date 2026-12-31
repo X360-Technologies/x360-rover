@@ -61,6 +61,27 @@ describe("license verification", () => {
     expect(grace.grace).toBe(true);
   });
 
+  it("rejects malformed, expired, and wrong-issuer tokens", () => {
+    expect(() => verifyLicenseToken("nope", spki)).toThrow(/format/);
+    const expired = mint(privateKey, { ...validPayload, exp: 1 });
+    expect(() => verifyLicenseToken(expired, spki)).toThrow(/expired/);
+    const badIss = mint(privateKey, { ...validPayload, iss: "Someone Else" });
+    expect(() => verifyLicenseToken(badIss, spki)).toThrow(/issuer/);
+    const noName = mint(privateKey, { ...validPayload, licensee: "" });
+    expect(() => verifyLicenseToken(noName, spki)).toThrow(/licensee/);
+  });
+
+  it("allows grace when a CI license is invalid", () => {
+    const result = checkLicense({
+      env: { CI: "true" },
+      licenseKey: "bad",
+      grace: true,
+      publicKeySpkiB64: spki,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.grace).toBe(true);
+  });
+
   it("accepts a valid key in CI", () => {
     const token = mint(privateKey, validPayload);
     const result = checkLicense({

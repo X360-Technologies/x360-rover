@@ -22,10 +22,11 @@ jobs:
       - run: npm install
       - run: npm run lint
       - run: npm test
+      - run: npm run test:coverage
       - run: npm run build
       - name: Sample collection
         if: matrix.os == 'ubuntu-latest' && matrix.node == 20
-        run: npx x360-rover run examples/jsonplaceholder --env ci --reporter console --reporter junit --reporter html --out reports
+        run: node packages/cli/dist/cli.js run examples/jsonplaceholder --env ci --reporter console --reporter junit --reporter html --out reports
         env:
           API_TOKEN: demo-token
           X360_LICENSE_GRACE: eval
@@ -34,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          CI=true X360_LICENSE_GRACE= npx x360-rover license
+          CI=true X360_LICENSE_GRACE= node packages/cli/dist/cli.js license
           code=$?
           if [ "$code" -eq 0 ]; then
             echo "expected license check to fail in CI without a key"

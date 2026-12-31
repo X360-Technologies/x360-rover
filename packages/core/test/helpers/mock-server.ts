@@ -1,6 +1,7 @@
 import http from "node:http";
+import http2 from "node:http2";
 import https from "node:https";
-import { AddressInfo } from "node:net";
+import net, { AddressInfo } from "node:net";
 import zlib from "node:zlib";
 
 export interface MockServer {
@@ -13,11 +14,7 @@ export async function startMockServer(options: {
   tls?: { key: Buffer; cert: Buffer; ca?: Buffer; requestCert?: boolean };
   handler?: http.RequestListener;
 } = {}): Promise<MockServer> {
-  const handler: http.RequestListener =
-    options.handler ||
-    ((req, res) => {
-      defaultHandler(req, res);
-    });
+  const handler: http.RequestListener = options.handler || defaultHandler;
   const server = options.tls
     ? https.createServer(
         {
@@ -37,6 +34,74 @@ export async function startMockServer(options: {
   return {
     url,
     port,
+    close: () =>
+      new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+  };
+}
+
+export async function startHttp2Server(tls: { key: Buffer; cert: Buffer }): Promise<MockServer> {
+  const server = http2.createSecureServer({ key: tls.key, cert: tls.cert, allowHTTP1: true });
+  server.on("request", (req, res) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ http2: true, path: req.url }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = (server.address() as AddressInfo).port;
+  return {
+    url: `https://127.0.0.1:${port}`,
+    port,
+    close: () =>
+      new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+  };
+}
+
+export async function startProxyServer(): Promise<MockServer & { hits: string[] }> {
+  const hits: string[] = [];
+  const server = http.createServer((req, res) => {
+    hits.push(req.url || "");
+    const target = req.url || "";
+    if (!/^https?:\/\//i.test(target)) {
+      res.statusCode = 400;
+      res.end("proxy expected absolute URL");
+      return;
+    }
+    const dest = new URL(target);
+    const proxyReq = http.request(
+      {
+        hostname: dest.hostname,
+        port: dest.port,
+        path: dest.pathname + dest.search,
+        method: req.method,
+        headers: req.headers,
+      },
+      (proxyRes) => {
+        res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
+        proxyRes.pipe(res);
+      },
+    );
+    proxyReq.on("error", () => {
+      res.statusCode = 502;
+      res.end("proxy error");
+    });
+    req.pipe(proxyReq);
+  });
+  server.on("connect", (req, clientSocket, head) => {
+    hits.push(`CONNECT ${req.url || ""}`);
+    const [hostname, portText] = String(req.url || "").split(":");
+    const serverSocket = net.connect(Number(portText || 443), hostname, () => {
+      clientSocket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+      if (head.length) serverSocket.write(head);
+      serverSocket.pipe(clientSocket);
+      clientSocket.pipe(serverSocket);
+    });
+    serverSocket.on("error", () => clientSocket.end());
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = (server.address() as AddressInfo).port;
+  return {
+    url: `http://127.0.0.1:${port}`,
+    port,
+    hits,
     close: () =>
       new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
   };
@@ -82,6 +147,11 @@ function defaultHandler(req: http.IncomingMessage, res: http.ServerResponse): vo
       res.end();
       return;
     }
+    if (url.pathname === "/not-modified") {
+      res.statusCode = 304;
+      res.end();
+      return;
+    }
     if (url.pathname === "/redirect") {
       res.statusCode = 302;
       res.setHeader("location", "/echo");
@@ -103,6 +173,12 @@ function defaultHandler(req: http.IncomingMessage, res: http.ServerResponse): vo
       setTimeout(() => res.end("slow"), Number(url.searchParams.get("ms") || 200));
       return;
     }
+    if (url.pathname === "/stream") {
+      res.setHeader("content-type", "text/plain");
+      res.write("part-1-");
+      setTimeout(() => res.end("part-2"), 40);
+      return;
+    }
     if (url.pathname === "/huge-headers") {
       res.setHeader("x-huge", "h".repeat(8000));
       res.end("ok");
@@ -111,6 +187,18 @@ function defaultHandler(req: http.IncomingMessage, res: http.ServerResponse): vo
     if (url.pathname === "/users/1") {
       res.setHeader("content-type", "application/json");
       res.end(JSON.stringify({ id: 1, name: "Ada" }));
+      return;
+    }
+    if (url.pathname === "/flaky") {
+      const n = Number(url.searchParams.get("n") || "0");
+      if (!(globalThis as { __flaky?: number }).__flaky) (globalThis as { __flaky?: number }).__flaky = 0;
+      (globalThis as { __flaky?: number }).__flaky! += 1;
+      if (((globalThis as { __flaky?: number }).__flaky || 0) <= n) {
+        res.statusCode = 500;
+        res.end("try again");
+        return;
+      }
+      res.end("ok");
       return;
     }
     res.statusCode = 404;
