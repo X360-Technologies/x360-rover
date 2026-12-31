@@ -3,6 +3,8 @@ import path from "node:path";
 import type { AuthConfig, KeyValue, RequestConfig } from "../types.js";
 import { interpolate, type ResolveContext } from "../vars/resolve.js";
 import { applyAuth } from "./auth.js";
+import { safeJoin } from "../security/paths.js";
+import { RoverError } from "../errors.js";
 
 export interface PreparedRequest {
   method: string;
@@ -10,6 +12,7 @@ export interface PreparedRequest {
   headers: Record<string, string>;
   body?: BodyInit | Buffer;
   timeoutMs: number;
+  digest?: { username: string; password: string };
 }
 
 function enabledPairs(items: KeyValue[] | undefined): KeyValue[] {
@@ -48,12 +51,21 @@ export async function prepareRequest(
 
   const body = buildBody(request, ctx, headers, collectionDir);
 
+  const digest =
+    auth?.type === "digest"
+      ? {
+          username: interpolate(auth.username || "", ctx),
+          password: interpolate(auth.password || "", ctx),
+        }
+      : undefined;
+
   return {
     method: request.method || "GET",
     url: url.toString(),
     headers,
     body,
     timeoutMs: request.timeoutMs || timeoutMs || 30000,
+    digest,
   };
 }
 
@@ -100,7 +112,10 @@ function buildBody(
       chunks.push(Buffer.from(`--${boundary}\r\n`));
       if (field.type === "file" && field.src) {
         const src = interpolate(field.src, ctx);
-        const filePath = path.isAbsolute(src) ? src : path.join(collectionDir, src);
+        const filePath = path.isAbsolute(src) ? src : safeJoin(collectionDir, src);
+        if (!fs.existsSync(filePath)) {
+          throw new RoverError("X360_FILE", `Upload file not found: ${src}`);
+        }
         const buf = fs.readFileSync(filePath);
         chunks.push(
           Buffer.from(

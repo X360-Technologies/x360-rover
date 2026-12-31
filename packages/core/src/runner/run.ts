@@ -30,10 +30,14 @@ import fs from "node:fs";
 import {
   createRequestFacade,
   createResponseFacade,
+  evaluateExpression,
   runScript,
   type ScriptRuntime,
 } from "../script/sandbox.js";
-import { expect } from "../assert/expect.js";
+import { explainError, formatHelp } from "../errors.js";
+import { redactHeaders, redactText, redactUnknown } from "../security/redact.js";
+import { appendFileAtomic, writeFileAtomic } from "../security/atomic.js";
+import type { VariableSource } from "../types.js";
 
 export async function runCollection(options: RunOptions): Promise<RunSummary> {
   const started = Date.now();
@@ -92,6 +96,7 @@ export async function runCollection(options: RunOptions): Promise<RunSummary> {
     const label = row ? ` [iteration ${i + 1}]` : "";
     if (sequential) {
       for (const req of selected) {
+        if (options.signal?.aborted) break;
         if (options.delayMs) await sleep(options.delayMs);
         const result = await runOne(req, collection, iterCtx, options, secretValues);
         if (label) result.name = `${result.name}${label}`;
@@ -117,7 +122,7 @@ export async function runCollection(options: RunOptions): Promise<RunSummary> {
   if (!sequential) results.sort((a, b) => a.relativePath.localeCompare(b.relativePath) || a.name.localeCompare(b.name));
 
   if (options.history !== false) {
-    writeHistory(collection.rootDir, results, secretValues());
+    writeHistory(collection.rootDir, results, secretValues(), options.historyLimit ?? 200);
   }
 
   const finished = Date.now();
@@ -183,7 +188,11 @@ async function executeRequest(
       inherited.folderScripts?.pre,
       data.scripts?.pre,
     ].filter(Boolean) as string[];
-    for (const script of preScripts) runScript(script, runtime);
+    if (options.scriptsEnabled === false && preScripts.length) {
+      logs.push("Scripts are disabled in Restricted Mode.");
+    } else {
+      for (const script of preScripts) await runScript(script, runtime);
+    }
 
     const prepared = await prepareRequest(
       data.request,
@@ -197,7 +206,7 @@ async function executeRequest(
       options.timeoutMs,
     );
 
-    const response = await sendPrepared(prepared, options.http || {});
+    const response = await sendPrepared(prepared, { ...(options.http || {}), signal: options.signal || options.http?.signal });
     runtime.res = createResponseFacade(response);
 
     const postScripts = [
@@ -205,14 +214,20 @@ async function executeRequest(
       inherited.folderScripts?.post,
       collection.collection.scripts?.post,
     ].filter(Boolean) as string[];
-    for (const script of postScripts) runScript(script, runtime);
+    if (options.scriptsEnabled !== false) {
+      for (const script of postScripts) await runScript(script, runtime);
+    }
 
     for (const test of data.tests || []) {
       if (test.script) {
-        runScript(test.script, runtime);
+        if (options.scriptsEnabled === false) {
+          assertions.push({ name: test.name, passed: false, error: "Scripts are disabled in Restricted Mode." });
+        } else {
+          await runScript(test.script, runtime);
+        }
       } else if (test.expression) {
         try {
-          evaluateExpression(test.expression, runtime);
+          await evaluateExpression(test.expression, runtime);
           assertions.push({ name: test.name, passed: true });
         } catch (err) {
           assertions.push({
@@ -237,12 +252,13 @@ async function executeRequest(
       if (test.snapshot) {
         const snapPath = `${loaded.filePath}.snap`;
         const actual = response.bodyText;
+        const redactedActual = redactText(actual, secretValues());
         if (options.updateSnapshots || !fs.existsSync(snapPath)) {
-          fs.writeFileSync(snapPath, actual, "utf8");
+          writeFileAtomic(snapPath, redactedActual);
           assertions.push({ name: `${test.name} (snapshot)`, passed: true });
         } else {
           const expected = fs.readFileSync(snapPath, "utf8");
-          if (expected === actual) assertions.push({ name: `${test.name} (snapshot)`, passed: true });
+          if (expected === redactedActual) assertions.push({ name: `${test.name} (snapshot)`, passed: true });
           else {
             assertions.push({
               name: `${test.name} (snapshot)`,
@@ -262,66 +278,88 @@ async function executeRequest(
 
     const failedAssert = assertions.some((a) => !a.passed);
     const passed = !failedAssert;
-    const maskedLogs = logs.map((l) => maskSecrets(l, secretValues()));
+    const maskedLogs = logs.map((l) => redactText(l, secretValues()));
+    const help = failedAssert ? explainError(new Error("assertion failed"), "X360_ASSERT") : undefined;
+    const timeline = {
+      resolvedUrl: response.timeline?.resolvedUrl || prepared.url,
+      requestHeaders: redactHeaders(prepared.headers, secretValues()),
+      redirects: response.timeline?.redirects || [],
+      tls: response.timeline?.tls,
+      timings: response.timeline?.timings || { totalMs: response.timeMs },
+      retries: 0,
+      variables: collectVariableSources(loaded.data.request.url, ctx),
+    };
 
-    return maskResultSecrets(
-      {
-        name: data.name,
-        relativePath: loaded.relativePath,
-        method: prepared.method,
-        url: prepared.url,
-        status: response.status,
-        timeMs: Date.now() - started,
-        passed,
-        error: failedAssert ? "One or more assertions failed" : undefined,
-        assertions,
-        extracts,
-        requestHeaders: maskHeaders(prepared.headers, secretValues()),
-        response: {
-          ...response,
-          headers: maskHeaders(response.headers, secretValues()),
+    return redactUnknown(
+      maskResultSecrets(
+        {
+          name: data.name,
+          relativePath: loaded.relativePath,
+          filePath: loaded.filePath,
+          line: loaded.line,
+          method: prepared.method,
+          url: prepared.url,
+          status: response.status,
+          timeMs: Date.now() - started,
+          passed,
+          error: failedAssert ? "One or more assertions failed" : undefined,
+          help,
+          assertions,
+          extracts,
+          requestHeaders: maskHeaders(prepared.headers, secretValues()),
+          response: {
+            ...response,
+            headers: maskHeaders(response.headers, secretValues()),
+          },
+          logs: maskedLogs,
+          timeline,
         },
-        logs: maskedLogs,
-      },
+        secretValues(),
+      ),
       secretValues(),
+      options.redactionRules,
     );
   } catch (err) {
-    return maskResultSecrets(
-      {
-        name: data.name,
-        relativePath: loaded.relativePath,
-        method: data.request.method,
-        url: data.request.url,
-        timeMs: Date.now() - started,
-        passed: false,
-        error: err instanceof Error ? `${err.message}${err.stack ? `\n${err.stack}` : ""}` : String(err),
-        assertions,
-        extracts,
-        logs,
-      },
+    const help = explainError(err);
+    return redactUnknown(
+      maskResultSecrets(
+        {
+          name: data.name,
+          relativePath: loaded.relativePath,
+          filePath: loaded.filePath,
+          line: loaded.line,
+          method: data.request.method,
+          url: data.request.url,
+          timeMs: Date.now() - started,
+          passed: false,
+          error: formatHelp(help, { filePath: loaded.filePath, line: loaded.line }),
+          help,
+          assertions,
+          extracts,
+          logs: logs.map((l) => redactText(l, secretValues())),
+        },
+        secretValues(),
+      ),
       secretValues(),
+      options.redactionRules,
     );
   }
 }
 
-function evaluateExpression(expression: string, runtime: ScriptRuntime): void {
-  const sandbox = {
-    res: runtime.res,
-    req: runtime.req,
-    expect,
-    vars: runtime.vars,
-  };
-  const fn = new Function(
-    "res",
-    "req",
-    "expect",
-    "vars",
-    `"use strict"; return (${expression});`,
-  );
-  const result = fn(sandbox.res, sandbox.req, sandbox.expect, sandbox.vars);
-  if (result === false) {
-    throw new Error(`Expression returned false: ${expression}`);
+function collectVariableSources(url: string, ctx: ResolveContext): VariableSource[] {
+  const names = [...url.matchAll(/\{\{\s*([^}]+?)\s*\}\}/g)].map((m) => m[1].trim());
+  return names.map((name) => ({ name, scope: scopeOf(name, ctx) }));
+}
+
+function scopeOf(name: string, ctx: ResolveContext): VariableSource["scope"] {
+  if (name === "iteration" || ctx.vars.iteration) {
+    if (name === "iteration") return "iteration";
   }
+  if (name.startsWith("secret:") || name.startsWith("process.env.")) return "secret";
+  if (ctx.secrets.names.has(name)) return "secret";
+  if (Object.prototype.hasOwnProperty.call(ctx.vars, name)) return "environment";
+  if (ctx.processEnv[name] !== undefined) return "process";
+  return "missing";
 }
 
 function extractValue(
@@ -409,37 +447,30 @@ function maskHeaders(
   headers: Record<string, string>,
   secrets: string[],
 ): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(headers)) {
-    const lower = k.toLowerCase();
-    if (lower === "authorization" || lower.includes("api-key") || lower.includes("token")) {
-      out[k] = "***";
-    } else {
-      out[k] = maskSecrets(v, secrets);
-    }
-  }
-  return out;
+  return redactHeaders(headers, secrets);
 }
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function writeHistory(rootDir: string, results: RequestRunResult[], secrets: string[]): void {
+function writeHistory(rootDir: string, results: RequestRunResult[], secrets: string[], limit: number): void {
   const dir = path.join(rootDir, ".x360");
-  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, "history.jsonl");
   const line = JSON.stringify({
     at: new Date().toISOString(),
     results: results.map((r) => ({
       name: r.name,
       method: r.method,
-      url: maskSecrets(r.url, secrets),
+      url: redactText(r.url, secrets),
       status: r.status,
       passed: r.passed,
       timeMs: r.timeMs,
     })),
   });
-  fs.appendFileSync(path.join(dir, "history.jsonl"), maskSecrets(line, secrets) + "\n", "utf8");
+  appendFileAtomic(file, redactText(line, secrets) + "\n");
+  const lines = fs.readFileSync(file, "utf8").split("\n").filter(Boolean);
+  if (lines.length > limit) writeFileAtomic(file, lines.slice(-limit).join("\n") + "\n");
 }
 
 export { interpolate };

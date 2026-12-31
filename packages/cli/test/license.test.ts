@@ -63,6 +63,7 @@ describe("license verification", () => {
 
   it("rejects malformed, expired, and wrong-issuer tokens", () => {
     expect(() => verifyLicenseToken("nope", spki)).toThrow(/format/);
+    expect(() => verifyLicenseToken("x360lic.v2.unknown.abc.def", spki)).toThrow();
     const expired = mint(privateKey, { ...validPayload, exp: 1 });
     expect(() => verifyLicenseToken(expired, spki)).toThrow(/expired/);
     const badIss = mint(privateKey, { ...validPayload, iss: "Someone Else" });

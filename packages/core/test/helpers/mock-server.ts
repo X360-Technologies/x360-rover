@@ -34,9 +34,16 @@ export async function startMockServer(options: {
   return {
     url,
     port,
-    close: () =>
-      new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+    close: () => closeServer(server),
   };
+}
+
+function closeServer(server: http.Server | https.Server | http2.Http2SecureServer): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const anyServer = server as http.Server & { closeAllConnections?: () => void };
+    anyServer.closeAllConnections?.();
+    server.close((err) => (err ? reject(err) : resolve()));
+  });
 }
 
 export async function startHttp2Server(tls: { key: Buffer; cert: Buffer }): Promise<MockServer> {
@@ -50,8 +57,7 @@ export async function startHttp2Server(tls: { key: Buffer; cert: Buffer }): Prom
   return {
     url: `https://127.0.0.1:${port}`,
     port,
-    close: () =>
-      new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+    close: () => closeServer(server),
   };
 }
 
@@ -102,8 +108,7 @@ export async function startProxyServer(): Promise<MockServer & { hits: string[] 
     url: `http://127.0.0.1:${port}`,
     port,
     hits,
-    close: () =>
-      new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+    close: () => closeServer(server),
   };
 }
 

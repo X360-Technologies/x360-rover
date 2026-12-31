@@ -12,7 +12,10 @@
     "x360-rover": "./dist/cli.js",
     "x360": "./dist/cli.js"
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "main": "./dist/cli.js",
   "scripts": {
     "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs => fs.chmodSync('dist/cli.js', 0o755))\"",
@@ -28,6 +31,7 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@vitest/coverage-v8": "^3.0.0",
+    "fast-check": "^3.23.2",
     "typescript": "^5.7.2",
     "vitest": "^3.0.0"
   },

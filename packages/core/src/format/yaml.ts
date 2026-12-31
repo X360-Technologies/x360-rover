@@ -10,13 +10,16 @@ import type {
   LoadedRequest,
   RequestFile,
 } from "../types.js";
+import { writeFileAtomic } from "../security/atomic.js";
+import { parseYamlSafe } from "../security/yaml-safe.js";
+import { RoverError } from "../errors.js";
 
 export const COLLECTION_FILE = "x360.collection.yaml";
 export const FOLDER_FILE = "x360.folder.yaml";
 export const REQUEST_EXT = ".x360.yaml";
 
-export function parseYaml<T>(text: string): T {
-  return YAML.parse(text) as T;
+export function parseYaml<T>(text: string, filePath = "input"): T {
+  return parseYamlSafe<T>(text, filePath);
 }
 
 export function stringifyYaml(value: unknown): string {
@@ -29,22 +32,11 @@ export function stringifyYaml(value: unknown): string {
 
 export function readYamlFile<T>(filePath: string): T {
   const text = fs.readFileSync(filePath, "utf8");
-  try {
-    return parseYaml<T>(text);
-  } catch (err) {
-    const line = yamlErrorLine(err);
-    throw new Error(`Invalid YAML in ${filePath}${line ? `:${line}` : ""}: ${err instanceof Error ? err.message : String(err)}`);
-  }
-}
-
-function yamlErrorLine(err: unknown): number | undefined {
-  const anyErr = err as { linePos?: Array<{ line: number }> };
-  return anyErr.linePos?.[0]?.line;
+  return parseYaml<T>(text, filePath);
 }
 
 export function writeYamlFile(filePath: string, value: unknown): void {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, stringifyYaml(value), "utf8");
+  writeFileAtomic(filePath, stringifyYaml(value));
 }
 
 function isRequestFileName(name: string): boolean {
@@ -55,7 +47,7 @@ export function loadCollection(rootDir: string): LoadedCollection {
   const abs = path.resolve(rootDir);
   const collectionPath = path.join(abs, COLLECTION_FILE);
   if (!fs.existsSync(collectionPath)) {
-    throw new Error(`Not an X360 collection: missing ${COLLECTION_FILE} in ${abs}`);
+    throw new RoverError("X360_CONFIG", `Not an X360 Rover collection: missing ${COLLECTION_FILE} in ${abs}. Create one with x360-rover init.`);
   }
   const collection = readYamlFile<CollectionFile>(collectionPath);
   if (collection.kind && collection.kind !== "collection") {
@@ -140,6 +132,7 @@ function walk(
         filePath: full,
         relativePath,
         folderPath: path.relative(root, dir).replaceAll("\\", "/") || ".",
+        line: requestLine(full),
         data,
       });
     }
@@ -183,4 +176,11 @@ export function saveCollection(rootDir: string, data: CollectionFile): void {
 export function saveEnvironment(rootDir: string, data: EnvironmentFile): void {
   const file = path.join(rootDir, "environments", `${data.name}.yaml`);
   writeYamlFile(file, { ...data, kind: "environment" });
+}
+
+function requestLine(filePath: string): number {
+  const text = fs.readFileSync(filePath, "utf8");
+  const lines = text.split(/\r?\n/);
+  const idx = lines.findIndex((line) => /^\s*url\s*:/.test(line) || /^\s*request\s*:/.test(line));
+  return idx >= 0 ? idx + 1 : 1;
 }

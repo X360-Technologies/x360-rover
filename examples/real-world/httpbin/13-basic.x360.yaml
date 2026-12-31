@@ -1,0 +1,13 @@
+kind: request
+name: Basic auth
+seq: 13
+request:
+  method: GET
+  url: /basic-auth/user/passwd
+  auth:
+    type: basic
+    username: user
+    password: passwd
+tests:
+  - name: authorized
+    expression: res.status === 200 && res.body.authenticated === true

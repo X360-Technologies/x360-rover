@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import {
@@ -6,9 +7,12 @@ import {
   readYamlFile,
   runCollection,
   saveRequest,
+  toCurl,
+  redactText,
   type RequestFile,
   type RequestRunResult,
 } from "@x360ai/rover-core";
+import { openAssistant } from "./chat.js";
 
 const panels = new Map<string, vscode.WebviewPanel>();
 
@@ -47,6 +51,7 @@ export function openRequestEditor(
     panel.webview.postMessage({ type: "load", data, filePath });
   };
 
+  let lastResult: RequestRunResult | undefined;
   panel.webview.onDidReceiveMessage(async (msg) => {
     if (msg.type === "ready") {
       pushState();
@@ -57,11 +62,40 @@ export function openRequestEditor(
       vscode.window.setStatusBarMessage("X360 Rover: request saved", 2000);
       return;
     }
+    if (msg.type === "copy") {
+      await vscode.env.clipboard.writeText(String(msg.text || ""));
+      return;
+    }
+    if (msg.type === "copyCurl") {
+      const data = readYamlFile<RequestFile>(filePath);
+      await vscode.env.clipboard.writeText(redactText(toCurl(data)));
+      vscode.window.setStatusBarMessage("X360 Rover: curl copied", 2000);
+      return;
+    }
+    if (msg.type === "copyDebug") {
+      await vscode.env.clipboard.writeText(redactText(JSON.stringify({ request: readYamlFile(filePath), result: lastResult }, null, 2)));
+      vscode.window.setStatusBarMessage("X360 Rover: debug report copied", 2000);
+      return;
+    }
+    if (msg.type === "ask") {
+      const data = readYamlFile<RequestFile>(filePath);
+      await openAssistant({
+        intent: msg.intent || "explain-failure",
+        request: data,
+        result: lastResult,
+        environmentName: getEnvName(),
+      });
+      return;
+    }
     if (msg.type === "run") {
+      if (!vscode.workspace.isTrusted) {
+        panel.webview.postMessage({ type: "error", message: "This workspace is in Restricted Mode. Trust the workspace to send requests." });
+        return;
+      }
       saveRequest(filePath, msg.data as RequestFile);
       const collectionDir = findCollectionRoot(filePath);
       if (!collectionDir) {
-        panel.webview.postMessage({ type: "error", message: "Could not find x360.collection.yaml" });
+        panel.webview.postMessage({ type: "error", message: "Could not find x360.collection.yaml. Create a collection first." });
         return;
       }
       panel.webview.postMessage({ type: "running" });
@@ -72,9 +106,11 @@ export function openRequestEditor(
           requestFilter: path.relative(collectionDir, filePath).replaceAll("\\", "/"),
           timeoutMs: vscode.workspace.getConfiguration("x360").get<number>("timeoutMs") || 30000,
           cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+          scriptsEnabled: vscode.workspace.isTrusted,
+          history: vscode.workspace.getConfiguration("x360").get<boolean>("history") !== false,
         });
-        const result = summary.results[0];
-        panel.webview.postMessage({ type: "result", result });
+        lastResult = summary.results[0];
+        panel.webview.postMessage({ type: "result", result: lastResult });
       } catch (err) {
         panel.webview.postMessage({
           type: "error",
@@ -118,19 +154,21 @@ export function showRunResults(summaryTitle: string, results: RequestRunResult[]
       return `<tr class="${cls}"><td>${r.passed ? "PASS" : "FAIL"}</td><td>${escapeHtml(r.method)}</td><td>${r.status ?? ""}</td><td>${r.timeMs} ms</td><td>${escapeHtml(r.name)}<div class="muted">${escapeHtml(r.relativePath)}</div>${r.error ? `<div class="err">${escapeHtml(r.error)}</div>` : ""}</td></tr>`;
     })
     .join("");
+  const nonce = crypto.randomBytes(16).toString("base64");
   panel.webview.html = `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8" />
-  <style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}';" />
+  <style nonce="${nonce}">
     body { font-family: var(--vscode-font-family); color: var(--vscode-foreground); background: var(--vscode-editor-background); padding: 16px; }
     h1 { font-size: 18px; margin: 0 0 8px; }
     .muted { color: var(--vscode-descriptionForeground); font-size: 12px; }
     table { width: 100%; border-collapse: collapse; margin-top: 16px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--vscode-panel-border); vertical-align: top; }
-    tr.pass td:first-child { color: #3dd68c; font-weight: 700; }
-    tr.fail td:first-child { color: #f07178; font-weight: 700; }
-    .err { color: #f07178; margin-top: 4px; }
+    tr.pass td:first-child { color: var(--vscode-testing-iconPassed, var(--vscode-foreground)); font-weight: 700; }
+    tr.fail td:first-child { color: var(--vscode-errorForeground); font-weight: 700; }
+    .err { color: var(--vscode-errorForeground); margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -145,39 +183,53 @@ export function showRunResults(summaryTitle: string, results: RequestRunResult[]
 }
 
 function renderHtml(webview: vscode.Webview, css: vscode.Uri, js: vscode.Uri): string {
-  const nonce = String(Date.now());
+  const nonce = crypto.randomBytes(16).toString("base64");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="${css}" />
 </head>
 <body>
   <header class="top">
-    <div class="brand">X360 Rover</div>
-    <select id="method"></select>
-    <input id="url" placeholder="{{baseUrl}}/path" />
+    <label class="sr" for="method">Method</label>
+    <select id="method" aria-label="HTTP method"></select>
+    <label class="sr" for="url">URL</label>
+    <input id="url" placeholder="{{baseUrl}}/path" aria-label="Request URL" />
     <button id="save">Save</button>
-    <button id="send" class="primary">Send</button>
+    <button id="send" class="primary" title="Send (Ctrl+Enter)">Send</button>
   </header>
-  <nav class="tabs" id="tabs">
-    <button data-tab="params" class="active">Params</button>
-    <button data-tab="headers">Headers</button>
-    <button data-tab="auth">Auth</button>
-    <button data-tab="body">Body</button>
-    <button data-tab="scripts">Scripts</button>
-    <button data-tab="tests">Tests</button>
-    <button data-tab="extract">Extract</button>
+  <div id="varWarn" class="warn" role="status"></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Request sections">
+    <button data-tab="params" class="active" role="tab" aria-selected="true">Params</button>
+    <button data-tab="headers" role="tab" aria-selected="false">Headers</button>
+    <button data-tab="body" role="tab" aria-selected="false">Body</button>
+    <button data-tab="auth" role="tab" aria-selected="false">Auth</button>
+    <button data-tab="scripts" role="tab" aria-selected="false">Scripts</button>
+    <button data-tab="tests" role="tab" aria-selected="false">Tests</button>
+    <button data-tab="extract" role="tab" aria-selected="false">Extract</button>
   </nav>
-  <section id="panel"></section>
-  <section class="response">
+  <section id="panel" role="tabpanel"></section>
+  <section class="response" aria-live="polite">
     <div class="response-head">
       <strong>Response</strong>
-      <span id="status" class="muted">Idle</span>
+      <span id="status" class="muted">Ready</span>
+    </div>
+    <div class="toolbar">
+      <label class="sr" for="search">Search response</label>
+      <input id="search" placeholder="Search response" />
+      <button id="copyBody">Copy</button>
+      <button id="copyCurl">Copy as curl</button>
+      <button id="copyDebug">Copy debug report</button>
+      <button id="ask" title="Ask Copilot">Ask Copilot</button>
     </div>
     <pre id="responseBody">Send a request to see the response.</pre>
+    <details>
+      <summary>Timeline</summary>
+      <pre id="timeline"></pre>
+    </details>
   </section>
   <script nonce="${nonce}" src="${js}"></script>
 </body>

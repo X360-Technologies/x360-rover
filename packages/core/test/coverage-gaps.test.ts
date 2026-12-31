@@ -193,7 +193,7 @@ describe("coverage gaps and remaining edge cases", () => {
     expect(resolveProxy("https://api.example.test", { noProxy: "*" })).toBeUndefined();
   });
 
-  it("covers importers, curl parse errors, snippets, reporters, scripts, and collection discovery", () => {
+  it("covers importers, curl parse errors, snippets, reporters, scripts, and collection discovery", async () => {
     const dest = fs.mkdtempSync(path.join(os.tmpdir(), "imp-"));
     const postman = path.join(dest, "c.json");
     fs.writeFileSync(
@@ -291,7 +291,7 @@ describe("coverage gaps and remaining edge cases", () => {
     expect(resFacade.getHeader("content-type")).toContain("json");
     expect(resFacade.getResponseTime()).toBe(3);
     const runtime = { req: facade, res: resFacade, vars: {} as Record<string, string>, logs: [] as string[], tests: [] as Array<{ name: string; passed: boolean; error?: string }> };
-    runScript("x360.setEnvVar('a', 1); console.warn('w'); test('fail', function(){ expect(1).to.equal(2); });", runtime);
+    await runScript("x360.setEnvVar('a', 1); console.warn('w'); test('fail', function(){ expect(1).to.equal(2); });", runtime);
     expect(runtime.tests[0].passed).toBe(false);
 
     const out = fs.mkdtempSync(path.join(os.tmpdir(), "rep-"));

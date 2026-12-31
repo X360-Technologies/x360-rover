@@ -1,0 +1,13 @@
+kind: request
+name: Echo basic
+seq: 2
+request:
+  method: GET
+  url: /basic-auth
+  auth:
+    type: basic
+    username: postman
+    password: password
+tests:
+  - name: authorized
+    expression: res.status === 200

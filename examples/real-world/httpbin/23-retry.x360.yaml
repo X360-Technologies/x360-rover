@@ -1,0 +1,9 @@
+kind: request
+name: Rate limit status
+seq: 23
+request:
+  method: GET
+  url: /status/429
+tests:
+  - name: sees 429
+    expression: res.status === 429

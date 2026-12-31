@@ -1,4 +1,10 @@
-import { createPublicKey, verify } from "node:crypto";
+import { createPublicKey, timingSafeEqual, verify } from "node:crypto";
+
+function timingSafeEqualBool(actual: boolean, expected: boolean): boolean {
+  const a = Buffer.from([actual ? 1 : 0]);
+  const b = Buffer.from([expected ? 1 : 0]);
+  return timingSafeEqual(a, b) && actual === expected;
+}
 
 /**
  * Development public key for X360 Rover license verification.
@@ -17,7 +23,13 @@ export interface LicensePayload {
   seats: number;
   iat: number;
   exp: number;
+  kid?: string;
 }
+
+/** Public keys by id. Add a new kid here when rotating; keep the previous kid until old keys expire. */
+export const LICENSE_PUBLIC_KEYS: Record<string, string> = {
+  "x360-2026": LICENSE_PUBLIC_KEY_SPKI_B64,
+};
 
 export interface LicenseCheckResult {
   ok: boolean;
@@ -57,16 +69,29 @@ export function isCiEnvironment(env: NodeJS.ProcessEnv = process.env): boolean {
   });
 }
 
-export function decodeLicenseToken(token: string): { payload: LicensePayload; payloadB64: string; signature: Buffer } {
+export function decodeLicenseToken(token: string): { payload: LicensePayload; payloadB64: string; signature: Buffer; kid: string } {
   const trimmed = token.trim();
   const parts = trimmed.split(".");
-  if (parts.length !== 4 || parts[0] !== "x360lic" || parts[1] !== "v1") {
+  if (parts[0] !== "x360lic") {
     throw new Error("License key format is invalid. Expected x360lic.v1.<payload>.<signature>");
   }
-  const payloadJson = Buffer.from(parts[2], "base64url").toString("utf8");
+  let kid = "x360-2026";
+  let payloadB64 = "";
+  let signatureB64 = "";
+  if (parts.length === 4 && parts[1] === "v1") {
+    payloadB64 = parts[2];
+    signatureB64 = parts[3];
+  } else if (parts.length === 5 && parts[1] === "v2") {
+    kid = parts[2];
+    payloadB64 = parts[3];
+    signatureB64 = parts[4];
+  } else {
+    throw new Error("License key format is invalid. Expected x360lic.v1.<payload>.<signature>");
+  }
+  const payloadJson = Buffer.from(payloadB64, "base64url").toString("utf8");
   const payload = JSON.parse(payloadJson) as LicensePayload;
-  const signature = Buffer.from(parts[3], "base64url");
-  return { payload, payloadB64: parts[2], signature };
+  const signature = Buffer.from(signatureB64, "base64url");
+  return { payload, payloadB64, signature, kid: payload.kid || kid };
 }
 
 export function verifyLicenseToken(
@@ -74,14 +99,18 @@ export function verifyLicenseToken(
   publicKeySpkiB64 = LICENSE_PUBLIC_KEY_SPKI_B64,
   nowSeconds = Math.floor(Date.now() / 1000),
 ): LicensePayload {
-  const { payload, payloadB64, signature } = decodeLicenseToken(token);
+  const { payload, payloadB64, signature, kid } = decodeLicenseToken(token);
+  const selected = publicKeySpkiB64 === LICENSE_PUBLIC_KEY_SPKI_B64
+    ? LICENSE_PUBLIC_KEYS[kid] || publicKeySpkiB64
+    : publicKeySpkiB64;
+  if (!selected) throw new Error(`License key id "${kid}" is not recognized`);
   const key = createPublicKey({
-    key: Buffer.from(publicKeySpkiB64, "base64"),
+    key: Buffer.from(selected, "base64"),
     format: "der",
     type: "spki",
   });
   const ok = verify(null, Buffer.from(payloadB64, "utf8"), key, signature);
-  if (!ok) throw new Error("License signature is invalid");
+  if (!timingSafeEqualBool(ok, true)) throw new Error("License signature is invalid");
   if (payload.iss !== "X360 AI Tech") throw new Error("License issuer is invalid");
   if (!payload.licensee) throw new Error("License is missing licensee");
   if (typeof payload.exp !== "number" || payload.exp < nowSeconds) {

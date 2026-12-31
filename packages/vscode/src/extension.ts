@@ -16,15 +16,24 @@ import { CollectionTreeProvider, type RequestNode, type TreeNode } from "./tree.
 import { findCollectionRoot, openRequestEditor, showRunResults } from "./editor.js";
 import { registerCopilotIntegration } from "./copilot.js";
 import { PRODUCT_NAME } from "./product.js";
+import { registerVariableDiagnostics } from "./diagnostics.js";
+import { openAssistant } from "./chat.js";
+import { buildAiContext } from "./ai-context.js";
+import { readYamlFile, requestFromCurl, toCurl, redactText, type RequestFile } from "@x360ai/rover-core";
 
 let currentEnv: string | undefined;
 let statusBar: vscode.StatusBarItem;
+let output: vscode.OutputChannel;
 
 export function activate(context: vscode.ExtensionContext): void {
   const tree = new CollectionTreeProvider();
   tree.refresh();
   vscode.window.registerTreeDataProvider("x360.collections", tree);
   registerCopilotIntegration(context);
+  registerVariableDiagnostics(context);
+  output = vscode.window.createOutputChannel("X360 Rover");
+  context.subscriptions.push(output);
+  output.appendLine("X360 Rover is ready.");
 
   statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
   statusBar.command = "x360.selectEnvironment";
@@ -61,13 +70,19 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.window.showErrorMessage("Select a collection to run.");
         return;
       }
+      if (!vscode.workspace.isTrusted) {
+        vscode.window.showWarningMessage("Trust this workspace to run X360 Rover collections.");
+        return;
+      }
+      output.appendLine("Running collection");
       await vscode.window.withProgress(
-        { location: vscode.ProgressLocation.Notification, title: `${PRODUCT_NAME}: running collection` },
+        { location: vscode.ProgressLocation.Window, title: `${PRODUCT_NAME}: running collection` },
         async () => {
           const summary = await runCollection({
             collectionDir: root,
             envName: currentEnv,
             cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+            scriptsEnabled: vscode.workspace.isTrusted,
           });
           showRunResults(
             `${PRODUCT_NAME} · ${summary.collection}`,
@@ -89,13 +104,60 @@ export function activate(context: vscode.ExtensionContext): void {
         }
       }
       const pick = await vscode.window.showQuickPick(["(none)", ...[...names].sort()], {
-        title: `${PRODUCT_NAME} environment`,
+        title: "Environment",
+        placeHolder: "Choose the environment used when sending requests",
       });
       if (!pick) return;
       currentEnv = pick === "(none)" ? undefined : pick;
       updateStatusBar();
     }),
     vscode.commands.registerCommand("x360.import", () => importCollection(refresh)),
+    vscode.commands.registerCommand("x360.pasteCurl", () => pasteCurl(refresh)),
+    vscode.commands.registerCommand("x360.copyCurl", async () => {
+      const filePath = vscode.window.activeTextEditor?.document.uri.fsPath;
+      if (!filePath?.endsWith(".x360.yaml")) return;
+      await vscode.env.clipboard.writeText(redactText(toCurl(readYamlFile<RequestFile>(filePath))));
+    }),
+    vscode.commands.registerCommand("x360.debugAiContext", (secret: string) => {
+      return buildAiContext({
+        intent: "explain-failure",
+        environmentVariableNames: ["API_TOKEN"],
+        secretValues: [secret],
+        result: {
+          name: "Demo",
+          relativePath: "demo.x360.yaml",
+          method: "GET",
+          url: "https://example.test",
+          timeMs: 1,
+          passed: false,
+          assertions: [{ name: "status", passed: false, error: secret }],
+          extracts: {},
+          logs: [],
+          error: `Bearer ${secret}`,
+        },
+      });
+    }),
+    vscode.commands.registerCommand("x360.askCopilot", async () => {
+      const filePath = vscode.window.activeTextEditor?.document.uri.fsPath;
+      const request = filePath?.endsWith(".x360.yaml") ? readYamlFile<RequestFile>(filePath) : undefined;
+      await openAssistant({ intent: "explain-failure", request, environmentName: currentEnv });
+    }),
+    vscode.commands.registerCommand("x360.reportIssue", async () => {
+      const body = redactText(`X360 Rover issue\nApp: ${vscode.env.appName}\nVersion: ${vscode.version}\nEnvironment: ${currentEnv || "none"}`);
+      await vscode.env.clipboard.writeText(body);
+      await vscode.env.openExternal(vscode.Uri.parse("https://github.com/X360-Technologies/x360-ai-api-tester/issues/new"));
+    }),
+    vscode.commands.registerCommand("x360.configureMcp", () => configureMcp()),
+    vscode.commands.registerCommand("x360.openWalkthrough", () =>
+      vscode.commands.executeCommand("workbench.action.openWalkthrough", "x360aitech.x360-rover#x360.welcome", false),
+    ),
+    vscode.commands.registerCommand("x360.storeSecret", async () => {
+      const name = await vscode.window.showInputBox({ title: "Secret name", prompt: "Name only. The value is stored in the editor secret store." });
+      if (!name) return;
+      const value = await vscode.window.showInputBox({ title: "Secret value", password: true, prompt: "Stored in SecretStorage, never in settings or YAML." });
+      if (value == null) return;
+      await context.secrets.store(`x360.${name}`, value);
+    }),
     vscode.workspace.onDidSaveTextDocument((doc) => {
       if (doc.fileName.endsWith(".yaml") || doc.fileName.endsWith(".yml")) refresh();
     }),
@@ -116,7 +178,39 @@ export function activate(context: vscode.ExtensionContext): void {
 export function deactivate(): void {}
 
 function updateStatusBar(): void {
-  statusBar.text = `$(server-environment) X360 Rover: ${currentEnv || "no env"}`;
+  statusBar.text = `X360: ${currentEnv || "no env"}`;
+}
+
+async function pasteCurl(refresh: () => void): Promise<void> {
+  const curl = await vscode.window.showInputBox({ title: "Paste a curl command", placeHolder: "curl https://api.example.com/items" });
+  if (!curl) return;
+  const root = collectionRootFromNode();
+  if (!root) {
+    vscode.window.showErrorMessage("Create a collection before pasting curl.");
+    return;
+  }
+  const request = requestFromCurl(curl);
+  const file = path.join(root, "pasted-curl.x360.yaml");
+  saveRequest(file, request);
+  refresh();
+}
+
+async function configureMcp(): Promise<void> {
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  if (!folder) {
+    vscode.window.showErrorMessage("Open a folder to write MCP configuration.");
+    return;
+  }
+  const target = /cursor/i.test(vscode.env.appName) ? ".cursor/mcp.json" : ".vscode/mcp.json";
+  const file = path.join(folder.uri.fsPath, target);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const config = {
+    mcpServers: {
+      "x360-rover": { command: "x360-rover", args: ["mcp"] },
+    },
+  };
+  fs.writeFileSync(file, JSON.stringify(config, null, 2));
+  vscode.window.setStatusBarMessage(`X360 Rover: wrote ${target}`, 3000);
 }
 
 function allCollectionRoots(): string[] {
@@ -165,10 +259,15 @@ async function newRequest(node: TreeNode | undefined, refresh: () => void): Prom
     vscode.window.showErrorMessage("Create or open a collection first.");
     return;
   }
-  const name = await vscode.window.showInputBox({ prompt: "Request name", value: "New request" });
-  if (!name) return;
   const folder = node?.kind === "folder" ? path.join(root, node.relativePath) : root;
-  const file = path.join(folder, `${slug(name)}.x360.yaml`);
+  let name = "New request";
+  let file = path.join(folder, "new-request.x360.yaml");
+  let n = 2;
+  while (fs.existsSync(file)) {
+    name = `New request ${n}`;
+    file = path.join(folder, `new-request-${n}.x360.yaml`);
+    n += 1;
+  }
   saveRequest(file, {
     kind: "request",
     name,

@@ -1,0 +1,13 @@
+kind: request
+name: Update post
+seq: 4
+request:
+  method: PUT
+  url: /posts/1
+  body:
+    type: json
+    json: |
+      {"id":1,"title":"updated","body":"explore","userId":1}
+tests:
+  - name: updated
+    expression: res.status === 200

@@ -1,0 +1,9 @@
+kind: request
+name: Unicode
+seq: 22
+request:
+  method: GET
+  url: /encoding/utf8
+tests:
+  - name: unicode
+    expression: res.status === 200 && res.bodyText.length > 20

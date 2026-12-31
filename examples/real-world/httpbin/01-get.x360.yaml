@@ -1,0 +1,12 @@
+kind: request
+name: GET
+seq: 1
+request:
+  method: GET
+  url: /get
+  headers:
+    - name: X-Rover
+      value: "1"
+tests:
+  - name: echoed
+    expression: res.status === 200

@@ -1,10 +1,15 @@
 import fs from "node:fs";
 import { Agent, ProxyAgent, fetch as undiciFetch, type Dispatcher } from "undici";
-import type { HttpClientOptions, HttpResponseData } from "../types.js";
+import type { HttpClientOptions, HttpResponseData, RedirectHop, TimingBreakdown } from "../types.js";
 import type { PreparedRequest } from "./execute.js";
 import { CookieJar } from "./cookies.js";
+import { RoverError } from "../errors.js";
+import { assertPublicUrl } from "../security/ssrf.js";
+import { buildDigestHeader } from "./digest.js";
+import { redactHeaders } from "../security/redact.js";
 
 const defaultJar = new CookieJar();
+let insecureWarned = false;
 
 export function resetCookieJar(): void {
   defaultJar.clear();
@@ -15,6 +20,10 @@ export async function sendPrepared(
   options: HttpClientOptions = {},
   jar: CookieJar = defaultJar,
 ): Promise<HttpResponseData> {
+  if (options.tls?.insecure && !insecureWarned) {
+    insecureWarned = true;
+    console.error("WARNING: TLS certificate verification is disabled. Traffic can be intercepted. Use this only for a trusted local environment.");
+  }
   const timeoutMs = prepared.timeoutMs;
   const follow = options.followRedirects !== false;
   const maxRedirects = options.maxRedirects ?? 10;
@@ -24,9 +33,18 @@ export async function sendPrepared(
   let body = prepared.body;
   let redirected = false;
   let hops = 0;
+  let digestRetried = false;
+  const redirects: RedirectHop[] = [];
+  const origin = new URL(prepared.url).origin;
 
   while (true) {
+    if (options.signal?.aborted) throw new RoverError("X360_CANCELLED", "Request cancelled");
+    if (options.ssrfGuard) await assertPublicUrl(url, Boolean(options.allowPrivateNetwork));
+
     const headers = { ...prepared.headers };
+    if (new URL(url).origin !== origin) {
+      stripAuth(headers);
+    }
     if (options.cookies !== false) {
       const cookie = jar.header();
       if (cookie && !hasHeader(headers, "cookie")) headers.Cookie = cookie;
@@ -34,6 +52,9 @@ export async function sendPrepared(
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onAbort = () => controller.abort();
+    options.signal?.addEventListener("abort", onAbort, { once: true });
+    const hopStarted = Date.now();
     try {
       const dispatcher = createDispatcher(url, options);
       const res = await undiciFetch(url, {
@@ -44,6 +65,7 @@ export async function sendPrepared(
         redirect: "manual",
         dispatcher,
       });
+      const ttfbMs = Date.now() - hopStarted;
 
       const responseHeaders: Record<string, string> = {};
       res.headers.forEach((value, key) => {
@@ -51,13 +73,33 @@ export async function sendPrepared(
       });
       if (options.cookies !== false) jar.storeFromHeaders(responseHeaders);
 
+      if (
+        prepared.digest &&
+        !digestRetried &&
+        res.status === 401 &&
+        /digest/i.test(responseHeaders["www-authenticate"] || "")
+      ) {
+        digestRetried = true;
+        const header = buildDigestHeader(
+          responseHeaders["www-authenticate"],
+          method,
+          url,
+          prepared.digest.username,
+          prepared.digest.password,
+        );
+        if (header) prepared.headers.Authorization = header;
+        continue;
+      }
+
       if (follow && isRedirect(res.status) && responseHeaders.location) {
         hops += 1;
         if (hops > maxRedirects) {
-          throw new Error(`Exceeded max redirects (${maxRedirects})`);
+          throw new RoverError("X360_REDIRECT", `Exceeded max redirects (${maxRedirects})`);
         }
         redirected = true;
-        url = new URL(responseHeaders.location, url).toString();
+        const next = new URL(responseHeaders.location, url).toString();
+        redirects.push({ url, status: res.status, location: next });
+        url = next;
         if (res.status === 303 || ((res.status === 301 || res.status === 302) && method !== "GET" && method !== "HEAD")) {
           method = "GET";
           body = undefined;
@@ -66,6 +108,7 @@ export async function sendPrepared(
       }
 
       const buf = Buffer.from(await res.arrayBuffer());
+      const downloadMs = Date.now() - hopStarted - ttfbMs;
       const binary = isBinary(responseHeaders["content-type"], buf);
       const bodyText = binary ? buf.toString("utf8") : decodeBody(buf);
       let bodyJson: unknown;
@@ -77,6 +120,11 @@ export async function sendPrepared(
           bodyJson = undefined;
         }
       }
+      const timings: TimingBreakdown = {
+        ttfbMs,
+        downloadMs: Math.max(0, downloadMs),
+        totalMs: Date.now() - started,
+      };
       return {
         status: res.status,
         statusText: res.statusText,
@@ -89,11 +137,32 @@ export async function sendPrepared(
         sizeBytes: buf.byteLength,
         redirected,
         url,
+        httpVersion: options.http2 ? "h2-or-http/1.1" : "http/1.1",
+        timeline: {
+          resolvedUrl: url,
+          requestHeaders: redactHeaders(headers),
+          redirects,
+          tls: url.startsWith("https:")
+            ? { authorized: !options.tls?.insecure, servername: new URL(url).hostname, protocol: "TLS" }
+            : undefined,
+          timings,
+        },
       };
     } catch (err) {
+      if (options.signal?.aborted) throw new RoverError("X360_CANCELLED", "Request cancelled");
       throw wrapHttpError(err, timeoutMs);
     } finally {
       clearTimeout(timer);
+      options.signal?.removeEventListener("abort", onAbort);
+    }
+  }
+}
+
+function stripAuth(headers: Record<string, string>): void {
+  for (const key of Object.keys(headers)) {
+    const lower = key.toLowerCase();
+    if (lower === "authorization" || lower === "cookie" || lower === "proxy-authorization") {
+      delete headers[key];
     }
   }
 }
@@ -167,18 +236,19 @@ function looksLikeJson(text: string): boolean {
 }
 
 function wrapHttpError(err: unknown, timeoutMs: number): Error {
+  if (err instanceof RoverError) return err;
   const error = err as Error & { cause?: { code?: string }; code?: string };
-  if (error.name === "AbortError") return new Error(`Request timed out after ${timeoutMs}ms`);
+  if (error.name === "AbortError") return new RoverError("X360_TIMEOUT", `Request timed out after ${timeoutMs}ms`);
   const code = error.code || error.cause?.code;
-  if (code === "ENOTFOUND") return new Error(`DNS lookup failed: ${error.message}`);
-  if (code === "ECONNREFUSED") return new Error(`Connection refused: ${error.message}`);
+  if (code === "ENOTFOUND") return new RoverError("X360_DNS", `DNS lookup failed: ${error.message}`);
+  if (code === "ECONNREFUSED") return new RoverError("X360_CONN_REFUSED", `Connection refused: ${error.message}`);
   if (code === "CERT_HAS_EXPIRED" || code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE" || code === "DEPTH_ZERO_SELF_SIGNED_CERT" || code === "ERR_TLS_CERT_ALTNAME_INVALID") {
-    return new Error(`TLS error: ${error.message}`);
+    return new RoverError("X360_TLS", `TLS error: ${error.message}`);
   }
   if (error.message?.includes("certificate") || error.message?.includes("SSL") || error.message?.includes("TLS")) {
-    return new Error(`TLS error: ${error.message}`);
+    return new RoverError("X360_TLS", `TLS error: ${error.message}`);
   }
   const cause = error.cause instanceof Error ? error.cause.message : "";
-  if (cause) return new Error(`${error.message}: ${cause}`);
-  return error instanceof Error ? error : new Error(String(err));
+  if (cause) return new RoverError("X360_NETWORK", `${error.message}: ${cause}`);
+  return error instanceof Error ? error : new RoverError("X360_NETWORK", String(err));
 }

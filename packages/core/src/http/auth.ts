@@ -1,5 +1,6 @@
 import type { AuthConfig } from "../types.js";
 import { interpolate, type ResolveContext } from "../vars/resolve.js";
+import { RoverError } from "../errors.js";
 
 const tokenCache = new Map<string, { token: string; expiresAt: number }>();
 
@@ -34,6 +35,10 @@ export async function applyAuth(
     return;
   }
 
+  if (auth.type === "digest") {
+    return;
+  }
+
   if (auth.type === "oauth2") {
     const token = await fetchClientCredentialsToken(auth, ctx);
     headers["Authorization"] = `Bearer ${token}`;
@@ -46,7 +51,7 @@ async function fetchClientCredentialsToken(
 ): Promise<string> {
   const oauth = auth.oauth2;
   if (!oauth?.accessTokenUrl || !oauth.clientId) {
-    throw new Error("OAuth2 client credentials requires accessTokenUrl and clientId");
+    throw new RoverError("X360_OAUTH", "OAuth2 client credentials requires accessTokenUrl and clientId");
   }
   const tokenUrl = interpolate(oauth.accessTokenUrl, ctx);
   const clientId = interpolate(oauth.clientId, ctx);
@@ -76,15 +81,15 @@ async function fetchClientCredentialsToken(
   const res = await fetch(tokenUrl, { method: "POST", headers, body });
   const text = await res.text();
   if (!res.ok) {
-    throw new Error(`OAuth2 token request failed (${res.status}): ${text.slice(0, 300)}`)
+    throw new RoverError("X360_OAUTH", `OAuth2 token request failed (${res.status}): ${text.slice(0, 300)}`);
   }
   let json: { access_token?: string; expires_in?: number };
   try {
     json = JSON.parse(text) as { access_token?: string; expires_in?: number };
   } catch {
-    throw new Error("OAuth2 token response was not JSON");
+    throw new RoverError("X360_OAUTH", "OAuth2 token response was not JSON");
   }
-  if (!json.access_token) throw new Error("OAuth2 token response missing access_token");
+  if (!json.access_token) throw new RoverError("X360_OAUTH", "OAuth2 token response missing access_token");
   const ttlMs = (json.expires_in ?? 3600) * 1000;
   tokenCache.set(cacheKey, { token: json.access_token, expiresAt: Date.now() + ttlMs });
   return json.access_token;

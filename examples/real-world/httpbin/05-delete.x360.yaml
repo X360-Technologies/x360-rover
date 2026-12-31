@@ -1,0 +1,12 @@
+kind: request
+name: DELETE
+seq: 5
+request:
+  method: DELETE
+  url: /delete
+  headers:
+    - name: X-Rover
+      value: "1"
+tests:
+  - name: echoed
+    expression: res.status === 200

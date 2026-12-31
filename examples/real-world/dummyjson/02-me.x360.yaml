@@ -1,0 +1,12 @@
+kind: request
+name: Current user
+seq: 2
+request:
+  method: GET
+  url: /auth/me
+  auth:
+    type: bearer
+    token: "{{accessToken}}"
+tests:
+  - name: authenticated
+    expression: res.status === 200 && res.body.username === "emilys"

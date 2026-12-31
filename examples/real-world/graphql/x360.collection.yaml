@@ -1,0 +1,4 @@
+kind: collection
+name: GraphQL
+version: 1
+baseUrl: https://countries.trevorblades.com

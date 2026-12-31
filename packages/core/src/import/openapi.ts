@@ -65,7 +65,11 @@ export function importOpenApi(filePath: string, destDir: string): void {
 }
 
 function resolveBaseUrl(doc: OpenApiDoc): string {
-  if (doc.servers?.[0]?.url) return doc.servers[0].url;
+  if (doc.servers?.[0]?.url) {
+    const server = doc.servers[0].url;
+    if (server.startsWith("/")) return `{{baseUrl}}${server}`;
+    return server;
+  }
   if (doc.host) {
     const scheme = doc.schemes?.[0] || "https";
     return `${scheme}://${doc.host}${doc.basePath || ""}`;

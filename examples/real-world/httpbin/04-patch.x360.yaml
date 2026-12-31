@@ -1,0 +1,12 @@
+kind: request
+name: PATCH
+seq: 4
+request:
+  method: PATCH
+  url: /patch
+  headers:
+    - name: X-Rover
+      value: "1"
+tests:
+  - name: echoed
+    expression: res.status === 200

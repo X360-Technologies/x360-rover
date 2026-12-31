@@ -1,0 +1,9 @@
+kind: request
+name: Stream
+seq: 21
+request:
+  method: GET
+  url: /stream/3
+tests:
+  - name: streamed
+    expression: res.status === 200

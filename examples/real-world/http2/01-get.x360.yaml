@@ -1,0 +1,9 @@
+kind: request
+name: Cloudflare GET
+seq: 1
+request:
+  method: GET
+  url: /
+tests:
+  - name: status is success
+    expression: res.status >= 200 && res.status < 400

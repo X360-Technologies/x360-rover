@@ -163,6 +163,10 @@ docker run --rm -v "$PWD:/work" -w /work -e X360_LICENSE_KEY -e CI=true x360ai/r
 - TLS controls: `--insecure`, `--cacert`, `--cert`, `--key`
 - Proxies: `--proxy` or `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY`
 
+## Troubleshooting
+
+Start with `x360-rover doctor`. Failed runs print the file, the cause, and the fix. The error catalog is in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Public API results are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
 ## File format
 
 See [docs/file-format.md](docs/file-format.md). One request per `*.x360.yaml` file, folders as directories, environments without secret values.

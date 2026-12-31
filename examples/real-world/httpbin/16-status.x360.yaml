@@ -1,0 +1,9 @@
+kind: request
+name: Status 418
+seq: 16
+request:
+  method: GET
+  url: /status/418
+tests:
+  - name: teapot
+    expression: res.status === 418

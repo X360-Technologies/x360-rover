@@ -64,13 +64,13 @@ describe("runner features", () => {
     expect(() => assertJsonSchema({ id: 1 }, { type: "object", required: ["name"] })).toThrow(/JSON Schema/);
   });
 
-  it("times out infinite script loops", () => {
+  it("times out infinite script loops", async () => {
     const runtime = {
       req: createRequestFacade({ method: "GET", url: "/" }),
       vars: {},
       logs: [],
       tests: [],
     };
-    expect(() => runScript("while (true) {}", runtime, 50)).toThrow(/Script error/);
+    await expect(runScript("while (true) {}", runtime, 50)).rejects.toThrow(/Script error/);
   });
 });

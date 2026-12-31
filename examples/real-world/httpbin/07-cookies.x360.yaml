@@ -1,0 +1,9 @@
+kind: request
+name: Set cookie
+seq: 7
+request:
+  method: GET
+  url: /cookies/set?session=rover
+tests:
+  - name: redirected or ok
+    expression: res.status === 200

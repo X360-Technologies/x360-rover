@@ -18,6 +18,10 @@ suite("X360 Rover extension", () => {
       "x360.runCollection",
       "x360.selectEnvironment",
       "x360.import",
+      "x360.pasteCurl",
+      "x360.askCopilot",
+      "x360.copyCurl",
+      "x360.reportIssue",
     ]) {
       assert.ok(commands.includes(command), `missing command ${command}`);
     }
@@ -45,15 +49,9 @@ suite("X360 Rover extension", () => {
 
   test("creates a request through the tree command path", async () => {
     const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
-    const original = vscode.window.showInputBox;
-    vscode.window.showInputBox = async () => "Created From Test";
-    try {
-      await vscode.commands.executeCommand("x360.newRequest");
-      const created = path.join(root, "created-from-test.x360.yaml");
-      assert.ok(fs.existsSync(created), "new request file should exist");
-    } finally {
-      vscode.window.showInputBox = original;
-    }
+    await vscode.commands.executeCommand("x360.newRequest");
+    const created = path.join(root, "new-request.x360.yaml");
+    assert.ok(fs.existsSync(created), "new request file should exist");
   });
 
   test("switches environment and runs a request and collection", async () => {
@@ -67,6 +65,13 @@ suite("X360 Rover extension", () => {
     const request = path.join(vscode.workspace.workspaceFolders![0].uri.fsPath, "posts", "01-list-posts.x360.yaml");
     await vscode.commands.executeCommand("x360.runRequest", { filePath: request });
     await vscode.commands.executeCommand("x360.runCollection");
+  });
+
+  test("Ask Copilot builds redacted context and falls back without chat", async () => {
+    const text = String(await vscode.commands.executeCommand("x360.debugAiContext", "super-secret-token"));
+    assert.ok(!text.includes("super-secret-token"), "AI context must redact secrets");
+    assert.ok(text.includes("API_TOKEN"));
+    assert.ok(text.includes("Why did this fail?"));
   });
 
   test("import command is registered and can be cancelled cleanly", async () => {

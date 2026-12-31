@@ -1,0 +1,4 @@
+kind: collection
+name: ReqRes users
+version: 1
+baseUrl: https://reqres.in

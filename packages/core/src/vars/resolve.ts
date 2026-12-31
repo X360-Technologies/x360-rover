@@ -1,4 +1,6 @@
 import type { SecretStore } from "../types.js";
+import { redactText, redactUnknown } from "../security/redact.js";
+import { RoverError } from "../errors.js";
 
 const VAR_RE = /\{\{\s*([^}]+?)\s*\}\}/g;
 
@@ -12,13 +14,13 @@ export interface ResolveContext {
 export function interpolate(input: string, ctx: ResolveContext, depth = 0, seen: string[] = []): string {
   if (!input) return input;
   if (depth > 10) {
-    throw new Error(`Circular variable reference: ${seen.join(" -> ") || input}`);
+    throw new RoverError("X360_VAR_CIRCULAR", `Circular variable reference: ${seen.join(" -> ") || input}`);
   }
   const missing: string[] = [];
   const replaced = input.replace(VAR_RE, (_m, raw: string) => {
     const key = String(raw).trim();
     if (seen.includes(key)) {
-      throw new Error(`Circular variable reference: ${[...seen, key].join(" -> ")}`);
+        throw new RoverError("X360_VAR_CIRCULAR", `Circular variable reference: ${[...seen, key].join(" -> ")}`);
     }
     const value = lookup(key, ctx);
     if (value === undefined) {
@@ -33,7 +35,7 @@ export function interpolate(input: string, ctx: ResolveContext, depth = 0, seen:
     return value;
   });
   if (ctx.strictVars && missing.length) {
-    throw new Error(`Missing variable${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}`);
+    throw new RoverError("X360_VAR_MISSING", `Missing variable${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}`);
   }
   VAR_RE.lastIndex = 0;
   return replaced;
@@ -89,14 +91,7 @@ export function collectSecretValues(ctx: ResolveContext): string[] {
 }
 
 export function maskSecrets(text: string, secretValues: string[]): string {
-  if (!text) return text;
-  let out = text;
-  const sorted = [...secretValues].sort((a, b) => b.length - a.length);
-  for (const secret of sorted) {
-    if (!secret) continue;
-    out = out.split(secret).join("***");
-  }
-  return out;
+  return redactText(text, secretValues);
 }
 
 export function maskUnknownSecretsInObject<T>(value: T, secretValues: string[]): T {
@@ -104,6 +99,5 @@ export function maskUnknownSecretsInObject<T>(value: T, secretValues: string[]):
 }
 
 export function maskResultSecrets<T>(value: T, secretValues: string[]): T {
-  if (!secretValues.length) return value;
-  return maskUnknownSecretsInObject(value, secretValues);
+  return redactUnknown(value, secretValues);
 }

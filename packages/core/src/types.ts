@@ -21,6 +21,7 @@ export type AuthType =
   | "bearer"
   | "basic"
   | "apikey"
+  | "digest"
   | "oauth2";
 
 export interface KeyValue {
@@ -146,6 +147,7 @@ export interface LoadedRequest {
   filePath: string;
   relativePath: string;
   folderPath: string;
+  line?: number;
   data: RequestFile;
 }
 
@@ -163,6 +165,42 @@ export interface LoadedCollection {
   environments: EnvironmentFile[];
 }
 
+export interface TimingBreakdown {
+  dnsMs?: number;
+  connectMs?: number;
+  tlsMs?: number;
+  ttfbMs?: number;
+  downloadMs?: number;
+  totalMs: number;
+}
+
+export interface RedirectHop {
+  url: string;
+  status: number;
+  location?: string;
+}
+
+export interface TlsInfo {
+  protocol?: string;
+  authorized: boolean;
+  servername?: string;
+}
+
+export interface VariableSource {
+  name: string;
+  scope: "runtime" | "environment" | "collection" | "secret" | "process" | "iteration" | "missing";
+}
+
+export interface RequestTimeline {
+  resolvedUrl: string;
+  requestHeaders: Record<string, string>;
+  redirects: RedirectHop[];
+  tls?: TlsInfo;
+  timings: TimingBreakdown;
+  retries: number;
+  variables: VariableSource[];
+}
+
 export interface HttpResponseData {
   status: number;
   statusText: string;
@@ -176,6 +214,7 @@ export interface HttpResponseData {
   httpVersion?: string;
   redirected?: boolean;
   url?: string;
+  timeline?: Omit<RequestTimeline, "retries" | "variables">;
 }
 
 export interface AssertionResult {
@@ -199,6 +238,17 @@ export interface RequestRunResult {
   requestHeaders?: Record<string, string>;
   response?: HttpResponseData;
   logs: string[];
+  filePath?: string;
+  line?: number;
+  help?: {
+    code: string;
+    message: string;
+    cause: string;
+    fix: string;
+    docs: string;
+    actions: string[];
+  };
+  timeline?: RequestTimeline;
 }
 
 export interface RunSummary {
@@ -230,6 +280,9 @@ export interface HttpClientOptions {
   tls?: TlsOptions;
   proxyUrl?: string;
   noProxy?: string;
+  ssrfGuard?: boolean;
+  allowPrivateNetwork?: boolean;
+  signal?: AbortSignal;
 }
 
 export interface RunOptions {
@@ -253,6 +306,10 @@ export interface RunOptions {
   strictVars?: boolean;
   http?: HttpClientOptions;
   history?: boolean;
+  historyLimit?: number;
+  signal?: AbortSignal;
+  scriptsEnabled?: boolean;
+  redactionRules?: Array<{ name: string; pattern: string; flags?: string }>;
 }
 
 export interface SecretStore {

@@ -1,0 +1,4 @@
+kind: collection
+name: HTTP/2
+version: 1
+baseUrl: https://www.cloudflare.com

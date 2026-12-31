@@ -68,6 +68,11 @@ program
   .option("--http2", "Allow HTTP/2 when the server supports it", false)
   .option("--snapshot-update", "Write or refresh response snapshots", false)
   .option("--strict-vars", "Fail when a {{variable}} is missing", false)
+  .option("--verbose", "Print request URLs, status codes, and timings", false)
+  .option("--debug", "Print redacted request and response details", false)
+  .option("--no-history", "Do not write .x360/history.jsonl")
+  .option("--ssrf-guard", "Block private network addresses", false)
+  .option("--allow-private", "Allow private addresses when the SSRF guard is on", false)
   .action(async (collection: string, opts: Record<string, unknown>) => {
     const license = checkLicense({
       licenseKey: opts.license as string | undefined,
@@ -108,6 +113,7 @@ program
         iterationDataPath: opts.iterationData as string | undefined,
         updateSnapshots: Boolean(opts.snapshotUpdate),
         strictVars: Boolean(opts.strictVars),
+        history: opts.history !== false,
         http: {
           followRedirects: !opts.noRedirect,
           maxRedirects: Number(opts.maxRedirects || 10),
@@ -120,8 +126,34 @@ program
             certFile: opts.cert as string | undefined,
             keyFile: opts.key as string | undefined,
           },
+          ssrfGuard: Boolean(opts.ssrfGuard),
+          allowPrivateNetwork: Boolean(opts.allowPrivate),
         },
       });
+
+      if (opts.verbose || opts.debug) {
+        for (const result of summary.results) {
+          console.error(`${result.method} ${result.url} -> ${result.status ?? "ERR"} ${result.timeMs}ms`);
+          if (opts.debug && result.timeline) {
+            console.error(JSON.stringify(result.timeline, null, 2));
+          }
+        }
+      }
+      if (summary.failed > 0) {
+        console.error("\nFailed requests:");
+        for (const result of summary.results.filter((item) => !item.passed)) {
+          const where = result.filePath ? `${result.filePath}${result.line ? `:${result.line}` : ""}` : result.relativePath;
+          console.error(`- ${result.name} (${where})`);
+          if (result.help) {
+            console.error(`  ${result.help.message}`);
+            console.error(`  Cause: ${result.help.cause}`);
+            console.error(`  Fix: ${result.help.fix}`);
+            console.error(`  Docs: ${result.help.docs}`);
+          } else if (result.error) {
+            console.error(`  ${result.error.split("\n")[0]}`);
+          }
+        }
+      }
 
       const outDir = path.resolve((opts.out as string) || "reports");
       const written = writeReports(summary, reporters, outDir);
@@ -212,6 +244,16 @@ program
       exit(1);
     }
     console.log(toCurl(data));
+  });
+
+program
+  .command("doctor")
+  .description("Check Node, license, environment files, proxy, TLS, and network reachability")
+  .argument("[collection]", "Optional collection directory")
+  .action(async (collection?: string) => {
+    const { runDoctor } = await import("./doctor.js");
+    const code = await runDoctor(collection);
+    exit(code);
   });
 
 program

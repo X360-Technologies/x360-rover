@@ -18,7 +18,13 @@
   },
   "categories": ["Testing", "Other"],
   "keywords": ["api", "rest", "testing", "x360", "bruno", "collections", "cursor"],
-  "activationEvents": ["onStartupFinished", "workspaceContains:**/x360.collection.yaml"],
+  "activationEvents": ["workspaceContains:**/x360.collection.yaml", "onCommand:x360.newCollection"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Sending requests and running scripts is disabled until you trust the workspace."
+    }
+  },
   "main": "./dist/extension.js",
   "icon": "media/icon.png",
   "contributes": {
@@ -40,36 +46,78 @@
       ]
     },
     "commands": [
-      { "command": "x360.refresh", "title": "X360 Rover: Refresh Collections", "icon": "$(refresh)" },
-      { "command": "x360.newCollection", "title": "X360 Rover: New Collection", "icon": "$(add)" },
-      { "command": "x360.newRequest", "title": "X360 Rover: New Request" },
-      { "command": "x360.openRequest", "title": "X360 Rover: Open Request" },
-      { "command": "x360.runRequest", "title": "X360 Rover: Run Request", "icon": "$(play)" },
-      { "command": "x360.runCollection", "title": "X360 Rover: Run Collection", "icon": "$(run-all)" },
-      { "command": "x360.selectEnvironment", "title": "X360 Rover: Select Environment" },
-      { "command": "x360.import", "title": "X360 Rover: Import Collection" }
+      { "command": "x360.refresh", "title": "Refresh Collections", "category": "X360 Rover", "icon": "$(refresh)" },
+      { "command": "x360.newCollection", "title": "New Collection", "category": "X360 Rover", "icon": "$(add)" },
+      { "command": "x360.newRequest", "title": "New Request", "category": "X360 Rover", "icon": "$(new-file)" },
+      { "command": "x360.openRequest", "title": "Open Request", "category": "X360 Rover" },
+      { "command": "x360.runRequest", "title": "Run Request", "category": "X360 Rover", "icon": "$(play)" },
+      { "command": "x360.runCollection", "title": "Run Collection", "category": "X360 Rover", "icon": "$(run-all)" },
+      { "command": "x360.selectEnvironment", "title": "Select Environment", "category": "X360 Rover" },
+      { "command": "x360.import", "title": "Import Collection", "category": "X360 Rover" },
+      { "command": "x360.pasteCurl", "title": "Paste curl", "category": "X360 Rover" },
+      { "command": "x360.copyCurl", "title": "Copy as curl", "category": "X360 Rover" },
+      { "command": "x360.askCopilot", "title": "Ask Copilot", "category": "X360 Rover", "icon": "$(sparkle)" },
+      { "command": "x360.reportIssue", "title": "Report an Issue", "category": "X360 Rover" },
+      { "command": "x360.configureMcp", "title": "Configure MCP Server", "category": "X360 Rover" },
+      { "command": "x360.openWalkthrough", "title": "Open Walkthrough", "category": "X360 Rover" },
+      { "command": "x360.storeSecret", "title": "Store Secret", "category": "X360 Rover" }
     ],
     "menus": {
+      "commandPalette": [
+        { "command": "x360.runRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/" },
+        { "command": "x360.copyCurl", "when": "resourceFilename =~ /\\.x360\\.yaml$/" },
+        { "command": "x360.openRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/" }
+      ],
       "view/title": [
+        { "command": "x360.newRequest", "when": "view == x360.collections", "group": "navigation" },
         { "command": "x360.refresh", "when": "view == x360.collections", "group": "navigation" },
         { "command": "x360.newCollection", "when": "view == x360.collections", "group": "navigation" }
       ],
       "view/item/context": [
         { "command": "x360.runCollection", "when": "view == x360.collections && viewItem == collection", "group": "inline" },
         { "command": "x360.runRequest", "when": "view == x360.collections && viewItem == request", "group": "inline" },
-        { "command": "x360.newRequest", "when": "view == x360.collections && (viewItem == collection || viewItem == folder)" }
+        { "command": "x360.newRequest", "when": "view == x360.collections && (viewItem == collection || viewItem == folder)", "group": "1_edit" },
+        { "command": "x360.askCopilot", "when": "view == x360.collections && viewItem == request", "group": "2_help" }
       ],
       "editor/title": [
-        { "command": "x360.runRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "navigation" }
+        { "command": "x360.runRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "navigation" },
+        { "command": "x360.askCopilot", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "navigation" }
+      ],
+      "editor/context": [
+        { "command": "x360.copyCurl", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "x360@1" },
+        { "command": "x360.askCopilot", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "x360@2" }
       ]
     },
+    "viewsWelcome": [
+      {
+        "view": "x360.collections",
+        "contents": "No collections in this folder yet.\n[Create Collection](command:x360.newCollection)\n[Import a collection](command:x360.import)\n[Paste curl](command:x360.pasteCurl)"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "x360.welcome",
+        "title": "Get started with X360 Rover",
+        "description": "Create a collection, send a request, and read the result.",
+        "steps": [
+          { "id": "collection", "title": "Create a collection", "description": "Collections are folders of YAML files.", "media": { "markdown": "walkthrough/collections.md" }, "completionEvents": ["onCommand:x360.newCollection"] },
+          { "id": "request", "title": "Add a request", "description": "New Request creates a file you can edit and send.", "media": { "markdown": "walkthrough/request.md" }, "completionEvents": ["onCommand:x360.newRequest"] },
+          { "id": "run", "title": "Run the collection", "description": "Failures include the file, the cause, and the fix.", "media": { "markdown": "walkthrough/run.md" }, "completionEvents": ["onCommand:x360.runCollection"] }
+        ]
+      }
+    ],
     "configuration": {
       "title": "X360 Rover",
       "properties": {
         "x360.timeoutMs": {
           "type": "number",
           "default": 30000,
-          "description": "Default request timeout in milliseconds"
+          "description": "Default request timeout in milliseconds."
+        },
+        "x360.history": {
+          "type": "boolean",
+          "default": true,
+          "description": "Write a redacted run history to .x360/history.jsonl."
         }
       }
     },

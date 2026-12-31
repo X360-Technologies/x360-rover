@@ -161,9 +161,11 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
       envName: args.env ? String(args.env) : undefined,
       folderFilter: args.folder ? String(args.folder) : undefined,
       requestFilter: args.request ? String(args.request) : undefined,
+      http: { ssrfGuard: true, allowPrivateNetwork: Boolean(args.allowPrivate) },
     });
+    const { redactUnknown } = await import("@x360ai/rover-core");
     return JSON.stringify(
-      {
+      redactUnknown({
         collection: summary.collection,
         passed: summary.passed,
         failed: summary.failed,
@@ -173,9 +175,10 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
           passed: r.passed,
           status: r.status,
           error: r.error,
+          help: r.help,
           assertions: r.assertions,
         })),
-      },
+      }),
       null,
       2,
     );

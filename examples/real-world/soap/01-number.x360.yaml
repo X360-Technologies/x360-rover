@@ -1,0 +1,25 @@
+kind: request
+name: Add integers
+seq: 1
+request:
+  method: POST
+  url: /calculator.asmx
+  headers:
+    - name: SOAPAction
+      value: "http://tempuri.org/Add"
+  body:
+    type: raw
+    rawContentType: text/xml; charset=utf-8
+    raw: |
+      <?xml version="1.0" encoding="utf-8"?>
+      <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+        <soap:Body>
+          <Add xmlns="http://tempuri.org/">
+            <intA>2</intA>
+            <intB>3</intB>
+          </Add>
+        </soap:Body>
+      </soap:Envelope>
+tests:
+  - name: sum is 5
+    expression: res.status === 200 && res.bodyText.includes("<AddResult>5</AddResult>")

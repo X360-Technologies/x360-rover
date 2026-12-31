@@ -1,0 +1,9 @@
+kind: request
+name: Forecast
+seq: 1
+request:
+  method: GET
+  url: /v1/forecast?latitude=52.52&longitude=13.41&current_weather=true
+tests:
+  - name: status is success
+    expression: res.status >= 200 && res.status < 400

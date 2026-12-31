@@ -32,6 +32,19 @@ describe("CLI in-process coverage", () => {
     expect(await runCli(["node", "x360-rover", "import", "curl", curl, imported])).toBe(0);
     expect(await runCli(["node", "x360-rover", "snippet", path.join(imported, "imported-curl.x360.yaml")])).toBe(0);
     expect(await runCli(["node", "x360-rover", "license"])).toBe(0);
+    expect(await runCli(["node", "x360-rover", "run", dir, "--request", "Echo", "--verbose", "--debug", "--reporter", "console"])).toBe(0);
+    expect(await runCli(["node", "x360-rover", "doctor", dir])).toBe(0);
+    const broken = fs.mkdtempSync(path.join(os.tmpdir(), "cli-broken-"));
+    fs.writeFileSync(path.join(broken, "x360.collection.yaml"), "kind: collection\nname: [broken\n");
+    expect(await runCli(["node", "x360-rover", "doctor", broken])).toBe(1);
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), "cli-empty-"));
+    const previous = process.cwd();
+    process.chdir(empty);
+    try {
+      expect(await runCli(["node", "x360-rover", "doctor"])).toBe(1);
+    } finally {
+      process.chdir(previous);
+    }
     await server.close();
   });
 
@@ -92,6 +105,12 @@ describe("CLI in-process coverage", () => {
       },
     })) as { result: { content: Array<{ text: string }> } };
     expect(wrote.result.content[0].text).toContain("Wrote");
+    const imported = (await handleMcpMessage({
+      id: 9,
+      method: "tools/call",
+      params: { name: "import_collection", arguments: { format: "openapi", source: path.join(dir, "missing.json"), dest: path.join(dir, "out") } },
+    })) as { error?: { code: number } };
+    expect(imported.error?.code).toBe(-32000);
     await server.close();
   });
 

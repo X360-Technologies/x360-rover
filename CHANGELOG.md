@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0
+
+- Real-world collections, troubleshooting output, QuickJS scripts, secret redaction, and editor UX updates.
+
+
 ## 0.1.0 — 2026-12-31
 
 - First publishable build of X360 Rover, published by X360 AI Tech (X360 Technologies Limited).
