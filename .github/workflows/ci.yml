@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+      - uses: actions/setup-node@ebcb37d84df9ac7f6d8499870d7b519060d3c7f1
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:coverage
+      - run: npm run build
+      - name: Sample collection
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 20
+        run: node packages/cli/dist/cli.js run examples/jsonplaceholder --env ci --reporter console --reporter junit --reporter html --out reports
+        env:
+          API_TOKEN: demo-token
+          X360_LICENSE_GRACE: eval
+      - name: CI license required without grace
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 20
+        shell: bash
+        run: |
+          set +e
+          CI=true X360_LICENSE_GRACE= node packages/cli/dist/cli.js license
+          code=$?
+          if [ "$code" -eq 0 ]; then
+            echo "expected license check to fail in CI without a key"
+            exit 1
+          fi
+      - name: Package VSIX
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 20
+        run: npm run package:vsix
+      - name: VS Code extension tests
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 20
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+          xvfb-run -a npm run test:vscode
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 20
+        with:
+          name: reports
+          path: reports

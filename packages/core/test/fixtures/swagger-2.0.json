@@ -1,0 +1,22 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Pets 2.0" },
+  "host": "api.example.test",
+  "basePath": "/v2",
+  "schemes": ["https"],
+  "paths": {
+    "/pets": {
+      "get": {
+        "summary": "List pets",
+        "tags": ["pets"],
+        "parameters": [{ "$ref": "#/parameters/limit" }]
+      }
+    }
+  },
+  "parameters": {
+    "limit": { "name": "limit", "in": "query", "type": "integer" }
+  },
+  "securityDefinitions": {
+    "api_key": { "type": "apiKey", "name": "X-Api-Key", "in": "header" }
+  }
+}

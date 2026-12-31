@@ -1,0 +1,14 @@
+kind: request
+name: Rick and Morty
+seq: 3
+request:
+  method: POST
+  url: https://rickandmortyapi.com/graphql
+  body:
+    type: graphql
+    graphql:
+      query: "query($id: ID!) { character(id: $id) { name } }"
+      variables: '{"id":"1"}'
+tests:
+  - name: rick
+    expression: res.status === 200 && res.body.data.character.name === "Rick Sanchez"

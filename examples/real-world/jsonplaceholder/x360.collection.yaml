@@ -1,0 +1,4 @@
+kind: collection
+name: JSONPlaceholder CRUD
+version: 1
+baseUrl: https://jsonplaceholder.typicode.com

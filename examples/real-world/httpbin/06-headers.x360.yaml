@@ -1,0 +1,15 @@
+kind: request
+name: Headers and query
+seq: 6
+request:
+  method: GET
+  url: /get
+  params:
+    - name: q
+      value: rover
+  headers:
+    - name: X-Trace
+      value: abc
+tests:
+  - name: echoed header
+    expression: res.status === 200 && res.body.headers["X-Trace"] === "abc"

@@ -1,0 +1,9 @@
+syntax = "proto3";
+package echo;
+service Echo {
+  rpc Say (Msg) returns (Msg);
+  rpc Lots (Msg) returns (stream Msg);
+  rpc Collect (stream Msg) returns (Msg);
+  rpc Chat (stream Msg) returns (stream Msg);
+}
+message Msg { string text = 1; }

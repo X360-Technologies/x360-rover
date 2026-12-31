@@ -1,0 +1,18 @@
+kind: request
+name: Multipart upload
+seq: 24
+request:
+  method: POST
+  url: /post
+  body:
+    type: multipart
+    multipart:
+      - name: note
+        type: text
+        value: hello
+      - name: file
+        type: file
+        src: upload.txt
+tests:
+  - name: uploaded
+    expression: res.status === 200

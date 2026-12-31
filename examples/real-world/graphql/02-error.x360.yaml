@@ -1,0 +1,13 @@
+kind: request
+name: GraphQL error
+seq: 2
+request:
+  method: POST
+  url: https://rickandmortyapi.com/graphql
+  body:
+    type: graphql
+    graphql:
+      query: "{ notAField }"
+tests:
+  - name: error payload
+    expression: Array.isArray(res.body.errors)

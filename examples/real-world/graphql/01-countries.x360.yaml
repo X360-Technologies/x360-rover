@@ -1,0 +1,14 @@
+kind: request
+name: Countries query
+seq: 1
+request:
+  method: POST
+  url: https://countries.trevorblades.com/
+  body:
+    type: graphql
+    graphql:
+      query: "query($code: ID!) { country(code: $code) { name capital } }"
+      variables: '{"code":"BR"}'
+tests:
+  - name: brazil
+    expression: res.status === 200 && res.body.data.country.name === "Brazil"

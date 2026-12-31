@@ -1,0 +1,9 @@
+kind: request
+name: List posts
+seq: 1
+request:
+  method: GET
+  url: /posts?_limit=3
+tests:
+  - name: status is success
+    expression: res.status >= 200 && res.status < 400

@@ -1,0 +1,13 @@
+kind: request
+name: Raw XML
+seq: 19
+request:
+  method: POST
+  url: /post
+  body:
+    type: raw
+    rawContentType: application/xml
+    raw: "<rover>ok</rover>"
+tests:
+  - name: xml echoed
+    expression: res.status === 200 && String(res.body.data || "").includes("rover")

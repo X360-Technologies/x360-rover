@@ -1,0 +1,14 @@
+kind: request
+name: Form urlencoded
+seq: 18
+request:
+  method: POST
+  url: /post
+  body:
+    type: form
+    form:
+      - name: rover
+        value: "1"
+tests:
+  - name: form echoed
+    expression: res.status === 200 && res.body.form.rover === "1"

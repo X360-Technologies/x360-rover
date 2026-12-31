@@ -1,0 +1,9 @@
+kind: request
+name: Binary download
+seq: 20
+request:
+  method: GET
+  url: /bytes/32
+tests:
+  - name: bytes
+    expression: res.status === 200

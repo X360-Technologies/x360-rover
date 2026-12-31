@@ -1,0 +1,14 @@
+kind: request
+name: Paginated products
+seq: 3
+request:
+  method: GET
+  url: /products
+  params:
+    - name: limit
+      value: "5"
+    - name: skip
+      value: "5"
+tests:
+  - name: page
+    expression: res.status === 200 && res.body.products.length === 5

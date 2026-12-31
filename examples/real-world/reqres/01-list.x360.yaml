@@ -1,0 +1,15 @@
+kind: request
+name: List users
+seq: 1
+request:
+  method: GET
+  url: /api/users
+  params:
+    - name: page
+      value: "2"
+  headers:
+    - name: x-api-key
+      value: reqres-free-v1
+tests:
+  - name: page 2
+    expression: res.status === 200 && res.body.page === 2

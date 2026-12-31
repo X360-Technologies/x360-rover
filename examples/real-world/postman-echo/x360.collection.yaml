@@ -1,0 +1,4 @@
+kind: collection
+name: Postman Echo
+version: 1
+baseUrl: https://postman-echo.com

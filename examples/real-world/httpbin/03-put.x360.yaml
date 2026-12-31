@@ -1,0 +1,12 @@
+kind: request
+name: PUT
+seq: 3
+request:
+  method: PUT
+  url: /put
+  headers:
+    - name: X-Rover
+      value: "1"
+tests:
+  - name: echoed
+    expression: res.status === 200

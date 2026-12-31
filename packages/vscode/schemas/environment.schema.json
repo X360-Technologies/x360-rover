@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://x360aitech.com/schemas/x360-environment.json",
+  "title": "X360 Rover environment",
+  "type": "object",
+  "required": ["kind", "name"],
+  "properties": {
+    "kind": { "const": "environment" },
+    "name": { "type": "string" },
+    "variables": { "type": "object", "additionalProperties": { "type": "string" } },
+    "secrets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Secret names only. Values come from the OS environment or a gitignored .env file."
+    }
+  }
+}

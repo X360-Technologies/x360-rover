@@ -1,0 +1,9 @@
+kind: request
+name: Redirect
+seq: 8
+request:
+  method: GET
+  url: /redirect/1
+tests:
+  - name: followed
+    expression: res.status === 200

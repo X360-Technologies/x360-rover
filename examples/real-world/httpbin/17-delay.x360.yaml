@@ -1,0 +1,10 @@
+kind: request
+name: Delay
+seq: 17
+request:
+  method: GET
+  url: /delay/1
+  timeoutMs: 8000
+tests:
+  - name: delayed ok
+    expression: res.status === 200

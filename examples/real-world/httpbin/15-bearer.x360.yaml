@@ -1,0 +1,12 @@
+kind: request
+name: Bearer auth
+seq: 15
+request:
+  method: GET
+  url: /bearer
+  auth:
+    type: bearer
+    token: rover-token
+tests:
+  - name: authorized
+    expression: res.status === 200 && res.body.authenticated === true

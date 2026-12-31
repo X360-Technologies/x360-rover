@@ -1,0 +1,4 @@
+kind: collection
+name: SOAP calculator
+version: 1
+baseUrl: http://www.dneonline.com

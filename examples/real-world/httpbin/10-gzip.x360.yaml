@@ -1,0 +1,9 @@
+kind: request
+name: gzip
+seq: 10
+request:
+  method: GET
+  url: /gzip
+tests:
+  - name: decoded
+    expression: res.status === 200

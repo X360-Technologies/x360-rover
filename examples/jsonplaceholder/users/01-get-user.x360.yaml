@@ -1,0 +1,22 @@
+kind: request
+name: Get user
+seq: 4
+tags:
+  - smoke
+  - users
+request:
+  method: GET
+  url: /users/1
+  auth:
+    type: none
+  body:
+    type: none
+tests:
+  - name: status is 200
+    expression: res.status === 200
+  - name: has email
+    expression: typeof res.body.email === "string"
+extract:
+  - name: userId
+    from: body
+    path: $.id

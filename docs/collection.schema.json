@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://x360aitech.com/schemas/x360-collection.json",
+  "title": "X360 Rover collection",
+  "type": "object",
+  "required": ["kind", "name", "version"],
+  "properties": {
+    "kind": { "const": "collection" },
+    "name": { "type": "string" },
+    "version": { "const": 1 },
+    "baseUrl": { "type": "string" },
+    "docs": { "type": "string" },
+    "variables": { "type": "object", "additionalProperties": { "type": "string" } },
+    "headers": { "type": "array" },
+    "auth": { "type": "object" },
+    "scripts": {
+      "type": "object",
+      "properties": {
+        "pre": { "type": "string" },
+        "post": { "type": "string" }
+      }
+    }
+  }
+}

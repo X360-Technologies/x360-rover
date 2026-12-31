@@ -1,0 +1,254 @@
+{
+  "name": "x360-rover",
+  "displayName": "X360 Rover",
+  "description": "Create, edit, and run git-friendly API collections in VS Code, Cursor, and other VS Code forks.",
+  "version": "0.1.0",
+  "publisher": "x360aitech",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": {
+    "name": "X360 AI Tech",
+    "url": "https://x360aitech.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/X360-Technologies/x360-ai-api-tester.git"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": ["Testing", "Other"],
+  "keywords": ["api", "rest", "testing", "x360", "bruno", "collections", "cursor"],
+  "activationEvents": ["workspaceContains:**/x360.collection.yaml", "onCommand:x360.newCollection"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Sending requests and running scripts is disabled until you trust the workspace."
+    }
+  },
+  "main": "./dist/extension.js",
+  "icon": "media/icon.png",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "x360",
+          "title": "X360 Rover",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "x360": [
+        {
+          "id": "x360.collections",
+          "name": "Collections"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "x360.refresh", "title": "Refresh Collections", "category": "X360 Rover", "icon": "$(refresh)" },
+      { "command": "x360.newCollection", "title": "New Collection", "category": "X360 Rover", "icon": "$(add)" },
+      { "command": "x360.newRequest", "title": "New Request", "category": "X360 Rover", "icon": "$(new-file)" },
+      { "command": "x360.openRequest", "title": "Open Request", "category": "X360 Rover" },
+      { "command": "x360.runRequest", "title": "Run Request", "category": "X360 Rover", "icon": "$(play)" },
+      { "command": "x360.runCollection", "title": "Run Collection", "category": "X360 Rover", "icon": "$(run-all)" },
+      { "command": "x360.selectEnvironment", "title": "Select Environment", "category": "X360 Rover" },
+      { "command": "x360.import", "title": "Import Collection", "category": "X360 Rover" },
+      { "command": "x360.pasteCurl", "title": "Paste curl", "category": "X360 Rover" },
+      { "command": "x360.copyCurl", "title": "Copy as curl", "category": "X360 Rover" },
+      { "command": "x360.askCopilot", "title": "Ask Copilot", "category": "X360 Rover", "icon": "$(sparkle)" },
+      { "command": "x360.reportIssue", "title": "Report an Issue", "category": "X360 Rover" },
+      { "command": "x360.configureMcp", "title": "Configure MCP Server", "category": "X360 Rover" },
+      { "command": "x360.openWalkthrough", "title": "Open Walkthrough", "category": "X360 Rover" },
+      { "command": "x360.storeSecret", "title": "Store Secret", "category": "X360 Rover" }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "x360.runRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/" },
+        { "command": "x360.copyCurl", "when": "resourceFilename =~ /\\.x360\\.yaml$/" },
+        { "command": "x360.openRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/" }
+      ],
+      "view/title": [
+        { "command": "x360.newRequest", "when": "view == x360.collections", "group": "navigation" },
+        { "command": "x360.refresh", "when": "view == x360.collections", "group": "navigation" },
+        { "command": "x360.newCollection", "when": "view == x360.collections", "group": "navigation" }
+      ],
+      "view/item/context": [
+        { "command": "x360.runCollection", "when": "view == x360.collections && viewItem == collection", "group": "inline" },
+        { "command": "x360.runRequest", "when": "view == x360.collections && viewItem == request", "group": "inline" },
+        { "command": "x360.newRequest", "when": "view == x360.collections && (viewItem == collection || viewItem == folder)", "group": "1_edit" },
+        { "command": "x360.askCopilot", "when": "view == x360.collections && viewItem == request", "group": "2_help" }
+      ],
+      "editor/title": [
+        { "command": "x360.runRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "navigation" },
+        { "command": "x360.askCopilot", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "navigation" }
+      ],
+      "editor/context": [
+        { "command": "x360.copyCurl", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "x360@1" },
+        { "command": "x360.askCopilot", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "x360@2" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "x360.collections",
+        "contents": "No collections in this folder yet.\n[Create Collection](command:x360.newCollection)\n[Import a collection](command:x360.import)\n[Paste curl](command:x360.pasteCurl)"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "x360.welcome",
+        "title": "Get started with X360 Rover",
+        "description": "Create a collection, send a request, and read the result.",
+        "steps": [
+          { "id": "collection", "title": "Create a collection", "description": "Collections are folders of YAML files.", "media": { "markdown": "walkthrough/collections.md" }, "completionEvents": ["onCommand:x360.newCollection"] },
+          { "id": "request", "title": "Add a request", "description": "New Request creates a file you can edit and send.", "media": { "markdown": "walkthrough/request.md" }, "completionEvents": ["onCommand:x360.newRequest"] },
+          { "id": "run", "title": "Run the collection", "description": "Failures include the file, the cause, and the fix.", "media": { "markdown": "walkthrough/run.md" }, "completionEvents": ["onCommand:x360.runCollection"] }
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "X360 Rover",
+      "properties": {
+        "x360.timeoutMs": {
+          "type": "number",
+          "default": 30000,
+          "description": "Default request timeout in milliseconds."
+        },
+        "x360.history": {
+          "type": "boolean",
+          "default": true,
+          "description": "Write a redacted run history to .x360/history.jsonl."
+        }
+      }
+    },
+    "jsonValidation": [
+      { "fileMatch": "x360.collection.yaml", "url": "./schemas/collection.schema.json" },
+      { "fileMatch": "*.x360.yaml", "url": "./schemas/request.schema.json" },
+      { "fileMatch": "environments/*.yaml", "url": "./schemas/environment.schema.json" }
+    ],
+    "chatParticipants": [
+      {
+        "id": "x360.chat",
+        "name": "x360",
+        "fullName": "X360 Rover",
+        "description": "Ask about collections, generate requests from curl or OpenAPI, and explain failures.",
+        "isSticky": true,
+        "commands": [
+          { "name": "fromCurl", "description": "Generate a request from a curl command" },
+          { "name": "fromOpenApi", "description": "Explain how to generate requests from an OpenAPI spec" },
+          { "name": "explain", "description": "Explain a failed request or assertion" }
+        ]
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "x360_list_collections",
+        "displayName": "List X360 collections",
+        "toolReferenceName": "x360Collections",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Lists X360 Rover collections in the current workspace, including request counts and environment names. Use this before editing or running requests.",
+        "userDescription": "List X360 collections in the workspace",
+        "inputSchema": { "type": "object", "properties": {} }
+      },
+      {
+        "name": "x360_list_requests",
+        "displayName": "List X360 requests",
+        "toolReferenceName": "x360Requests",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Lists requests in an X360 collection. Pass collection as an absolute directory path. Returns name, method, URL, file path, and tags.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "collection": { "type": "string", "description": "Absolute path to a collection directory containing x360.collection.yaml" }
+          }
+        }
+      },
+      {
+        "name": "x360_upsert_request",
+        "displayName": "Create or update X360 request",
+        "toolReferenceName": "x360UpsertRequest",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Creates or updates an X360 request YAML file. filePath must be absolute and end with .x360.yaml. request must follow the X360 request schema: kind, name, request.method, request.url, optional headers, auth, body, tests, extract, scripts.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["filePath", "request"],
+          "properties": {
+            "filePath": { "type": "string" },
+            "request": { "type": "object" }
+          }
+        }
+      },
+      {
+        "name": "x360_run_request",
+        "displayName": "Run X360 request",
+        "toolReferenceName": "x360RunRequest",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Runs a single X360 request and returns status, assertions, and pass/fail. collection and filePath must be absolute paths.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["collection", "filePath"],
+          "properties": {
+            "collection": { "type": "string" },
+            "filePath": { "type": "string" },
+            "env": { "type": "string" }
+          }
+        }
+      },
+      {
+        "name": "x360_run_collection",
+        "displayName": "Run X360 collection",
+        "toolReferenceName": "x360RunCollection",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Runs an X360 collection or folder and returns a results summary. collection must be an absolute path.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["collection"],
+          "properties": {
+            "collection": { "type": "string" },
+            "folder": { "type": "string" },
+            "env": { "type": "string" }
+          }
+        }
+      },
+      {
+        "name": "x360_import_collection",
+        "displayName": "Import API collection",
+        "toolReferenceName": "x360Import",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Imports a Bruno directory, Postman collection v2.1 JSON file, or OpenAPI/Swagger 2.0 or 3.x file into an X360 collection directory.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["format", "source", "dest"],
+          "properties": {
+            "format": { "enum": ["bruno", "postman", "openapi"] },
+            "source": { "type": "string" },
+            "dest": { "type": "string" }
+          }
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "package": "npm run build && npx --yes @vscode/vsce package --no-dependencies --allow-missing-repository",
+    "package:openvsx": "npm run package",
+    "vscode:prepublish": "npm run build",
+    "compile:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run compile:test && node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.0",
+    "@types/vscode": "1.96.0",
+    "@vscode/test-electron": "^2.4.1",
+    "esbuild": "^0.25.0",
+    "glob": "^10.4.5",
+    "mocha": "^11.1.0",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@x360ai/rover-core": "0.1.0"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "x360-rover-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "X360 Rover — local-first API testing for VS Code, Cursor, and CI/CD",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": {
+    "name": "X360 AI Tech",
+    "url": "https://x360aitech.com"
+  },
+  "homepage": "https://x360aitech.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/X360-Technologies/x360-ai-api-tester.git"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/cli",
+    "packages/vscode"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build -w @x360ai/rover-core && npm run build -w @x360ai/rover && npm run build -w x360-rover",
+    "lint": "npm run build -w @x360ai/rover-core && npm run lint -w @x360ai/rover-core && npm run lint -w @x360ai/rover && npm run lint -w x360-rover",
+    "test": "npm run build -w @x360ai/rover-core && npm run test -w @x360ai/rover-core && npm run build -w @x360ai/rover && npm run test -w @x360ai/rover",
+    "test:coverage": "npm run test:coverage -w @x360ai/rover-core && npm run build -w @x360ai/rover && npm run test:coverage -w @x360ai/rover",
+    "test:e2e": "node scripts/e2e-sample.mjs",
+    "package:vsix": "npm run package -w x360-rover",
+    "test:vscode": "npm run test -w x360-rover"
+  }
+}

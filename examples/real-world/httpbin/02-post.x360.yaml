@@ -1,0 +1,12 @@
+kind: request
+name: POST
+seq: 2
+request:
+  method: POST
+  url: /post
+  headers:
+    - name: X-Rover
+      value: "1"
+tests:
+  - name: echoed
+    expression: res.status === 200

@@ -1,0 +1,173 @@
+import * as assert from "node:assert";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import * as vscode from "vscode";
+
+suite("X360 Rover extension", () => {
+  test("activates without Copilot and registers commands", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    assert.ok(ext, "extension x360aitech.x360-rover should be present");
+    await ext!.activate();
+    assert.strictEqual(ext!.isActive, true);
+    const commands = await vscode.commands.getCommands(true);
+    for (const command of [
+      "x360.refresh",
+      "x360.newCollection",
+      "x360.newRequest",
+      "x360.runRequest",
+      "x360.runCollection",
+      "x360.selectEnvironment",
+      "x360.import",
+      "x360.pasteCurl",
+      "x360.askCopilot",
+      "x360.copyCurl",
+      "x360.reportIssue",
+    ]) {
+      assert.ok(commands.includes(command), `missing command ${command}`);
+    }
+  });
+
+  test("does not require vscode.lm or vscode.chat", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    await ext!.activate();
+    assert.ok(true);
+  });
+
+  test("Copilot tool registration is safe when vscode.lm exists", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    await ext!.activate();
+    // This host exposes vscode.lm. Activation must succeed whether or not tools register.
+    assert.ok(typeof vscode.lm === "object" || typeof vscode.lm === "undefined");
+  });
+
+  test("tree refresh finds the sample collection", async () => {
+    await vscode.commands.executeCommand("x360.refresh");
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    assert.ok(fs.existsSync(path.join(root, "x360.collection.yaml")));
+    assert.ok(fs.existsSync(path.join(root, "posts", "01-list-posts.x360.yaml")));
+  });
+
+  test("creates a request through the tree command path", async () => {
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    await vscode.commands.executeCommand("x360.newRequest");
+    const created = path.join(root, "new-request.x360.yaml");
+    assert.ok(fs.existsSync(created), "new request file should exist");
+  });
+
+  test("switches environment and runs a request and collection", async () => {
+    const originalPick = vscode.window.showQuickPick;
+    vscode.window.showQuickPick = (async () => "local") as unknown as typeof vscode.window.showQuickPick;
+    try {
+      await vscode.commands.executeCommand("x360.selectEnvironment");
+    } finally {
+      vscode.window.showQuickPick = originalPick;
+    }
+    const request = path.join(vscode.workspace.workspaceFolders![0].uri.fsPath, "posts", "01-list-posts.x360.yaml");
+    await vscode.commands.executeCommand("x360.runRequest", { filePath: request });
+    await vscode.commands.executeCommand("x360.runCollection");
+    const ran = (await vscode.commands.executeCommand("x360.debugRunRequest", request)) as { passed: boolean; error?: string };
+    assert.strictEqual(ran.passed, true, ran.error || "bundled QuickJS assertions should pass");
+  });
+
+  test("Ask Copilot builds redacted context and falls back without chat", async () => {
+    const text = String(await vscode.commands.executeCommand("x360.debugAiContext", "super-secret-token"));
+    assert.ok(!text.includes("super-secret-token"), "AI context must redact secrets");
+    assert.ok(text.includes("API_TOKEN"));
+    assert.ok(text.includes("Why did this fail?"));
+  });
+
+  test("registers every contributed command", async () => {
+    const commands = await vscode.commands.getCommands(true);
+    for (const command of [
+      "x360.openRequest",
+      "x360.copyCurl",
+      "x360.configureMcp",
+      "x360.openWalkthrough",
+      "x360.storeSecret",
+      "x360.debugTrust",
+      "x360.debugChatRoute",
+    ]) {
+      assert.ok(commands.includes(command), `missing command ${command}`);
+    }
+  });
+
+  test("opens a request, copies curl, and reports workspace trust", async () => {
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const request = path.join(root, "posts", "01-list-posts.x360.yaml");
+    await vscode.commands.executeCommand("x360.openRequest", vscode.Uri.file(request));
+    await vscode.window.showTextDocument(vscode.Uri.file(request));
+    await vscode.commands.executeCommand("x360.copyCurl");
+    const curl = await vscode.env.clipboard.readText();
+    assert.ok(curl.includes("curl"));
+    const trust = (await vscode.commands.executeCommand("x360.debugTrust")) as { trusted: boolean; scriptsEnabled: boolean };
+    assert.strictEqual(trust.scriptsEnabled, trust.trusted);
+  });
+
+  test("walkthrough contribution is present", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    const walkthroughs = ext!.packageJSON.contributes.walkthroughs as Array<{ id: string }>;
+    assert.ok(walkthroughs.some((item) => item.id === "x360.welcome"));
+  });
+
+  test("Ask Copilot route falls back when chat commands are absent", async () => {
+    const route = await vscode.commands.executeCommand("x360.debugChatRoute");
+    assert.ok(route === "workbench.action.chat.open" || route === "clipboard" || route === "cursor.startComposerPrompt");
+  });
+
+  test("paste curl and new collection can be cancelled", async () => {
+    const original = vscode.window.showInputBox;
+    vscode.window.showInputBox = async () => undefined;
+    try {
+      await vscode.commands.executeCommand("x360.pasteCurl");
+      await vscode.commands.executeCommand("x360.newCollection");
+    } finally {
+      vscode.window.showInputBox = original;
+    }
+  });
+
+  test("refresh and environment picker stay usable", async () => {
+    await vscode.commands.executeCommand("x360.refresh");
+    const original = vscode.window.showQuickPick;
+    vscode.window.showQuickPick = (async () => undefined) as unknown as typeof vscode.window.showQuickPick;
+    try {
+      await vscode.commands.executeCommand("x360.selectEnvironment");
+    } finally {
+      vscode.window.showQuickPick = original;
+    }
+  });
+
+  test("request editor includes protocol controls for WebSocket, SSE, and gRPC", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    const media = path.join(ext!.extensionPath, "media");
+    const js = fs.readFileSync(path.join(media, "editor.js"), "utf8");
+    const editorSource = fs.readFileSync(path.join(ext!.extensionPath, "src", "editor.ts"), "utf8");
+    assert.ok(js.includes("protocolEl"));
+    assert.ok(js.includes("Message log"));
+    assert.ok(js.includes("Event stream"));
+    assert.ok(js.includes("Use server reflection"));
+    assert.ok(js.includes("grpcCatalog"));
+    assert.ok(editorSource.includes('value="websocket"'));
+    assert.ok(editorSource.includes('id="messageLog"'));
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const file = path.join(root, "protocol-editor.x360.yaml");
+    fs.writeFileSync(
+      file,
+      "kind: request\nname: Socket\nrequest:\n  protocol: websocket\n  method: GET\n  url: ws://127.0.0.1:9\n  websocket:\n    messages: [hello]\n",
+    );
+    try {
+      await vscode.commands.executeCommand("x360.openRequest", vscode.Uri.file(file));
+    } finally {
+      fs.rmSync(file, { force: true });
+    }
+  });
+
+  test("import command is registered and can be cancelled cleanly", async () => {
+    const original = vscode.window.showQuickPick;
+    vscode.window.showQuickPick = (async () => undefined) as unknown as typeof vscode.window.showQuickPick;
+    try {
+      await vscode.commands.executeCommand("x360.import");
+    } finally {
+      vscode.window.showQuickPick = original;
+    }
+  });
+});

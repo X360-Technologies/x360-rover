@@ -1,0 +1,17 @@
+kind: request
+name: Get first post
+seq: 2
+tags:
+  - posts
+request:
+  method: GET
+  url: /posts/{{firstPostId}}
+  auth:
+    type: none
+  body:
+    type: none
+tests:
+  - name: status is 200
+    expression: res.status === 200
+  - name: post id matches extract
+    expression: String(res.body.id) === String(vars.firstPostId)

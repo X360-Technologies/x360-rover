@@ -1,0 +1,49 @@
+{
+  "name": "@x360ai/rover-core",
+  "version": "0.1.0",
+  "description": "Shared engine for X360 Rover: collections, variables, HTTP, scripts, assertions, reporters, importers",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": {
+    "name": "X360 AI Tech",
+    "url": "https://x360aitech.com"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "ajv": "^8.17.1",
+    "grpc-js-reflection-client": "^1.4.3",
+    "protobufjs": "^7.6.6",
+    "quickjs-emscripten": "^0.31.0",
+    "undici": "^7.16.0",
+    "ws": "^8.23.4",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@grpc/reflection": "^1.0.4",
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "@vitest/coverage-v8": "^3.0.0",
+    "fast-check": "^3.23.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}

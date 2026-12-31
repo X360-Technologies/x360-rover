@@ -1,0 +1,4 @@
+kind: environment
+name: public
+variables:
+  baseUrl: https://httpbin.org

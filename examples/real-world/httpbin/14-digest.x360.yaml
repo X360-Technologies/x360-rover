@@ -1,0 +1,13 @@
+kind: request
+name: Digest auth
+seq: 14
+request:
+  method: GET
+  url: /digest-auth/auth/user/passwd
+  auth:
+    type: digest
+    username: user
+    password: passwd
+tests:
+  - name: authorized
+    expression: res.status === 200

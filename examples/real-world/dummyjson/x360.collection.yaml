@@ -1,0 +1,4 @@
+kind: collection
+name: DummyJSON auth chain
+version: 1
+baseUrl: https://dummyjson.com

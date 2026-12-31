@@ -1,0 +1,68 @@
+X360 Rover Source-Available License
+Version 1.0
+
+Copyright (c) 2026 X360 Technologies Limited (X360 AI Tech)
+
+This license is a custom fair-source / source-available license. It is
+inspired by the Functional Source License, Elastic License 2.0, and
+Business Source License. It is NOT an OSI-approved open source license.
+This text needs legal review before production use.
+
+1. Grant
+
+Subject to the limitations below, X360 AI Tech grants you a worldwide,
+royalty-free, non-exclusive license to use, copy, modify, and distribute
+the software and its source code.
+
+2. Permitted use
+
+You may use the software without a commercial license for:
+
+- personal, educational, and evaluation use
+- local developer use, including authoring and running collections on a
+  workstation or in the VS Code / Cursor extension
+- reading, modifying, and contributing to the source
+
+3. Commercial CI/CD and hosted use
+
+You may not use the software in a commercial continuous-integration or
+continuous-delivery pipeline, or offer it as a hosted or managed service,
+unless you have a commercial license from X360 AI Tech.
+
+The command-line runner enforces this by requiring a valid
+X360_LICENSE_KEY in detected CI environments. Local runs do not require a
+key.
+
+4. License keys
+
+You may not circumvent, disable, or tamper with license-key checks, or
+generate license keys unless you are X360 AI Tech or acting with its
+written permission.
+
+5. Redistribution
+
+If you redistribute the software or a modified version, you must include
+this license and retain copyright notices. You may not relicense the
+software under terms that remove the commercial CI/CD restriction.
+
+6. Trademarks
+
+This license does not grant rights to the names "X360", "X360 Rover",
+or "X360 AI Tech", except as needed to describe the origin of the software.
+
+7. No warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+8. Limitation of liability
+
+IN NO EVENT SHALL X360 AI TECH BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY ARISING FROM THE SOFTWARE OR THE USE OF THE SOFTWARE.
+
+9. Termination
+
+This license ends automatically if you breach it. Sections 6–8 survive.
+
+Contact: support@x360aitech.com · https://x360aitech.com

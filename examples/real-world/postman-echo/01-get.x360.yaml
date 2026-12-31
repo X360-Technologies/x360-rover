@@ -1,0 +1,9 @@
+kind: request
+name: Echo GET
+seq: 1
+request:
+  method: GET
+  url: /get?rover=1
+tests:
+  - name: status is success
+    expression: res.status >= 200 && res.status < 400

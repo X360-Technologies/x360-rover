@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://x360aitech.com/schemas/x360-request.json",
+  "title": "X360 Rover request",
+  "type": "object",
+  "required": ["kind", "name", "request"],
+  "properties": {
+    "kind": { "const": "request" },
+    "name": { "type": "string" },
+    "seq": { "type": "number" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "enabled": { "type": "boolean" },
+    "docs": { "type": "string" },
+    "request": {
+      "type": "object",
+      "required": ["method", "url"],
+      "properties": {
+        "protocol": { "enum": ["http", "websocket", "sse", "grpc"] },
+        "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] },
+        "url": { "type": "string" },
+        "timeoutMs": { "type": "number" },
+        "params": { "$ref": "#/$defs/kvList" },
+        "headers": { "$ref": "#/$defs/kvList" },
+        "auth": { "$ref": "#/$defs/auth" },
+        "body": { "$ref": "#/$defs/body" },
+        "websocket": {
+          "type": "object",
+          "properties": {
+            "messages": { "type": "array", "items": { "type": "string" } },
+            "waitMs": { "type": "number" }
+          }
+        },
+        "sse": {
+          "type": "object",
+          "properties": {
+            "maxEvents": { "type": "number" },
+            "waitMs": { "type": "number" }
+          }
+        },
+        "grpc": {
+          "type": "object",
+          "properties": {
+            "protoPath": { "type": "string" },
+            "service": { "type": "string" },
+            "method": { "type": "string" },
+            "message": { "type": "string" },
+            "messages": { "type": "array", "items": { "type": "string" } },
+            "streaming": { "enum": ["unary", "server", "client", "bidi"] },
+            "useReflection": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "scripts": {
+      "type": "object",
+      "properties": {
+        "pre": { "type": "string" },
+        "post": { "type": "string" }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "expression": { "type": "string" },
+          "script": { "type": "string" }
+        }
+      }
+    },
+    "extract": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "from"],
+        "properties": {
+          "name": { "type": "string" },
+          "from": { "enum": ["body", "header", "status"] },
+          "path": { "type": "string" },
+          "header": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "kvList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "value": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["none", "inherit", "bearer", "basic", "digest", "apikey", "oauth2"] },
+        "token": { "type": "string" },
+        "username": { "type": "string" },
+        "password": { "type": "string" },
+        "key": { "type": "string" },
+        "value": { "type": "string" },
+        "in": { "enum": ["header", "query"] },
+        "oauth2": {
+          "type": "object",
+          "properties": {
+            "grantType": { "enum": ["client_credentials", "password", "authorization_code", "refresh_token"] },
+            "accessTokenUrl": { "type": "string" },
+            "clientId": { "type": "string" },
+            "clientSecret": { "type": "string" },
+            "scope": { "type": "string" },
+            "clientAuthentication": { "enum": ["body", "header"] }
+          }
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["none", "json", "form", "multipart", "raw", "graphql"] },
+        "json": { "type": "string" },
+        "raw": { "type": "string" },
+        "rawContentType": { "type": "string" },
+        "form": { "$ref": "#/$defs/kvList" },
+        "multipart": { "type": "array" },
+        "graphql": {
+          "type": "object",
+          "properties": {
+            "query": { "type": "string" },
+            "variables": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+kind: request
+name: Echo websocket
+seq: 1
+request:
+  protocol: websocket
+  method: GET
+  url: wss://echo.websocket.org
+  websocket:
+    messages:
+      - hello-rover
+    waitMs: 8000
+tests:
+  - name: echoed
+    expression: res.status === 200 && res.body.messages.some((item) => String(item).includes("hello-rover"))

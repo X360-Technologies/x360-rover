@@ -1,0 +1,13 @@
+kind: request
+name: Create post
+seq: 3
+request:
+  method: POST
+  url: /posts
+  body:
+    type: json
+    json: |
+      {"title":"rover","body":"explore","userId":1}
+tests:
+  - name: created
+    expression: res.status === 201
