@@ -7,6 +7,7 @@ import { RoverError } from "../errors.js";
 import { assertPublicUrl } from "../security/ssrf.js";
 import { buildDigestHeader } from "./digest.js";
 import { redactHeaders } from "../security/redact.js";
+import { createTimedConnect, timingStore } from "./timing.js";
 
 const defaultJar = new CookieJar();
 const dispatchers = new Map<string, Dispatcher>();
@@ -31,6 +32,16 @@ export async function sendPrepared(
     insecureWarned = true;
     console.error("WARNING: TLS certificate verification is disabled. Traffic can be intercepted. Use this only for a trusted local environment.");
   }
+  const marks: TimingBreakdown = { totalMs: 0 };
+  return timingStore.run(marks, () => sendPreparedTimed(prepared, options, jar, marks));
+}
+
+async function sendPreparedTimed(
+  prepared: PreparedRequest,
+  options: HttpClientOptions,
+  jar: CookieJar,
+  marks: TimingBreakdown,
+): Promise<HttpResponseData> {
   const timeoutMs = prepared.timeoutMs;
   const follow = options.followRedirects !== false;
   const maxRedirects = options.maxRedirects ?? 10;
@@ -128,6 +139,9 @@ export async function sendPrepared(
         }
       }
       const timings: TimingBreakdown = {
+        dnsMs: marks.dnsMs,
+        connectMs: marks.connectMs,
+        tlsMs: marks.tlsMs,
         ttfbMs,
         downloadMs: Math.max(0, downloadMs),
         totalMs: Date.now() - started,
@@ -194,6 +208,7 @@ function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
   if (tls.caFile) connect.ca = fs.readFileSync(tls.caFile);
   if (tls.certFile) connect.cert = fs.readFileSync(tls.certFile);
   if (tls.keyFile) connect.key = fs.readFileSync(tls.keyFile);
+  if (!proxy) connect.connect = undefined;
 
   const dispatcher = proxy
     ? new ProxyAgent({
@@ -202,7 +217,12 @@ function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
         proxyTls: connect,
       })
     : new Agent({
-        connect,
+        connect: createTimedConnect({
+          rejectUnauthorized: tls.insecure ? false : true,
+          ca: tls.caFile ? fs.readFileSync(tls.caFile) : undefined,
+          cert: tls.certFile ? fs.readFileSync(tls.certFile) : undefined,
+          key: tls.keyFile ? fs.readFileSync(tls.keyFile) : undefined,
+        }),
         allowH2: Boolean(options.http2),
       });
   dispatchers.set(key, dispatcher);

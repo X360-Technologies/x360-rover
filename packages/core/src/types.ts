@@ -7,6 +7,8 @@ export type HttpMethod =
   | "HEAD"
   | "OPTIONS";
 
+export type RequestProtocol = "http" | "websocket" | "sse" | "grpc";
+
 export type BodyType =
   | "none"
   | "json"
@@ -48,10 +50,17 @@ export interface AuthConfig {
   value?: string;
   in?: "header" | "query";
   oauth2?: {
-    grantType?: "client_credentials";
+    grantType?: "client_credentials" | "password" | "authorization_code" | "refresh_token";
     accessTokenUrl: string;
+    authorizationUrl?: string;
     clientId: string;
     clientSecret: string;
+    username?: string;
+    password?: string;
+    code?: string;
+    codeVerifier?: string;
+    redirectUri?: string;
+    refreshToken?: string;
     scope?: string;
     clientAuthentication?: "body" | "header";
   };
@@ -71,8 +80,25 @@ export interface BodyConfig {
 }
 
 export interface RequestConfig {
+  protocol?: RequestProtocol;
   method: HttpMethod;
   url: string;
+  websocket?: {
+    messages?: string[];
+    waitMs?: number;
+  };
+  sse?: {
+    maxEvents?: number;
+    waitMs?: number;
+  };
+  grpc?: {
+    protoPath?: string;
+    service: string;
+    method: string;
+    message?: string;
+    streaming?: "unary" | "server";
+    useReflection?: boolean;
+  };
   params?: KeyValue[];
   headers?: KeyValue[];
   auth?: AuthConfig;

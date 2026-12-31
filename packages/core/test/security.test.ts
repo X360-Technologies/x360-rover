@@ -108,6 +108,6 @@ describe("security controls", () => {
       },
     ]);
     expect(seen).toEqual(["a", "b"]);
-    expect(protocolRegistry.get("grpc")?.supported).toBe(false);
+    expect(protocolRegistry.get("grpc")?.supported).toBe(true);
   });
 });

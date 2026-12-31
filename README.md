@@ -15,8 +15,10 @@ Bruno is awkward to drive from the command line and to feed secrets at run time.
 ```bash
 npm install
 npm run build
-npx x360-rover run examples/jsonplaceholder --env local --reporter console --reporter junit --reporter html --out reports
+node packages/cli/dist/cli.js run examples/jsonplaceholder --env local --reporter console --reporter junit --reporter html --out reports
 ```
+
+`npx x360-rover` works after the CLI is published. From a clone, run the built file above.
 
 Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Copy `.env.example` to `.env` if you want to demonstrate secret interpolation.
 
@@ -27,7 +29,9 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
-The request editor supports method, URL, params, headers, auth (bearer, basic, API key, OAuth2 client credentials), body (JSON, form, multipart, raw, GraphQL), scripts, tests, and extracts.
+The request editor supports method, URL, params, headers, auth (bearer, basic, digest, API key, OAuth2), body (JSON, form, multipart, raw, GraphQL), scripts, tests, and extracts. Collections can also call WebSocket, Server-Sent Events, and gRPC. See [docs/file-format.md](docs/file-format.md).
+
+Ask Copilot opens chat with a redacted prompt. In VS Code it uses `workbench.action.chat.open`. In Cursor it uses `cursor.startComposerPrompt` when that command exists. Otherwise it copies the prompt and opens chat, or copies the prompt if no chat command is available.
 
 ![Collections tree and request editor](packages/vscode/media/screenshots/tree-and-editor.png)
 

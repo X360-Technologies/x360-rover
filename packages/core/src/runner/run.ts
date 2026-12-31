@@ -35,6 +35,7 @@ import {
   type ScriptRuntime,
 } from "../script/sandbox.js";
 import { explainError, formatHelp } from "../errors.js";
+import { runProtocol } from "../protocol/session.js";
 import { redactHeaders, redactText, redactUnknown } from "../security/redact.js";
 import { appendFileAtomic, writeFileAtomic } from "../security/atomic.js";
 import type { VariableSource } from "../types.js";
@@ -206,7 +207,17 @@ async function executeRequest(
       options.timeoutMs,
     );
 
-    const response = await sendPrepared(prepared, { ...(options.http || {}), signal: options.signal || options.http?.signal });
+    const protocol = data.request.protocol || "http";
+    const response =
+      protocol === "http"
+        ? await sendPrepared(prepared, { ...(options.http || {}), signal: options.signal || options.http?.signal })
+        : await runProtocol(
+            data.request,
+            prepared.url,
+            prepared.headers,
+            collection.rootDir,
+            options.signal || options.http?.signal,
+          );
     runtime.res = createResponseFacade(response);
 
     const postScripts = [

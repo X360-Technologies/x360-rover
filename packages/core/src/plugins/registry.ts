@@ -24,6 +24,6 @@ export const reporterRegistry = new PluginRegistry<(summary: unknown) => string>
 export const protocolRegistry = new PluginRegistry<{ name: string; supported: boolean }>();
 
 protocolRegistry.register("http", { name: "HTTP/1.1 and HTTP/2", supported: true });
-protocolRegistry.register("websocket", { name: "WebSocket", supported: false });
-protocolRegistry.register("sse", { name: "Server-Sent Events", supported: false });
-protocolRegistry.register("grpc", { name: "gRPC", supported: false });
+protocolRegistry.register("websocket", { name: "WebSocket", supported: true });
+protocolRegistry.register("sse", { name: "Server-Sent Events", supported: true });
+protocolRegistry.register("grpc", { name: "gRPC", supported: true });

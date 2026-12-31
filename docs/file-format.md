@@ -33,6 +33,22 @@ headers:
     value: application/json
 ```
 
+## Protocols
+
+Set `request.protocol` to `websocket`, `sse`, or `grpc`. HTTP is the default.
+
+```yaml
+request:
+  protocol: websocket
+  method: GET
+  url: wss://echo.websocket.org
+  websocket:
+    messages: ["hello"]
+    waitMs: 5000
+```
+
+gRPC needs `grpc.protoPath`, `grpc.service`, and `grpc.method`. Server streaming uses `grpc.streaming: server`.
+
 ## Request
 
 ```yaml

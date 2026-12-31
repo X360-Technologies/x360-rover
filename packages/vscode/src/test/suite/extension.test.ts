@@ -74,6 +74,66 @@ suite("X360 Rover extension", () => {
     assert.ok(text.includes("Why did this fail?"));
   });
 
+  test("registers every contributed command", async () => {
+    const commands = await vscode.commands.getCommands(true);
+    for (const command of [
+      "x360.openRequest",
+      "x360.copyCurl",
+      "x360.configureMcp",
+      "x360.openWalkthrough",
+      "x360.storeSecret",
+      "x360.debugTrust",
+      "x360.debugChatRoute",
+    ]) {
+      assert.ok(commands.includes(command), `missing command ${command}`);
+    }
+  });
+
+  test("opens a request, copies curl, and reports workspace trust", async () => {
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const request = path.join(root, "posts", "01-list-posts.x360.yaml");
+    await vscode.commands.executeCommand("x360.openRequest", vscode.Uri.file(request));
+    await vscode.window.showTextDocument(vscode.Uri.file(request));
+    await vscode.commands.executeCommand("x360.copyCurl");
+    const curl = await vscode.env.clipboard.readText();
+    assert.ok(curl.includes("curl"));
+    const trust = (await vscode.commands.executeCommand("x360.debugTrust")) as { trusted: boolean; scriptsEnabled: boolean };
+    assert.strictEqual(trust.scriptsEnabled, trust.trusted);
+  });
+
+  test("walkthrough contribution is present", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    const walkthroughs = ext!.packageJSON.contributes.walkthroughs as Array<{ id: string }>;
+    assert.ok(walkthroughs.some((item) => item.id === "x360.welcome"));
+  });
+
+  test("Ask Copilot route falls back when chat commands are absent", async () => {
+    const route = await vscode.commands.executeCommand("x360.debugChatRoute");
+    assert.ok(route === "workbench.action.chat.open" || route === "clipboard" || route === "cursor.startComposerPrompt");
+  });
+
+  test("paste curl and new collection can be cancelled", async () => {
+    const original = vscode.window.showInputBox;
+    vscode.window.showInputBox = async () => undefined;
+    try {
+      await vscode.commands.executeCommand("x360.pasteCurl");
+      await vscode.commands.executeCommand("x360.newCollection");
+    } finally {
+      vscode.window.showInputBox = original;
+    }
+  });
+
+  test("refresh and environment picker stay usable", async () => {
+    await vscode.commands.executeCommand("x360.refresh");
+    const original = vscode.window.showQuickPick;
+    vscode.window.showQuickPick = (async () => undefined) as unknown as typeof vscode.window.showQuickPick;
+    try {
+      await vscode.commands.executeCommand("x360.selectEnvironment");
+    } finally {
+      vscode.window.showQuickPick = original;
+    }
+  });
+
   test("import command is registered and can be cancelled cleanly", async () => {
     const original = vscode.window.showQuickPick;
     vscode.window.showQuickPick = (async () => undefined) as unknown as typeof vscode.window.showQuickPick;

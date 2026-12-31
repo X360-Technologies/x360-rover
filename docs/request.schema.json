@@ -15,6 +15,7 @@
       "type": "object",
       "required": ["method", "url"],
       "properties": {
+        "protocol": { "enum": ["http", "websocket", "sse", "grpc"] },
         "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] },
         "url": { "type": "string" },
         "timeoutMs": { "type": "number" },
@@ -74,7 +75,7 @@
     "auth": {
       "type": "object",
       "properties": {
-        "type": { "enum": ["none", "inherit", "bearer", "basic", "apikey", "oauth2"] },
+        "type": { "enum": ["none", "inherit", "bearer", "basic", "digest", "apikey", "oauth2"] },
         "token": { "type": "string" },
         "username": { "type": "string" },
         "password": { "type": "string" },
@@ -84,7 +85,7 @@
         "oauth2": {
           "type": "object",
           "properties": {
-            "grantType": { "const": "client_credentials" },
+            "grantType": { "enum": ["client_credentials", "password", "authorization_code", "refresh_token"] },
             "accessTokenUrl": { "type": "string" },
             "clientId": { "type": "string" },
             "clientSecret": { "type": "string" },

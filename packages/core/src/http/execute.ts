@@ -28,7 +28,7 @@ export async function prepareRequest(
 ): Promise<PreparedRequest> {
   let urlText = interpolate(request.url || "", ctx);
   const baseUrl = inherited.baseUrl ? interpolate(inherited.baseUrl, ctx) : "";
-  if (baseUrl && urlText && !/^https?:\/\//i.test(urlText)) {
+  if (baseUrl && urlText && !/^(https?|wss?|grpc):\/\//i.test(urlText)) {
     urlText = `${baseUrl.replace(/\/$/, "")}/${urlText.replace(/^\//, "")}`;
   }
   const url = new URL(urlText);

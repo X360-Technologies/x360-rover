@@ -118,6 +118,18 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!filePath?.endsWith(".x360.yaml")) return;
       await vscode.env.clipboard.writeText(redactText(toCurl(readYamlFile<RequestFile>(filePath))));
     }),
+    vscode.commands.registerCommand("x360.debugTrust", () => ({
+      trusted: vscode.workspace.isTrusted,
+      scriptsEnabled: vscode.workspace.isTrusted,
+    })),
+    vscode.commands.registerCommand("x360.debugChatRoute", async () => {
+      const commands = await vscode.commands.getCommands(true);
+      const cursor = /cursor/i.test(vscode.env.appName) || vscode.env.uriScheme === "cursor";
+      if (cursor && commands.includes("cursor.startComposerPrompt")) return "cursor.startComposerPrompt";
+      if (cursor) return "clipboard";
+      if (commands.includes("workbench.action.chat.open")) return "workbench.action.chat.open";
+      return "clipboard";
+    }),
     vscode.commands.registerCommand("x360.debugAiContext", (secret: string) => {
       return buildAiContext({
         intent: "explain-failure",

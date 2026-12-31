@@ -56,3 +56,5 @@ export { safeJoin, safeMerge } from "./security/paths.js";
 export { assertPublicUrl, isPrivateAddress } from "./security/ssrf.js";
 export { parseYamlSafe } from "./security/yaml-safe.js";
 export { writeFileAtomic } from "./security/atomic.js";
+export { createPkce } from "./http/pkce.js";
+export { runProtocol } from "./protocol/session.js";
