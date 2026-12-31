@@ -51,6 +51,9 @@ jobs:
         with:
           languages: javascript-typescript
       - uses: github/codeql-action/analyze@6530cf330144226370f985059ecc05a27c93ec2c
+        with:
+          # This private repository does not have code scanning enabled, so SARIF upload is rejected.
+          upload: never
 
   scorecard:
     if: github.event_name != 'pull_request'
