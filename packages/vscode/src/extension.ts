@@ -118,6 +118,18 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!filePath?.endsWith(".x360.yaml")) return;
       await vscode.env.clipboard.writeText(redactText(toCurl(readYamlFile<RequestFile>(filePath))));
     }),
+    vscode.commands.registerCommand("x360.debugRunRequest", async (filePath: string) => {
+      const root = collectionRootFromNode(undefined);
+      if (!root) return { passed: false, error: "no collection" };
+      const summary = await runCollection({
+        collectionDir: root,
+        envName: currentEnv,
+        requestFilter: path.relative(root, filePath).replaceAll("\\", "/"),
+        cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
+        scriptsEnabled: vscode.workspace.isTrusted,
+      });
+      return summary.results[0];
+    }),
     vscode.commands.registerCommand("x360.debugTrust", () => ({
       trusted: vscode.workspace.isTrusted,
       scriptsEnabled: vscode.workspace.isTrusted,

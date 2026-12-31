@@ -58,3 +58,5 @@ export { parseYamlSafe } from "./security/yaml-safe.js";
 export { writeFileAtomic } from "./security/atomic.js";
 export { createPkce } from "./http/pkce.js";
 export { runProtocol } from "./protocol/session.js";
+export { inspectGrpc } from "./protocol/grpc.js";
+export type { GrpcServiceInfo, GrpcMethodInfo, GrpcStreaming } from "./protocol/grpc.js";

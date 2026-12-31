@@ -22,7 +22,33 @@
         "params": { "$ref": "#/$defs/kvList" },
         "headers": { "$ref": "#/$defs/kvList" },
         "auth": { "$ref": "#/$defs/auth" },
-        "body": { "$ref": "#/$defs/body" }
+        "body": { "$ref": "#/$defs/body" },
+        "websocket": {
+          "type": "object",
+          "properties": {
+            "messages": { "type": "array", "items": { "type": "string" } },
+            "waitMs": { "type": "number" }
+          }
+        },
+        "sse": {
+          "type": "object",
+          "properties": {
+            "maxEvents": { "type": "number" },
+            "waitMs": { "type": "number" }
+          }
+        },
+        "grpc": {
+          "type": "object",
+          "properties": {
+            "protoPath": { "type": "string" },
+            "service": { "type": "string" },
+            "method": { "type": "string" },
+            "message": { "type": "string" },
+            "messages": { "type": "array", "items": { "type": "string" } },
+            "streaming": { "enum": ["unary", "server", "client", "bidi"] },
+            "useReflection": { "type": "boolean" }
+          }
+        }
       }
     },
     "scripts": {

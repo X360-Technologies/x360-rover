@@ -65,6 +65,8 @@ suite("X360 Rover extension", () => {
     const request = path.join(vscode.workspace.workspaceFolders![0].uri.fsPath, "posts", "01-list-posts.x360.yaml");
     await vscode.commands.executeCommand("x360.runRequest", { filePath: request });
     await vscode.commands.executeCommand("x360.runCollection");
+    const ran = (await vscode.commands.executeCommand("x360.debugRunRequest", request)) as { passed: boolean; error?: string };
+    assert.strictEqual(ran.passed, true, ran.error || "bundled QuickJS assertions should pass");
   });
 
   test("Ask Copilot builds redacted context and falls back without chat", async () => {
@@ -131,6 +133,31 @@ suite("X360 Rover extension", () => {
       await vscode.commands.executeCommand("x360.selectEnvironment");
     } finally {
       vscode.window.showQuickPick = original;
+    }
+  });
+
+  test("request editor includes protocol controls for WebSocket, SSE, and gRPC", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    const media = path.join(ext!.extensionPath, "media");
+    const js = fs.readFileSync(path.join(media, "editor.js"), "utf8");
+    const editorSource = fs.readFileSync(path.join(ext!.extensionPath, "src", "editor.ts"), "utf8");
+    assert.ok(js.includes("protocolEl"));
+    assert.ok(js.includes("Message log"));
+    assert.ok(js.includes("Event stream"));
+    assert.ok(js.includes("Use server reflection"));
+    assert.ok(js.includes("grpcCatalog"));
+    assert.ok(editorSource.includes('value="websocket"'));
+    assert.ok(editorSource.includes('id="messageLog"'));
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const file = path.join(root, "protocol-editor.x360.yaml");
+    fs.writeFileSync(
+      file,
+      "kind: request\nname: Socket\nrequest:\n  protocol: websocket\n  method: GET\n  url: ws://127.0.0.1:9\n  websocket:\n    messages: [hello]\n",
+    );
+    try {
+      await vscode.commands.executeCommand("x360.openRequest", vscode.Uri.file(file));
+    } finally {
+      fs.rmSync(file, { force: true });
     }
   });
 

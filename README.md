@@ -29,7 +29,7 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
-The request editor supports method, URL, params, headers, auth (bearer, basic, digest, API key, OAuth2), body (JSON, form, multipart, raw, GraphQL), scripts, tests, and extracts. Collections can also call WebSocket, Server-Sent Events, and gRPC. See [docs/file-format.md](docs/file-format.md).
+The request editor supports method, URL, params, headers, auth (bearer, basic, digest, API key, OAuth2), body (JSON, form, multipart, raw, GraphQL), scripts, tests, and extracts. Choose WebSocket, SSE, or gRPC in the protocol selector. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection. See [docs/file-format.md](docs/file-format.md).
 
 Ask Copilot opens chat with a redacted prompt. In VS Code it uses `workbench.action.chat.open`. In Cursor it uses `cursor.startComposerPrompt` when that command exists. Otherwise it copies the prompt and opens chat, or copies the prompt if no chat command is available.
 
@@ -38,6 +38,12 @@ Ask Copilot opens chat with a redacted prompt. In VS Code it uses `workbench.act
 ![Request response viewer](packages/vscode/media/screenshots/request-response.png)
 
 ![Collection run results](packages/vscode/media/screenshots/collection-results.png)
+
+![WebSocket message log](packages/vscode/media/screenshots/websocket-editor.png)
+
+![SSE event stream](packages/vscode/media/screenshots/sse-editor.png)
+
+![gRPC call log](packages/vscode/media/screenshots/grpc-editor.png)
 
 ## Cursor, Windsurf, and VSCodium
 

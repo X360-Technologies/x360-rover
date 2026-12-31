@@ -47,7 +47,9 @@ request:
     waitMs: 5000
 ```
 
-gRPC needs `grpc.protoPath`, `grpc.service`, and `grpc.method`. Server streaming uses `grpc.streaming: server`.
+gRPC needs `grpc.service` and `grpc.method`, plus `grpc.protoPath` or `grpc.useReflection: true`. `grpc.streaming` is `unary`, `server`, `client`, or `bidi`. Client and bidirectional calls send `grpc.messages`, or a JSON array in `grpc.message`.
+
+The request editor has a protocol selector. WebSocket shows a message list and a message log. SSE shows the event stream. gRPC loads services and methods from the proto file or reflection and fills a JSON template for the selected method.
 
 ## Request
 

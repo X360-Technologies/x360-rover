@@ -145,4 +145,28 @@ describe("CLI e2e", () => {
       expect(expiredRun.status).toBe(2);
     }
   });
+
+  it("runs a WebSocket request from the CLI", async () => {
+    const { WebSocketServer } = await import("ws");
+    const wss = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+    wss.on("connection", (socket) => {
+      socket.on("message", (data) => socket.send(String(data)));
+    });
+    await new Promise<void>((resolve) => wss.on("listening", () => resolve()));
+    const address = wss.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "x360-ws-"));
+    fs.writeFileSync(path.join(dir, "x360.collection.yaml"), "kind: collection\nname: Socket\nversion: 1\n");
+    fs.writeFileSync(
+      path.join(dir, "echo.x360.yaml"),
+      `kind: request\nname: Echo\nrequest:\n  protocol: websocket\n  method: GET\n  url: ws://127.0.0.1:${port}\n  websocket:\n    messages: [hello]\n    waitMs: 2000\ntests:\n  - name: echoed\n    expression: res.body.messages.includes("hello")\n`,
+    );
+    try {
+      const result = await run(["run", dir, "--reporter", "console"]);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain("Echo");
+    } finally {
+      wss.close();
+    }
+  });
 });

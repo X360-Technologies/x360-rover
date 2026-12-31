@@ -96,7 +96,8 @@ export interface RequestConfig {
     service: string;
     method: string;
     message?: string;
-    streaming?: "unary" | "server";
+    messages?: string[];
+    streaming?: "unary" | "server" | "client" | "bidi";
     useReflection?: boolean;
   };
   params?: KeyValue[];

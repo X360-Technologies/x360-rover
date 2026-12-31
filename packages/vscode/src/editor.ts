@@ -9,6 +9,7 @@ import {
   saveRequest,
   toCurl,
   redactText,
+  inspectGrpc,
   type RequestFile,
   type RequestRunResult,
 } from "@x360ai/rover-core";
@@ -85,6 +86,37 @@ export function openRequestEditor(
         result: lastResult,
         environmentName: getEnvName(),
       });
+      return;
+    }
+    if (msg.type === "pickProto") {
+      const picked = await vscode.window.showOpenDialog({
+        canSelectMany: false,
+        filters: { Proto: ["proto"] },
+        openLabel: "Use proto file",
+      });
+      if (picked?.[0]) panel.webview.postMessage({ type: "protoPicked", path: picked[0].fsPath });
+      return;
+    }
+    if (msg.type === "inspectGrpc") {
+      const collectionDir = findCollectionRoot(filePath);
+      if (!collectionDir) {
+        panel.webview.postMessage({ type: "grpcCatalog", error: "Could not find x360.collection.yaml." });
+        return;
+      }
+      try {
+        const services = await inspectGrpc({
+          protoPath: msg.protoPath || undefined,
+          collectionDir,
+          target: msg.target || undefined,
+          useReflection: Boolean(msg.useReflection),
+        });
+        panel.webview.postMessage({ type: "grpcCatalog", services });
+      } catch (err) {
+        panel.webview.postMessage({
+          type: "grpcCatalog",
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
       return;
     }
     if (msg.type === "run") {
@@ -194,6 +226,13 @@ function renderHtml(webview: vscode.Webview, css: vscode.Uri, js: vscode.Uri): s
 </head>
 <body>
   <header class="top">
+    <label class="sr" for="protocol">Protocol</label>
+    <select id="protocol" aria-label="Protocol">
+      <option value="http">HTTP</option>
+      <option value="websocket">WebSocket</option>
+      <option value="sse">SSE</option>
+      <option value="grpc">gRPC</option>
+    </select>
     <label class="sr" for="method">Method</label>
     <select id="method" aria-label="HTTP method"></select>
     <label class="sr" for="url">URL</label>
@@ -204,6 +243,9 @@ function renderHtml(webview: vscode.Webview, css: vscode.Uri, js: vscode.Uri): s
   <div id="varWarn" class="warn" role="status"></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Request sections">
     <button data-tab="params" class="active" role="tab" aria-selected="true">Params</button>
+    <button data-tab="messages" role="tab" aria-selected="false" hidden>Messages</button>
+    <button data-tab="stream" role="tab" aria-selected="false" hidden>Stream</button>
+    <button data-tab="call" role="tab" aria-selected="false" hidden>Call</button>
     <button data-tab="headers" role="tab" aria-selected="false">Headers</button>
     <button data-tab="body" role="tab" aria-selected="false">Body</button>
     <button data-tab="auth" role="tab" aria-selected="false">Auth</button>
@@ -214,7 +256,7 @@ function renderHtml(webview: vscode.Webview, css: vscode.Uri, js: vscode.Uri): s
   <section id="panel" role="tabpanel"></section>
   <section class="response" aria-live="polite">
     <div class="response-head">
-      <strong>Response</strong>
+      <strong id="responseTitle">Response</strong>
       <span id="status" class="muted">Ready</span>
     </div>
     <div class="toolbar">
@@ -225,6 +267,7 @@ function renderHtml(webview: vscode.Webview, css: vscode.Uri, js: vscode.Uri): s
       <button id="copyDebug">Copy debug report</button>
       <button id="ask" title="Ask Copilot">Ask Copilot</button>
     </div>
+    <ol id="messageLog" class="log" hidden aria-label="Message log"></ol>
     <pre id="responseBody">Send a request to see the response.</pre>
     <details>
       <summary>Timeline</summary>

@@ -22,4 +22,4 @@ Audited against the VS Code UX guidelines.
 
 ## Request editor
 
-The first row is method, URL, Save, and Send. Params, Headers, Body, Auth, Scripts, Tests, and Extract are tabs. Credentials and GraphQL variables stay collapsed until opened. The response can be searched, copied, copied as curl, or copied as a redacted debug report. Ask Copilot is available on the response.
+The first row is protocol, method, URL, Save, and Send. HTTP keeps Params and Body. WebSocket uses a Messages tab and a message log. SSE uses a Stream tab and an event list. gRPC uses a Call tab with proto or reflection, service and method lists, and a JSON message editor. Headers, Auth, Scripts, Tests, and Extract stay available. Credentials and GraphQL variables stay collapsed until opened. The response can be searched, copied, copied as curl, or copied as a redacted debug report. Ask Copilot is available on the response.

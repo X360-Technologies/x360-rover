@@ -2,6 +2,10 @@
 
 ## 0.1.0
 
+- Request editor views for WebSocket, Server-Sent Events, and gRPC, including proto or reflection loading and a JSON message template.
+- The packaged extension now loads the QuickJS WebAssembly module, so scripts and assertions run inside VS Code.
+- gRPC unary, server streaming, client streaming, and bidirectional streaming.
+- WebSocket, SSE, split request timings, and OAuth2 password, authorization-code PKCE, and refresh.
 - Real-world collections, troubleshooting output, QuickJS scripts, secret redaction, and editor UX updates.
 
 

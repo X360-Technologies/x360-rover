@@ -1,0 +1,14 @@
+kind: request
+name: WebSocket echo
+seq: 1
+request:
+  protocol: websocket
+  method: GET
+  url: ws://127.0.0.1:8765
+  websocket:
+    messages:
+      - hello-rover
+    waitMs: 2000
+tests:
+  - name: echoed
+    expression: res.body.messages.includes("hello-rover")

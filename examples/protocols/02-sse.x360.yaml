@@ -1,0 +1,13 @@
+kind: request
+name: SSE ticks
+seq: 2
+request:
+  protocol: sse
+  method: GET
+  url: http://127.0.0.1:8766/events
+  sse:
+    maxEvents: 2
+    waitMs: 3000
+tests:
+  - name: two events
+    expression: res.body.events.length === 2

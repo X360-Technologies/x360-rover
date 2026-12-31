@@ -83,6 +83,8 @@ package echo;
 service Echo {
   rpc Say (Msg) returns (Msg);
   rpc Lots (Msg) returns (stream Msg);
+  rpc Collect (stream Msg) returns (Msg);
+  rpc Chat (stream Msg) returns (stream Msg);
 }
 message Msg { string text = 1; }
 `,
@@ -100,6 +102,15 @@ message Msg { string text = 1; }
         call.write({ text: `${call.request.text}-1` });
         call.write({ text: `${call.request.text}-2` });
         call.end();
+      },
+      Collect: (call: grpc.ServerReadableStream<{ text: string }, { text: string }>, callback: grpc.sendUnaryData<{ text: string }>) => {
+        const parts: string[] = [];
+        call.on("data", (message) => parts.push(message.text));
+        call.on("end", () => callback(null, { text: parts.join(",") }));
+      },
+      Chat: (call: grpc.ServerDuplexStream<{ text: string }, { text: string }>) => {
+        call.on("data", (message) => call.write({ text: `chat:${message.text}` }));
+        call.on("end", () => call.end());
       },
     });
     const port = await new Promise<number>((resolve, reject) => {
@@ -133,6 +144,50 @@ message Msg { string text = 1; }
         dir,
       );
       expect((stream.bodyJson as { messages: unknown[] }).messages).toHaveLength(2);
+      const clientStream = await runProtocol(
+        {
+          method: "POST",
+          url: `127.0.0.1:${port}`,
+          protocol: "grpc",
+          grpc: {
+            protoPath: proto,
+            service: "echo.Echo",
+            method: "Collect",
+            streaming: "client",
+            messages: ['{"text":"a"}', '{"text":"b"}'],
+          },
+        },
+        `127.0.0.1:${port}`,
+        {},
+        dir,
+      );
+      expect(clientStream.bodyJson).toMatchObject({ text: "a,b" });
+      const bidi = await runProtocol(
+        {
+          method: "POST",
+          url: `127.0.0.1:${port}`,
+          protocol: "grpc",
+          grpc: {
+            protoPath: proto,
+            service: "echo.Echo",
+            method: "Chat",
+            streaming: "bidi",
+            message: '[{"text":"one"},{"text":"two"}]',
+          },
+        },
+        `127.0.0.1:${port}`,
+        {},
+        dir,
+      );
+      expect((bidi.bodyJson as { messages: Array<{ text: string }> }).messages.map((item) => item.text)).toEqual([
+        "chat:one",
+        "chat:two",
+      ]);
+      const { inspectGrpc } = await import("../src/protocol/grpc.js");
+      const catalog = await inspectGrpc({ protoPath: proto, collectionDir: dir });
+      const echo = catalog.find((service) => service.name === "echo.Echo");
+      expect(echo?.methods.map((method) => method.streaming).sort()).toEqual(["bidi", "client", "server", "unary"]);
+      expect(echo?.methods.find((method) => method.name === "Say")?.template).toContain("text");
       const { ReflectionService } = await import("@grpc/reflection");
       const reflected = new grpc.Server();
       reflected.addService(loaded.echo.Echo.service, {
@@ -140,6 +195,11 @@ message Msg { string text = 1; }
           callback(null, { text: `echo:${call.request.text}` });
         },
         Lots: (call: grpc.ServerWritableStream<{ text: string }, { text: string }>) => call.end(),
+        Collect: (call: grpc.ServerReadableStream<{ text: string }, { text: string }>, callback: grpc.sendUnaryData<{ text: string }>) => {
+          call.on("data", () => undefined);
+          call.on("end", () => callback(null, { text: "" }));
+        },
+        Chat: (call: grpc.ServerDuplexStream<{ text: string }, { text: string }>) => call.end(),
       });
       new ReflectionService(definition).addToServer(reflected);
       const reflectedPort = await new Promise<number>((resolve, reject) => {

@@ -31,6 +31,9 @@ export async function prepareRequest(
   if (baseUrl && urlText && !/^(https?|wss?|grpc):\/\//i.test(urlText)) {
     urlText = `${baseUrl.replace(/\/$/, "")}/${urlText.replace(/^\//, "")}`;
   }
+  if (request.protocol === "grpc" && urlText && !/^[a-z][a-z0-9+.-]*:\/\//i.test(urlText)) {
+    urlText = `grpc://${urlText}`;
+  }
   const url = new URL(urlText);
 
   for (const param of enabledPairs(request.params)) {

@@ -4,11 +4,15 @@ let state = null;
 let tab = "params";
 let lastResult = null;
 
+const protocolEl = document.getElementById("protocol");
 const methodEl = document.getElementById("method");
 const urlEl = document.getElementById("url");
 const panelEl = document.getElementById("panel");
 const statusEl = document.getElementById("status");
 const bodyEl = document.getElementById("responseBody");
+const logEl = document.getElementById("messageLog");
+const responseTitleEl = document.getElementById("responseTitle");
+let grpcCatalog = [];
 const timelineEl = document.getElementById("timeline");
 const warnEl = document.getElementById("varWarn");
 const searchEl = document.getElementById("search");
@@ -37,6 +41,14 @@ document.getElementById("save").addEventListener("click", () => {
   vscode.postMessage({ type: "save", data: state });
 });
 document.getElementById("send").addEventListener("click", send);
+protocolEl.addEventListener("change", () => {
+  if (!state) return;
+  collect();
+  state.request.protocol = protocolEl.value;
+  applyProtocolChrome();
+  tab = defaultTab();
+  renderPanel();
+});
 document.getElementById("ask").addEventListener("click", () => {
   vscode.postMessage({ type: "ask", intent: lastResult && !lastResult.passed ? "explain-failure" : "explain-response" });
 });
@@ -58,9 +70,15 @@ window.addEventListener("message", (event) => {
   const msg = event.data;
   if (msg.type === "load") {
     state = msg.data;
+    state.request.protocol = state.request.protocol || "http";
+    protocolEl.value = state.request.protocol;
     methodEl.value = state.request.method || "GET";
     urlEl.value = state.request.url || "";
     warnEl.textContent = msg.warning || "";
+    applyProtocolChrome();
+    if (!document.querySelector(`.tabs button[data-tab="${tab}"]`) || document.querySelector(`.tabs button[data-tab="${tab}"]`).hidden) {
+      tab = defaultTab();
+    }
     renderPanel();
   }
   if (msg.type === "running") {
@@ -78,6 +96,22 @@ window.addEventListener("message", (event) => {
     lastResult = msg.result;
     renderResponse(lastResult);
   }
+  if (msg.type === "protoPicked" && state) {
+    state.request.grpc = state.request.grpc || { service: "", method: "" };
+    state.request.grpc.protoPath = msg.path;
+    state.request.grpc.useReflection = false;
+    renderPanel();
+  }
+  if (msg.type === "grpcCatalog") {
+    const note = document.getElementById("grpcNote");
+    if (msg.error) {
+      if (note) note.textContent = msg.error;
+      return;
+    }
+    grpcCatalog = msg.services || [];
+    fillGrpcDropdowns();
+    if (note) note.textContent = grpcCatalog.length ? `${grpcCatalog.length} service(s) loaded` : "No services found";
+  }
 });
 
 function send() {
@@ -87,8 +121,63 @@ function send() {
 
 function collect() {
   if (!state) return;
+  state.request.protocol = protocolEl.value || "http";
   state.request.method = methodEl.value;
   state.request.url = urlEl.value;
+  if (state.request.protocol === "websocket") {
+    const text = document.getElementById("wsMessages")?.value || "";
+    state.request.websocket = {
+      messages: text.split("\n").map((line) => line.trim()).filter(Boolean),
+      waitMs: Number(document.getElementById("wsWait")?.value || state.request.websocket?.waitMs || 5000),
+    };
+  }
+  if (state.request.protocol === "sse") {
+    state.request.sse = {
+      maxEvents: Number(document.getElementById("sseMax")?.value || 5),
+      waitMs: Number(document.getElementById("sseWait")?.value || 8000),
+    };
+  }
+  if (state.request.protocol === "grpc") {
+    state.request.grpc = state.request.grpc || { service: "", method: "" };
+    state.request.grpc.protoPath = document.getElementById("grpcProto")?.value || state.request.grpc.protoPath || "";
+    state.request.grpc.useReflection = Boolean(document.getElementById("grpcReflect")?.checked);
+    state.request.grpc.service = document.getElementById("grpcService")?.value || state.request.grpc.service || "";
+    state.request.grpc.method = document.getElementById("grpcMethod")?.value || state.request.grpc.method || "";
+    state.request.grpc.streaming = document.getElementById("grpcStream")?.value || state.request.grpc.streaming || "unary";
+    state.request.grpc.message = document.getElementById("grpcMessage")?.value || state.request.grpc.message || "{}";
+  }
+}
+
+function defaultTab() {
+  const protocol = state?.request?.protocol || "http";
+  if (protocol === "websocket") return "messages";
+  if (protocol === "sse") return "stream";
+  if (protocol === "grpc") return "call";
+  return "params";
+}
+
+function applyProtocolChrome() {
+  const protocol = protocolEl.value || "http";
+  methodEl.hidden = protocol !== "http";
+  const send = document.getElementById("send");
+  send.textContent = protocol === "websocket" ? "Connect" : protocol === "sse" ? "Listen" : protocol === "grpc" ? "Call" : "Send";
+  responseTitleEl.textContent = protocol === "websocket" ? "Message log" : protocol === "sse" ? "Event stream" : protocol === "grpc" ? "Call log" : "Response";
+  const tabs = {
+    params: protocol === "http",
+    headers: true,
+    body: protocol === "http",
+    auth: protocol !== "grpc",
+    scripts: true,
+    tests: true,
+    extract: true,
+    messages: protocol === "websocket",
+    stream: protocol === "sse",
+    call: protocol === "grpc",
+  };
+  for (const button of document.querySelectorAll(".tabs button")) {
+    const show = tabs[button.dataset.tab];
+    button.hidden = show === false;
+  }
 }
 
 function renderResponse(result) {
@@ -107,7 +196,27 @@ function renderResponse(result) {
     : "";
   const text = `${help}${asserts ? asserts + "\n\n" : ""}${pretty}`;
   const query = (searchEl.value || "").toLowerCase();
-  bodyEl.textContent = query ? text.split("\n").filter((line) => line.toLowerCase().includes(query)).join("\n") : text;
+  const protocol = state?.request?.protocol || "http";
+  const logLines = protocolLog(protocol, result);
+  for (const assertion of result.assertions || []) {
+    logLines.unshift({
+      dir: assertion.passed ? "Passed" : "Failed",
+      text: `${assertion.name}${assertion.error ? " — " + assertion.error : ""}`,
+    });
+  }
+  if (result.error) logLines.unshift({ dir: "Error", text: result.error });
+  if (logLines.length) {
+    logEl.hidden = false;
+    bodyEl.hidden = true;
+    logEl.innerHTML = logLines
+      .filter((line) => !query || line.text.toLowerCase().includes(query) || line.dir.toLowerCase().includes(query))
+      .map((line) => `<li><span class="dir">${escapeHtml(line.dir)}</span>${escapeHtml(line.text)}</li>`)
+      .join("");
+  } else {
+    logEl.hidden = true;
+    bodyEl.hidden = false;
+    bodyEl.textContent = query ? text.split("\n").filter((line) => line.toLowerCase().includes(query)).join("\n") : text;
+  }
   const timeline = result.timeline;
   timelineEl.textContent = timeline
     ? [
@@ -123,10 +232,77 @@ function renderResponse(result) {
     : "";
 }
 
+function protocolLog(protocol, result) {
+  const body = result.response?.bodyJson;
+  if (protocol === "websocket") {
+    const sent = (state.request.websocket?.messages || []).map((text) => ({ dir: "Sent", text }));
+    const received = (body?.messages || []).map((text) => ({ dir: "Received", text: String(text) }));
+    return [...sent, ...received];
+  }
+  if (protocol === "sse") {
+    return (body?.events || []).map((event) => ({
+      dir: event.event || "message",
+      text: event.data || "",
+    }));
+  }
+  if (protocol === "grpc") {
+    const sent = [{ dir: "Sent", text: state.request.grpc?.message || "{}" }];
+    const received = body?.messages
+      ? body.messages.map((item) => ({ dir: "Received", text: JSON.stringify(item) }))
+      : [{ dir: "Received", text: JSON.stringify(body ?? {}, null, 2) }];
+    return [...sent, ...received];
+  }
+  return [];
+}
+
 function renderPanel() {
   if (!state) return;
   const req = state.request;
-  if (tab === "params") panelEl.innerHTML = kvTable("params", req.params || []);
+  if (tab === "messages") {
+    panelEl.innerHTML = `<div class="field"><label for="wsWait">Wait (ms)</label><input id="wsWait" type="number" value="${escapeAttr(String(req.websocket?.waitMs || 5000))}" /></div>
+      <div class="field"><label for="wsMessages">Messages to send</label></div>
+      <textarea id="wsMessages" aria-label="WebSocket messages, one per line">${escapeHtml((req.websocket?.messages || []).join("\n"))}</textarea>
+      <p class="muted">One message per line. Connect sends them and records the replies in the message log.</p>`;
+  } else if (tab === "stream") {
+    panelEl.innerHTML = `<div class="field"><label for="sseMax">Max events</label><input id="sseMax" type="number" value="${escapeAttr(String(req.sse?.maxEvents || 5))}" /></div>
+      <div class="field"><label for="sseWait">Wait (ms)</label><input id="sseWait" type="number" value="${escapeAttr(String(req.sse?.waitMs || 8000))}" /></div>
+      <p class="muted">Listen opens the event stream and shows each event below.</p>`;
+  } else if (tab === "call") {
+    const grpc = req.grpc || { service: "", method: "", message: "{\n}\n", streaming: "unary" };
+    panelEl.innerHTML = `<div class="row">
+        <label for="grpcReflect"><input id="grpcReflect" type="checkbox" ${grpc.useReflection ? "checked" : ""} /> Use server reflection</label>
+      </div>
+      <div class="row">
+        <label class="sr" for="grpcProto">Proto file</label>
+        <input id="grpcProto" placeholder="service.proto" value="${escapeAttr(grpc.protoPath || "")}" ${grpc.useReflection ? "disabled" : ""} />
+        <button id="browseProto" type="button">Browse</button>
+        <button id="loadGrpc" type="button">Load</button>
+      </div>
+      <div class="field"><label for="grpcService">Service</label><select id="grpcService"><option value="${escapeAttr(grpc.service || "")}">${escapeHtml(grpc.service || "Load a proto or reflection")}</option></select></div>
+      <div class="field"><label for="grpcMethod">Method</label><select id="grpcMethod"><option value="${escapeAttr(grpc.method || "")}">${escapeHtml(grpc.method || "Select a method")}</option></select></div>
+      <div class="field"><label for="grpcStream">Call type</label>
+        <select id="grpcStream">${["unary", "server", "client", "bidi"].map((item) => `<option value="${item}" ${grpc.streaming === item ? "selected" : ""}>${item}</option>`).join("")}</select>
+      </div>
+      <div class="field"><label for="grpcMessage">Message JSON</label></div>
+      <textarea id="grpcMessage" aria-label="gRPC message JSON">${escapeHtml(grpc.message || "{\n}\n")}</textarea>
+      <p id="grpcNote" class="muted" role="status">Load a proto file or reflection to fill the service and method lists. Choosing a method inserts a JSON template.</p>`;
+    document.getElementById("browseProto")?.addEventListener("click", () => vscode.postMessage({ type: "pickProto" }));
+    document.getElementById("loadGrpc")?.addEventListener("click", () => {
+      collect();
+      vscode.postMessage({
+        type: "inspectGrpc",
+        protoPath: state.request.grpc?.protoPath,
+        target: state.request.url,
+        useReflection: state.request.grpc?.useReflection,
+      });
+    });
+    document.getElementById("grpcReflect")?.addEventListener("change", () => {
+      collect();
+      renderPanel();
+    });
+    document.getElementById("grpcService")?.addEventListener("change", () => fillGrpcDropdowns());
+    document.getElementById("grpcMethod")?.addEventListener("change", () => applyGrpcMethod());
+  } else if (tab === "params") panelEl.innerHTML = kvTable("params", req.params || []);
   else if (tab === "headers") panelEl.innerHTML = kvTable("headers", req.headers || []);
   else if (tab === "auth") panelEl.innerHTML = authForm(req.auth || { type: "none" });
   else if (tab === "body") panelEl.innerHTML = bodyForm(req.body || { type: "none" });
@@ -274,6 +450,34 @@ function bindEditors() {
       state.extract[Number(input.dataset.exPath)].path = input.value;
     });
   });
+}
+
+function fillGrpcDropdowns() {
+  const serviceEl = document.getElementById("grpcService");
+  const methodElGrpc = document.getElementById("grpcMethod");
+  if (!serviceEl || !methodElGrpc || !grpcCatalog.length) return;
+  const currentService = state.request.grpc?.service || grpcCatalog[0].name;
+  serviceEl.innerHTML = grpcCatalog.map((service) => `<option value="${escapeAttr(service.name)}" ${service.name === currentService ? "selected" : ""}>${escapeHtml(service.name)}</option>`).join("");
+  const service = grpcCatalog.find((item) => item.name === serviceEl.value) || grpcCatalog[0];
+  const currentMethod = state.request.grpc?.method || service.methods[0]?.name || "";
+  methodElGrpc.innerHTML = service.methods.map((method) => `<option value="${escapeAttr(method.name)}" ${method.name === currentMethod ? "selected" : ""}>${escapeHtml(method.name)} · ${escapeHtml(method.streaming)}</option>`).join("");
+  applyGrpcMethod();
+}
+
+function applyGrpcMethod() {
+  const service = grpcCatalog.find((item) => item.name === document.getElementById("grpcService")?.value);
+  const method = service?.methods.find((item) => item.name === document.getElementById("grpcMethod")?.value);
+  if (!method || !state) return;
+  state.request.grpc = state.request.grpc || { service: "", method: "" };
+  state.request.grpc.service = service.name;
+  state.request.grpc.method = method.name;
+  state.request.grpc.streaming = method.streaming;
+  const streamEl = document.getElementById("grpcStream");
+  if (streamEl) streamEl.value = method.streaming;
+  const messageEl = document.getElementById("grpcMessage");
+  if (messageEl && (!messageEl.value.trim() || messageEl.value.trim() === "{}")) {
+    messageEl.value = method.streaming === "client" || method.streaming === "bidi" ? `[\n${method.template}\n]` : method.template;
+  }
 }
 
 function escapeHtml(value) {

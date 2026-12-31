@@ -1,0 +1,21 @@
+kind: request
+name: gRPC chat
+seq: 3
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Chat
+    streaming: bidi
+    message: |
+      [
+        { "text": "one" },
+        { "text": "two" }
+      ]
+    useReflection: false
+tests:
+  - name: replies
+    expression: res.body.messages.length === 2

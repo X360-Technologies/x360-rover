@@ -27,13 +27,19 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
-The request editor supports method, URL, params, headers, auth (bearer, basic, API key, OAuth2 client credentials), body (JSON, form, multipart, raw, GraphQL), scripts, tests, and extracts.
+The request editor supports HTTP plus WebSocket, SSE, and gRPC. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection.
 
 ![Collections tree and request editor](media/screenshots/tree-and-editor.png)
 
 ![Request response viewer](media/screenshots/request-response.png)
 
 ![Collection run results](media/screenshots/collection-results.png)
+
+![WebSocket message log](media/screenshots/websocket-editor.png)
+
+![SSE event stream](media/screenshots/sse-editor.png)
+
+![gRPC call log](media/screenshots/grpc-editor.png)
 
 ## Cursor, Windsurf, and VSCodium
 
