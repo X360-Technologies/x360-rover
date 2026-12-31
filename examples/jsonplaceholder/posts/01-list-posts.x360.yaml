@@ -1,0 +1,26 @@
+kind: request
+name: List posts
+seq: 1
+tags:
+  - smoke
+  - posts
+request:
+  method: GET
+  url: /posts
+  params:
+    - name: _limit
+      value: "5"
+      enabled: true
+  auth:
+    type: none
+  body:
+    type: none
+tests:
+  - name: status is 200
+    expression: res.status === 200
+  - name: returns a list
+    expression: Array.isArray(res.body) && res.body.length > 0
+extract:
+  - name: firstPostId
+    from: body
+    path: $[0].id

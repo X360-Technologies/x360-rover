@@ -1,0 +1,145 @@
+import { createPublicKey, verify } from "node:crypto";
+
+/**
+ * Development public key for X360 Rover license verification.
+ * Rotate this key before a production npm publish. The matching private key
+ * is not shipped in the published package.
+ */
+export const LICENSE_PUBLIC_KEY_SPKI_B64 =
+  "MCowBQYDK2VwAyEAQzhUNas9JWxPQO38RptCgSz08czH5t4emrZ0+jRR7o8=";
+
+export const LICENSE_ENV = "X360_LICENSE_KEY";
+
+export interface LicensePayload {
+  iss: string;
+  licensee: string;
+  plan: string;
+  seats: number;
+  iat: number;
+  exp: number;
+}
+
+export interface LicenseCheckResult {
+  ok: boolean;
+  reason?: string;
+  payload?: LicensePayload;
+  ci: boolean;
+  grace: boolean;
+}
+
+const CI_MARKERS = [
+  "CI",
+  "GITHUB_ACTIONS",
+  "GITLAB_CI",
+  "TF_BUILD",
+  "JENKINS_URL",
+  "JENKINS_HOME",
+  "BITBUCKET_BUILD_NUMBER",
+  "CIRCLECI",
+  "TRAVIS",
+  "BUILDKITE",
+  "CODEBUILD_BUILD_ID",
+  "TEAMCITY_VERSION",
+  "APPVEYOR",
+  "bamboo_buildKey",
+  "SYSTEM_TEAMFOUNDATIONCOLLECTIONURI",
+  "BUILD_BUILDID",
+  "HUDSON_URL",
+];
+
+export function isCiEnvironment(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.X360_FORCE_LOCAL === "1") return false;
+  return CI_MARKERS.some((key) => {
+    const value = env[key];
+    if (value == null || value === "") return false;
+    if (key === "CI") return value !== "false" && value !== "0";
+    return true;
+  });
+}
+
+export function decodeLicenseToken(token: string): { payload: LicensePayload; payloadB64: string; signature: Buffer } {
+  const trimmed = token.trim();
+  const parts = trimmed.split(".");
+  if (parts.length !== 4 || parts[0] !== "x360lic" || parts[1] !== "v1") {
+    throw new Error("License key format is invalid. Expected x360lic.v1.<payload>.<signature>");
+  }
+  const payloadJson = Buffer.from(parts[2], "base64url").toString("utf8");
+  const payload = JSON.parse(payloadJson) as LicensePayload;
+  const signature = Buffer.from(parts[3], "base64url");
+  return { payload, payloadB64: parts[2], signature };
+}
+
+export function verifyLicenseToken(
+  token: string,
+  publicKeySpkiB64 = LICENSE_PUBLIC_KEY_SPKI_B64,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): LicensePayload {
+  const { payload, payloadB64, signature } = decodeLicenseToken(token);
+  const key = createPublicKey({
+    key: Buffer.from(publicKeySpkiB64, "base64"),
+    format: "der",
+    type: "spki",
+  });
+  const ok = verify(null, Buffer.from(payloadB64, "utf8"), key, signature);
+  if (!ok) throw new Error("License signature is invalid");
+  if (payload.iss !== "X360 AI Tech") throw new Error("License issuer is invalid");
+  if (!payload.licensee) throw new Error("License is missing licensee");
+  if (typeof payload.exp !== "number" || payload.exp < nowSeconds) {
+    throw new Error(`License expired for ${payload.licensee}`);
+  }
+  return payload;
+}
+
+export function checkLicense(options: {
+  licenseKey?: string;
+  grace?: boolean;
+  env?: NodeJS.ProcessEnv;
+  publicKeySpkiB64?: string;
+}): LicenseCheckResult {
+  const env = options.env || process.env;
+  const ci = isCiEnvironment(env);
+  const grace = Boolean(options.grace || env.X360_LICENSE_GRACE === "1" || env.X360_LICENSE_GRACE === "eval");
+  if (!ci) {
+    return { ok: true, ci: false, grace: false };
+  }
+  const token = options.licenseKey || env[LICENSE_ENV];
+  if (!token) {
+    if (grace) {
+      return {
+        ok: true,
+        ci: true,
+        grace: true,
+        reason: "CI license grace/eval is enabled. A commercial license is required for production CI/CD use.",
+      };
+    }
+    return {
+      ok: false,
+      ci: true,
+      grace: false,
+      reason:
+        "X360 Rover detected a CI/CD environment. Commercial use in CI/CD requires a license key.\n" +
+        "Set X360_LICENSE_KEY or pass --license <key>. Local runs never need a key.\n" +
+        "Evaluation: set X360_LICENSE_GRACE=eval to continue with a warning.\n" +
+        "Contact X360 AI Tech: https://x360aitech.com or support@x360aitech.com",
+    };
+  }
+  try {
+    const payload = verifyLicenseToken(token, options.publicKeySpkiB64);
+    return { ok: true, ci: true, grace: false, payload };
+  } catch (err) {
+    if (grace) {
+      return {
+        ok: true,
+        ci: true,
+        grace: true,
+        reason: `License check failed (${err instanceof Error ? err.message : String(err)}). Grace/eval is enabled.`,
+      };
+    }
+    return {
+      ok: false,
+      ci: true,
+      grace: false,
+      reason: `Invalid X360 Rover license: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+}

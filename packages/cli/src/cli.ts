@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import { Command } from "commander";
+import {
+  importBruno,
+  importOpenApi,
+  importPostmanCollection,
+  importPostmanEnvironment,
+  readYamlFile,
+  requestFromCurl,
+  runCollection,
+  saveCollection,
+  saveEnvironment,
+  saveRequest,
+  toCurl,
+  writeReports,
+  type RequestFile,
+} from "@x360ai/rover-core";
+import { checkLicense, LICENSE_ENV } from "./license.js";
+import { startMcpServer } from "./mcp.js";
+
+const program = new Command();
+
+program
+  .name("x360-rover")
+  .description("X360 Rover — a rover that explores your APIs and reports back. `x360` is a short alias.")
+  .version("0.1.0");
+
+program
+  .command("run")
+  .description("Run a collection, folder, or request")
+  .argument("<collection>", "Path to a collection directory containing x360.collection.yaml")
+  .option("--env <name>", "Environment name (file in environments/)")
+  .option("--env-var <pair>", "Override a variable as KEY=VALUE", collect, [])
+  .option("--folder <path>", "Run only requests under this folder")
+  .option("--request <name>", "Run a single request by name or relative path")
+  .option("--tag <tag>", "Require a tag (repeatable)", collect, [])
+  .option("--bail", "Stop on first failure", false)
+  .option("--retry <n>", "Retry failed requests", (v) => Number(v), 0)
+  .option("--timeout <ms>", "Per-request timeout in milliseconds", (v) => Number(v))
+  .option("--delay <ms>", "Delay between requests", (v) => Number(v), 0)
+  .option("--parallel <n>", "Parallel workers (chaining is sequential when 1)", (v) => Number(v), 1)
+  .option("--reporter <name>", "console, json, junit, html (repeatable)", collect, [])
+  .option("--out <dir>", "Report output directory", "reports")
+  .option("--dotenv <path>", "Path to a .env file")
+  .option("--license <key>", `License key (or ${LICENSE_ENV})`)
+  .option("--license-grace", "Allow CI evaluation without a valid key (prints a warning)", false)
+  .option("--iteration-data <path>", "CSV or JSON file of iteration rows")
+  .option("--insecure", "Disable TLS certificate verification", false)
+  .option("--cacert <path>", "Custom CA certificate file")
+  .option("--cert <path>", "Client certificate for mTLS")
+  .option("--key <path>", "Client private key for mTLS")
+  .option("--proxy <url>", "HTTP(S) proxy URL")
+  .option("--noproxy <list>", "Comma-separated NO_PROXY hosts")
+  .option("--no-redirect", "Do not follow redirects", false)
+  .option("--max-redirects <n>", "Maximum redirects to follow", (v) => Number(v), 10)
+  .option("--http2", "Allow HTTP/2 when the server supports it", false)
+  .option("--snapshot-update", "Write or refresh response snapshots", false)
+  .option("--strict-vars", "Fail when a {{variable}} is missing", false)
+  .action(async (collection: string, opts: Record<string, unknown>) => {
+    const license = checkLicense({
+      licenseKey: opts.license as string | undefined,
+      grace: Boolean(opts.licenseGrace),
+    });
+    if (!license.ok) {
+      console.error(license.reason);
+      process.exit(2);
+    }
+    if (license.grace && license.reason) {
+      console.error(`WARNING: ${license.reason}`);
+    } else if (license.payload) {
+      console.error(
+        `License: ${license.payload.licensee} · plan ${license.payload.plan} · seats ${license.payload.seats}`,
+      );
+    }
+
+    const envVars = parseEnvVars((opts.envVar as string[]) || []);
+    const reporters = ((opts.reporter as string[]) || []).length
+      ? (opts.reporter as string[])
+      : ["console"];
+
+    try {
+      const summary = await runCollection({
+        collectionDir: path.resolve(collection),
+        envName: opts.env as string | undefined,
+        envVars,
+        folderFilter: opts.folder as string | undefined,
+        requestFilter: opts.request as string | undefined,
+        tags: (opts.tag as string[]) || [],
+        bail: Boolean(opts.bail),
+        retry: Number(opts.retry || 0),
+        timeoutMs: opts.timeout as number | undefined,
+        delayMs: Number(opts.delay || 0),
+        parallel: Number(opts.parallel || 1),
+        dotenvPath: opts.dotenv as string | undefined,
+        cwd: process.cwd(),
+        iterationDataPath: opts.iterationData as string | undefined,
+        updateSnapshots: Boolean(opts.snapshotUpdate),
+        strictVars: Boolean(opts.strictVars),
+        http: {
+          followRedirects: !opts.noRedirect,
+          maxRedirects: Number(opts.maxRedirects || 10),
+          http2: Boolean(opts.http2),
+          proxyUrl: opts.proxy as string | undefined,
+          noProxy: opts.noproxy as string | undefined,
+          tls: {
+            insecure: Boolean(opts.insecure),
+            caFile: opts.cacert as string | undefined,
+            certFile: opts.cert as string | undefined,
+            keyFile: opts.key as string | undefined,
+          },
+        },
+      });
+
+      const outDir = path.resolve((opts.out as string) || "reports");
+      const written = writeReports(summary, reporters, outDir);
+      if (written.consoleText) console.log(written.consoleText);
+      for (const file of written.files) console.error(`Wrote ${file}`);
+      process.exit(summary.failed > 0 ? 1 : 0);
+    } catch (err) {
+      console.error(err instanceof Error ? err.message : String(err));
+      process.exit(1);
+    }
+  });
+
+program
+  .command("init")
+  .description("Create a starter collection in a directory")
+  .argument("[dir]", "Destination directory", "x360")
+  .action((dir: string) => {
+    const dest = path.resolve(dir);
+    fs.mkdirSync(path.join(dest, "environments"), { recursive: true });
+    saveCollection(dest, {
+      kind: "collection",
+      name: path.basename(dest),
+      version: 1,
+      baseUrl: "{{baseUrl}}",
+    });
+    saveEnvironment(dest, {
+      kind: "environment",
+      name: "local",
+      variables: { baseUrl: "https://jsonplaceholder.typicode.com" },
+    });
+    saveRequest(path.join(dest, "get-posts.x360.yaml"), {
+      kind: "request",
+      name: "Get posts",
+      seq: 1,
+      tags: ["smoke"],
+      request: { method: "GET", url: "/posts", auth: { type: "none" }, body: { type: "none" } },
+      tests: [{ name: "status is 200", expression: "res.status === 200" }],
+    });
+    console.log(`Created collection at ${dest}`);
+  });
+
+program
+  .command("import")
+  .description("Import Bruno, Postman, or OpenAPI collections")
+  .argument("<format>", "bruno | postman | postman-env | openapi")
+  .argument("<source>", "Source file or directory")
+  .argument("<dest>", "Destination collection directory")
+  .action((format: string, source: string, dest: string) => {
+    const src = path.resolve(source);
+    const out = path.resolve(dest);
+    if (format === "bruno") importBruno(src, out);
+    else if (format === "postman") importPostmanCollection(src, out);
+    else if (format === "postman-env") importPostmanEnvironment(src, out);
+    else if (format === "openapi") importOpenApi(src, out);
+    else if (format === "curl") {
+      const text = fs.readFileSync(src, "utf8");
+      fs.mkdirSync(out, { recursive: true });
+      saveCollection(out, { kind: "collection", name: path.basename(out), version: 1 });
+      saveRequest(path.join(out, "imported-curl.x360.yaml"), requestFromCurl(text));
+    }
+    else {
+      console.error(`Unknown import format: ${format}`);
+      process.exit(1);
+    }
+    console.log(`Imported ${format} into ${out}`);
+  });
+
+program
+  .command("license")
+  .description("Show license status for the current environment")
+  .option("--license <key>", `License key (or ${LICENSE_ENV})`)
+  .action((opts: { license?: string }) => {
+    const result = checkLicense({ licenseKey: opts.license });
+    console.log(JSON.stringify({ ci: result.ci, ok: result.ok, grace: result.grace, licensee: result.payload?.licensee, reason: result.reason }, null, 2));
+    process.exit(result.ok ? 0 : 2);
+  });
+
+program
+  .command("snippet")
+  .description("Generate a code snippet for a request file")
+  .argument("<requestFile>", "Path to a .x360.yaml request")
+  .option("--lang <name>", "curl", "curl")
+  .action((requestFile: string, opts: { lang: string }) => {
+    const data = readYamlFile<RequestFile>(path.resolve(requestFile));
+    if (opts.lang !== "curl") {
+      console.error("Only curl snippets are supported in v1");
+      process.exit(1);
+    }
+    console.log(toCurl(data));
+  });
+
+program
+  .command("mcp")
+  .description("Start a stdio MCP server so Cursor and other agents can list, edit, import, and run collections")
+  .action(async () => {
+    await startMcpServer();
+  });
+
+program.parseAsync(process.argv);
+
+function collect(value: string, previous: string[]): string[] {
+  return previous.concat([value]);
+}
+
+function parseEnvVars(pairs: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const pair of pairs) {
+    const idx = pair.indexOf("=");
+    if (idx <= 0) throw new Error(`Invalid --env-var "${pair}", expected KEY=VALUE`);
+    out[pair.slice(0, idx)] = pair.slice(idx + 1);
+  }
+  return out;
+}

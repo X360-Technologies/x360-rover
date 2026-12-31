@@ -1,0 +1,37 @@
+kind: request
+name: Create post
+seq: 3
+tags:
+  - posts
+request:
+  method: POST
+  url: /posts
+  headers:
+    - name: Content-Type
+      value: application/json
+      enabled: true
+  auth:
+    type: bearer
+    token: "{{process.env.API_TOKEN}}"
+  body:
+    type: json
+    json: |
+      {
+        "title": "X360 Rover",
+        "body": "Created from the sample collection",
+        "userId": 1
+      }
+scripts:
+  pre: |
+    console.log("Creating a sample post");
+  post: |
+    test("created status", function () {
+      expect(res.getStatus()).to.equal(201);
+    });
+tests:
+  - name: status is 201
+    expression: res.status === 201
+extract:
+  - name: createdPostId
+    from: body
+    path: $.id

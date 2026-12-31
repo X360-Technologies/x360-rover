@@ -1,0 +1,9 @@
+kind: collection
+name: JSONPlaceholder
+version: 1
+baseUrl: "{{baseUrl}}"
+headers:
+  - name: Accept
+    value: application/json
+    enabled: true
+docs: Sample collection for X360 Rover against the public JSONPlaceholder API.

@@ -1,0 +1,74 @@
+import { generateKeyPairSync, sign } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import {
+  checkLicense,
+  isCiEnvironment,
+  verifyLicenseToken,
+} from "../src/license.js";
+
+function mint(privateKey: ReturnType<typeof generateKeyPairSync>["privateKey"], payload: object): string {
+  const payloadB64 = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const signature = sign(null, Buffer.from(payloadB64, "utf8"), privateKey).toString("base64url");
+  return `x360lic.v1.${payloadB64}.${signature}`;
+}
+
+describe("CI detection", () => {
+  it("detects common CI markers", () => {
+    expect(isCiEnvironment({ GITHUB_ACTIONS: "true" })).toBe(true);
+    expect(isCiEnvironment({ TF_BUILD: "True" })).toBe(true);
+    expect(isCiEnvironment({ GITLAB_CI: "true" })).toBe(true);
+    expect(isCiEnvironment({ JENKINS_URL: "http://jenkins" })).toBe(true);
+    expect(isCiEnvironment({ BITBUCKET_BUILD_NUMBER: "12" })).toBe(true);
+    expect(isCiEnvironment({})).toBe(false);
+    expect(isCiEnvironment({ CI: "true", X360_FORCE_LOCAL: "1" })).toBe(false);
+  });
+});
+
+describe("license verification", () => {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const spki = publicKey.export({ type: "spki", format: "der" }).toString("base64");
+  const validPayload = {
+    iss: "X360 AI Tech",
+    licensee: "Test Org",
+    plan: "ci",
+    seats: 5,
+    iat: Math.floor(Date.now() / 1000) - 10,
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  };
+
+  it("accepts a valid signed token", () => {
+    const token = mint(privateKey, validPayload);
+    const payload = verifyLicenseToken(token, spki);
+    expect(payload.licensee).toBe("Test Org");
+  });
+
+  it("rejects a tampered token", () => {
+    const token = mint(privateKey, validPayload) + "x";
+    expect(() => verifyLicenseToken(token, spki)).toThrow();
+  });
+
+  it("never requires a key for local runs", () => {
+    const result = checkLicense({ env: {}, publicKeySpkiB64: spki });
+    expect(result.ok).toBe(true);
+    expect(result.ci).toBe(false);
+  });
+
+  it("requires a key in CI unless grace is enabled", () => {
+    const denied = checkLicense({ env: { CI: "true" }, publicKeySpkiB64: spki });
+    expect(denied.ok).toBe(false);
+    const grace = checkLicense({ env: { CI: "true" }, grace: true, publicKeySpkiB64: spki });
+    expect(grace.ok).toBe(true);
+    expect(grace.grace).toBe(true);
+  });
+
+  it("accepts a valid key in CI", () => {
+    const token = mint(privateKey, validPayload);
+    const result = checkLicense({
+      env: { GITHUB_ACTIONS: "true" },
+      licenseKey: token,
+      publicKeySpkiB64: spki,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.payload?.plan).toBe("ci");
+  });
+});

@@ -1,0 +1,25 @@
+{
+  "info": { "name": "Real Postman Fixture", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+  "variable": [{ "key": "baseUrl", "value": "https://example.test" }],
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get user",
+          "event": [
+            { "listen": "prerequest", "script": { "exec": ["console.log('pre')"] } },
+            { "listen": "test", "script": { "exec": ["pm.test('ok', function () {})"] } }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/users/1", "query": [{ "key": "verbose", "value": "1" }] },
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] }
+          }
+        }
+      ]
+    }
+  ]
+}

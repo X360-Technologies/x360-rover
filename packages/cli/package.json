@@ -1,0 +1,32 @@
+{
+  "name": "@x360ai/rover",
+  "version": "0.1.0",
+  "description": "X360 Rover command-line runner for local and CI/CD execution",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "X360 AI Tech (X360 Technologies Limited)",
+  "type": "module",
+  "bin": {
+    "x360-rover": "./dist/cli.js",
+    "x360": "./dist/cli.js"
+  },
+  "files": ["dist", "README.md"],
+  "main": "./dist/cli.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs => fs.chmodSync('dist/cli.js', 0o755))\"",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@x360ai/rover-core": "0.1.0",
+    "commander": "^13.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
