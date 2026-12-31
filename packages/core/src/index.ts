@@ -47,7 +47,7 @@ export { requestFromCurl } from "./import/curl.js";
 export { toCurl } from "./snippet/curl.js";
 export { loadIterationData, parseCsv } from "./data/iterations.js";
 export { assertJsonSchema } from "./assert/schema.js";
-export { resetCookieJar, resolveProxy } from "./http/client.js";
+export { resetCookieJar, resolveProxy, closeDispatchers } from "./http/client.js";
 export { expect } from "./assert/expect.js";
 export { runScript, evaluateExpression, createRequestFacade, createResponseFacade } from "./script/sandbox.js";
 export { RoverError, explainError, formatHelp, errorCatalog } from "./errors.js";

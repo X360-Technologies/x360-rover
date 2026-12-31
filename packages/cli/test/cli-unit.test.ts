@@ -62,7 +62,7 @@ describe("CLI in-process coverage", () => {
       method: "tools/call",
       params: { name: "list_collections", arguments: { root: dir } },
     })) as { result: { content: Array<{ text: string }> } };
-    expect(collections.result.content[0].text).toContain(dir);
+    expect(collections.result.content[0].text.replaceAll("\\\\", "/")).toContain(dir.replaceAll("\\", "/"));
     const requests = (await handleMcpMessage({
       id: 3,
       method: "tools/call",

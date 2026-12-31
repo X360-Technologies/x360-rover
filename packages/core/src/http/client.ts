@@ -9,7 +9,14 @@ import { buildDigestHeader } from "./digest.js";
 import { redactHeaders } from "../security/redact.js";
 
 const defaultJar = new CookieJar();
+const dispatchers = new Map<string, Dispatcher>();
 let insecureWarned = false;
+
+export async function closeDispatchers(): Promise<void> {
+  const open = [...dispatchers.values()];
+  dispatchers.clear();
+  await Promise.all(open.map((dispatcher) => dispatcher.close()));
+}
 
 export function resetCookieJar(): void {
   defaultJar.clear();
@@ -55,9 +62,8 @@ export async function sendPrepared(
     const onAbort = () => controller.abort();
     options.signal?.addEventListener("abort", onAbort, { once: true });
     const hopStarted = Date.now();
-    let dispatcher: Dispatcher | undefined;
     try {
-      dispatcher = createDispatcher(url, options);
+      const dispatcher = createDispatcher(url, options);
       const res = await undiciFetch(url, {
         method,
         headers,
@@ -155,7 +161,6 @@ export async function sendPrepared(
     } finally {
       clearTimeout(timer);
       options.signal?.removeEventListener("abort", onAbort);
-      await dispatcher?.close();
     }
   }
 }
@@ -171,6 +176,18 @@ function stripAuth(headers: Record<string, string>): void {
 
 function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
   const tls = options.tls || {};
+  const proxy = resolveProxy(url, options);
+  const key = JSON.stringify({
+    proxy: proxy || "",
+    http2: Boolean(options.http2),
+    insecure: Boolean(tls.insecure),
+    caFile: tls.caFile || "",
+    certFile: tls.certFile || "",
+    keyFile: tls.keyFile || "",
+  });
+  const cached = dispatchers.get(key);
+  if (cached) return cached;
+
   const connect: Record<string, unknown> = {
     rejectUnauthorized: tls.insecure ? false : true,
   };
@@ -178,18 +195,18 @@ function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
   if (tls.certFile) connect.cert = fs.readFileSync(tls.certFile);
   if (tls.keyFile) connect.key = fs.readFileSync(tls.keyFile);
 
-  const proxy = resolveProxy(url, options);
-  if (proxy) {
-    return new ProxyAgent({
-      uri: proxy,
-      requestTls: connect,
-      proxyTls: connect,
-    });
-  }
-  return new Agent({
-    connect,
-    allowH2: Boolean(options.http2),
-  });
+  const dispatcher = proxy
+    ? new ProxyAgent({
+        uri: proxy,
+        requestTls: connect,
+        proxyTls: connect,
+      })
+    : new Agent({
+        connect,
+        allowH2: Boolean(options.http2),
+      });
+  dispatchers.set(key, dispatcher);
+  return dispatcher;
 }
 
 export function resolveProxy(url: string, options: HttpClientOptions = {}): string | undefined {
