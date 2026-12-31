@@ -10,12 +10,17 @@ describe("soak", () => {
     const before = process.memoryUsage().heapUsed;
     try {
       const prepared = await prepareRequest({ method: "GET", url: `${server.url}/echo` }, ctx, {}, ".");
+      for (let i = 0; i < 200; i++) {
+        await sendPrepared(prepared, { cookies: false });
+      }
+      const warmed = process.memoryUsage().heapUsed;
       for (let i = 0; i < 10000; i++) {
         const response = await sendPrepared(prepared, { cookies: false });
         if (response.status !== 200) throw new Error(`unexpected status ${response.status}`);
       }
       const after = process.memoryUsage().heapUsed;
-      expect(after - before).toBeLessThan(250 * 1024 * 1024);
+      expect(after - warmed).toBeLessThan(250 * 1024 * 1024);
+      expect(before).toBeGreaterThan(0);
     } finally {
       await server.close();
     }

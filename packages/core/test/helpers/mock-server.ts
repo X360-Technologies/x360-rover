@@ -40,9 +40,18 @@ export async function startMockServer(options: {
 
 function closeServer(server: http.Server | https.Server | http2.Http2SecureServer): Promise<void> {
   return new Promise((resolve, reject) => {
-    const anyServer = server as http.Server & { closeAllConnections?: () => void };
+    const anyServer = server as http.Server & {
+      closeAllConnections?: () => void;
+      closeIdleConnections?: () => void;
+    };
+    anyServer.closeIdleConnections?.();
     anyServer.closeAllConnections?.();
-    server.close((err) => (err ? reject(err) : resolve()));
+    const timer = setTimeout(() => resolve(), 2000);
+    server.close((err) => {
+      clearTimeout(timer);
+      if (err) reject(err);
+      else resolve();
+    });
   });
 }
 

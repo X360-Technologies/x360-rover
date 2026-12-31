@@ -55,8 +55,9 @@ export async function sendPrepared(
     const onAbort = () => controller.abort();
     options.signal?.addEventListener("abort", onAbort, { once: true });
     const hopStarted = Date.now();
+    let dispatcher: Dispatcher | undefined;
     try {
-      const dispatcher = createDispatcher(url, options);
+      dispatcher = createDispatcher(url, options);
       const res = await undiciFetch(url, {
         method,
         headers,
@@ -154,6 +155,7 @@ export async function sendPrepared(
     } finally {
       clearTimeout(timer);
       options.signal?.removeEventListener("abort", onAbort);
+      await dispatcher?.close();
     }
   }
 }
