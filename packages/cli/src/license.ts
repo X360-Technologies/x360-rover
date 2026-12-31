@@ -6,13 +6,15 @@ function timingSafeEqualBool(actual: boolean, expected: boolean): boolean {
   return timingSafeEqual(a, b) && actual === expected;
 }
 
+/** Production key id. Shipped builds trust only this kid. */
+export const DEFAULT_LICENSE_KID = "x360-prod-2027";
+
 /**
- * Development public key for X360 Rover license verification.
- * Rotate this key before a production npm publish. The matching private key
- * is not shipped in the published package.
+ * Production Ed25519 public key, SPKI DER, base64.
+ * The matching private key is held by the owner and is not in this repository.
  */
 export const LICENSE_PUBLIC_KEY_SPKI_B64 =
-  "MCowBQYDK2VwAyEAQzhUNas9JWxPQO38RptCgSz08czH5t4emrZ0+jRR7o8=";
+  "MCowBQYDK2VwAyEAbmCTtZNe8K80pqbARZv0L28z7zAft3LirPtZY2PAbLc=";
 
 export const LICENSE_ENV = "X360_LICENSE_KEY";
 
@@ -26,9 +28,9 @@ export interface LicensePayload {
   kid?: string;
 }
 
-/** Public keys by id. Add a new kid here when rotating; keep the previous kid until old keys expire. */
+/** Public keys trusted by shipped builds. */
 export const LICENSE_PUBLIC_KEYS: Record<string, string> = {
-  "x360-2026": LICENSE_PUBLIC_KEY_SPKI_B64,
+  "x360-prod-2027": LICENSE_PUBLIC_KEY_SPKI_B64,
 };
 
 export interface LicenseCheckResult {
@@ -75,7 +77,7 @@ export function decodeLicenseToken(token: string): { payload: LicensePayload; pa
   if (parts[0] !== "x360lic") {
     throw new Error("License key format is invalid. Expected x360lic.v1.<payload>.<signature>");
   }
-  let kid = "x360-2026";
+  let kid = DEFAULT_LICENSE_KID;
   let payloadB64 = "";
   let signatureB64 = "";
   if (parts.length === 4 && parts[1] === "v1") {
@@ -96,13 +98,11 @@ export function decodeLicenseToken(token: string): { payload: LicensePayload; pa
 
 export function verifyLicenseToken(
   token: string,
-  publicKeySpkiB64 = LICENSE_PUBLIC_KEY_SPKI_B64,
+  publicKeySpkiB64?: string,
   nowSeconds = Math.floor(Date.now() / 1000),
 ): LicensePayload {
   const { payload, payloadB64, signature, kid } = decodeLicenseToken(token);
-  const selected = publicKeySpkiB64 === LICENSE_PUBLIC_KEY_SPKI_B64
-    ? LICENSE_PUBLIC_KEYS[kid] || publicKeySpkiB64
-    : publicKeySpkiB64;
+  const selected = publicKeySpkiB64 || LICENSE_PUBLIC_KEYS[kid];
   if (!selected) throw new Error(`License key id "${kid}" is not recognized`);
   const key = createPublicKey({
     key: Buffer.from(selected, "base64"),

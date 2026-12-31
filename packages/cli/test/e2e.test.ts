@@ -121,29 +121,13 @@ describe("CLI e2e", () => {
     expect(wrong.status).toBe(2);
     expect(publicKey).toBeTruthy();
 
-    const validPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../tools/license/dev-ci.lic");
-    const expiredPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../tools/license/dev-expired.lic");
-    if (fs.existsSync(validPath)) {
-      const valid = fs.readFileSync(validPath, "utf8").trim();
-      const ok = spawnSync(process.execPath, [cli, "license"], {
-        encoding: "utf8",
-        env: { ...process.env, CI: "true", X360_FORCE_LOCAL: "", X360_LICENSE_KEY: valid },
-      });
-      expect(ok.status).toBe(0);
-      const tampered = spawnSync(process.execPath, [cli, "license"], {
-        encoding: "utf8",
-        env: { ...process.env, CI: "true", X360_FORCE_LOCAL: "", X360_LICENSE_KEY: valid.slice(0, -2) + "aa" },
-      });
-      expect(tampered.status).toBe(2);
-    }
-    if (fs.existsSync(expiredPath)) {
-      const expired = fs.readFileSync(expiredPath, "utf8").trim();
-      const expiredRun = spawnSync(process.execPath, [cli, "license"], {
-        encoding: "utf8",
-        env: { ...process.env, CI: "true", X360_FORCE_LOCAL: "", X360_LICENSE_KEY: expired },
-      });
-      expect(expiredRun.status).toBe(2);
-    }
+    const oldDevLicense =
+      "x360lic.v1.eyJpc3MiOiJYMzYwIEFJIFRlY2giLCJsaWNlbnNlZSI6IlgzNjAgUm92ZXIgQ0kiLCJwbGFuIjoiY2kiLCJzZWF0cyI6NSwiaWF0IjoxNzk4NzUxODQ3LCJleHAiOjIxMTQxMTE4NDd9.D8LcxEnfKpDyFNLDw1Tum63zXrFOh1DTkoAVbWyVYgcE3wT4rniN7xKoDvEESsP72h-fOTQ1T3DypXWA4FA6BA";
+    const rejected = spawnSync(process.execPath, [cli, "license"], {
+      encoding: "utf8",
+      env: { ...process.env, CI: "true", X360_FORCE_LOCAL: "", X360_LICENSE_KEY: oldDevLicense },
+    });
+    expect(rejected.status).toBe(2);
   });
 
   it("runs a WebSocket request from the CLI", async () => {

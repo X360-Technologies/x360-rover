@@ -2,6 +2,7 @@
 
 ## 0.1.0
 
+- CI license verification trusts only the production key `x360-prod-2027`.
 - Request editor views for WebSocket, Server-Sent Events, and gRPC, including proto or reflection loading and a JSON message template.
 - The packaged extension now loads the QuickJS WebAssembly module, so scripts and assertions run inside VS Code.
 - gRPC unary, server streaming, client streaming, and bidirectional streaming.

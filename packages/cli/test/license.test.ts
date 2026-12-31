@@ -2,9 +2,14 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   checkLicense,
+  DEFAULT_LICENSE_KID,
   isCiEnvironment,
+  LICENSE_PUBLIC_KEYS,
   verifyLicenseToken,
 } from "../src/license.js";
+
+const OLD_DEV_CI_LIC =
+  "x360lic.v1.eyJpc3MiOiJYMzYwIEFJIFRlY2giLCJsaWNlbnNlZSI6IlgzNjAgUm92ZXIgQ0kiLCJwbGFuIjoiY2kiLCJzZWF0cyI6NSwiaWF0IjoxNzk4NzUxODQ3LCJleHAiOjIxMTQxMTE4NDd9.D8LcxEnfKpDyFNLDw1Tum63zXrFOh1DTkoAVbWyVYgcE3wT4rniN7xKoDvEESsP72h-fOTQ1T3DypXWA4FA6BA";
 
 function mint(privateKey: ReturnType<typeof generateKeyPairSync>["privateKey"], payload: object): string {
   const payloadB64 = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
@@ -92,5 +97,16 @@ describe("license verification", () => {
     });
     expect(result.ok).toBe(true);
     expect(result.payload?.plan).toBe("ci");
+  });
+
+  it("trusts only the production key id in shipped verification", () => {
+    expect(DEFAULT_LICENSE_KID).toBe("x360-prod-2027");
+    expect(Object.keys(LICENSE_PUBLIC_KEYS)).toEqual(["x360-prod-2027"]);
+    expect(LICENSE_PUBLIC_KEYS["x360-prod-2027"]).toBe(
+      "MCowBQYDK2VwAyEAbmCTtZNe8K80pqbARZv0L28z7zAft3LirPtZY2PAbLc=",
+    );
+    expect(() => verifyLicenseToken(OLD_DEV_CI_LIC)).toThrow(/signature|recognized/);
+    const token = mint(privateKey, { ...validPayload, kid: "x360-2026" });
+    expect(() => verifyLicenseToken(token)).toThrow(/recognized|signature/);
   });
 });
