@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "description": "X360 Rover command-line runner for local and CI/CD execution",
   "license": "SEE LICENSE IN LICENSE",
-  "author": "X360 AI Tech (X360 Technologies Limited)",
+  "author": {
+    "name": "X360 AI Tech",
+    "url": "https://x360aitech.com"
+  },
   "type": "module",
   "bin": {
     "x360-rover": "./dist/cli.js",

@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "description": "Shared engine for X360 Rover: collections, variables, HTTP, scripts, assertions, reporters, importers",
   "license": "SEE LICENSE IN LICENSE",
-  "author": "X360 AI Tech (X360 Technologies Limited)",
+  "author": {
+    "name": "X360 AI Tech",
+    "url": "https://x360aitech.com"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

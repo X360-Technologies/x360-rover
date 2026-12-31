@@ -12,6 +12,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Use company bot identity
+        run: |
+          git config user.name "X360 Rover Bot"
+          git config user.email "x360-rover-bot@x360aitech.com"
       - uses: actions/setup-node@v4
         with:
           node-version: 20

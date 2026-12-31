@@ -4,7 +4,10 @@
   "private": true,
   "description": "X360 Rover — local-first API testing for VS Code, Cursor, and CI/CD",
   "license": "SEE LICENSE IN LICENSE",
-  "author": "X360 AI Tech (X360 Technologies Limited)",
+  "author": {
+    "name": "X360 AI Tech",
+    "url": "https://x360aitech.com"
+  },
   "homepage": "https://x360aitech.com",
   "repository": {
     "type": "git",

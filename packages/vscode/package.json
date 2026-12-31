@@ -5,7 +5,10 @@
   "version": "0.1.0",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
-  "author": "X360 AI Tech (X360 Technologies Limited)",
+  "author": {
+    "name": "X360 AI Tech",
+    "url": "https://x360aitech.com"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/X360-Technologies/x360-ai-api-tester.git"

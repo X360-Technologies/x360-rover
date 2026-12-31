@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "description": "Internal key generation and license signing for X360 Rover. Not published.",
+  "author": {
+    "name": "X360 AI Tech",
+    "url": "https://x360aitech.com"
+  },
   "scripts": {
     "generate": "node generate-keys.mjs",
     "sign": "node sign-license.mjs"
