@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # Threat model
 
 Scope: the CLI, the shared engine, the editor extension, `.http` files, mock servers, collection files, and assistant tools on the user's machine.

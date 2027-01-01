@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # X360 Rover file format
 
 Collections live in the user's repository. The format is YAML, one request per file, so diffs stay reviewable and Copilot or Cursor can author files directly.

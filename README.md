@@ -1,6 +1,32 @@
 # X360 Rover
 
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/x360aitech.x360-rover?label=Marketplace)](https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover)
+[![Docs](https://img.shields.io/badge/docs-GitHub-0e7490)](docs/README.md)
+[![Product page](https://img.shields.io/badge/product-x360aitech.com%2Frover-0e7490)](https://x360aitech.com/rover)
+[![License](https://img.shields.io/badge/license-Source--Available%201.0-blue)](LICENSE)
+
 A rover that explores your APIs and reports back. Local-first API testing for VS Code, Cursor, and CI/CD. Collections are plain YAML files in your own repository. The `x360-rover` CLI (`x360` alias) is the first-class runner for pipelines.
+
+**Product page:** [https://x360aitech.com/rover](https://x360aitech.com/rover)
+
+**Install:** [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover) · [Getting started](docs/getting-started.md) · CLI package `@x360ai/rover` · Docker image `x360ai/rover`
+
+## Documentation
+
+Read the docs on GitHub, starting at [docs/README.md](docs/README.md).
+
+- [Getting started](docs/getting-started.md)
+- [Collections](docs/guides/collections.md)
+- [Environments and secrets](docs/guides/environments-secrets.md)
+- [HTTP files](docs/guides/http-files.md)
+- [Authentication](docs/guides/auth.md)
+- [CI/CD](docs/ci/overview.md)
+- [CLI reference](docs/cli.md)
+- [YAML reference](docs/reference/yaml.md)
+- [Security](docs/security.md)
+- [FAQ](docs/faq.md)
+- [Licensing](docs/licensing.md)
+- [Changelog](docs/changelog.md)
 
 Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.com](https://x360aitech.com). Marketplace publisher id: `x360aitech`.
 

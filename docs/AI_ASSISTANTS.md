@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # AI assistants
 
 X360 Rover works with Copilot, Cursor, and MCP hosts. The assistant is a helper. It is not trusted with secrets, and it is not allowed to send traffic or write files without the user.

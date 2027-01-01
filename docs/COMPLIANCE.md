@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # Compliance notes
 
 These notes describe design support. They are not a certification, audit opinion, or legal advice.

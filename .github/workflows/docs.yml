@@ -1,0 +1,33 @@
+name: Docs
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "llms.txt"
+      - "llms-full.txt"
+      - "scripts/check-markdown-links.py"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "llms.txt"
+      - "llms-full.txt"
+      - "scripts/check-markdown-links.py"
+      - ".github/workflows/docs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  markdown-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/check-markdown-links.py

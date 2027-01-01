@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # Compatibility matrix
 
 Recorded by running `x360-rover` against public services. External APIs can change or flake, so the scheduled workflow is separate from pull-request CI.

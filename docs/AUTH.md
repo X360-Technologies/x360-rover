@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # Authentication
 
 Secrets stay in environment variables, a gitignored `.env` file, or the editor secret store. Request YAML should reference them as `{{name}}`. Authorization headers, cookies, and tokens are redacted in results and history.
