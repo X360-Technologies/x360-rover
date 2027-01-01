@@ -2,7 +2,7 @@
 
 A rover that explores your APIs and reports back. Local-first API testing for VS Code, Cursor, and CI/CD. Collections are plain YAML files in your own repository. The `x360-rover` CLI (`x360` alias) is the first-class runner for pipelines.
 
-**Docs:** [https://x360aitech.com/rover/](https://x360aitech.com/rover/) · [Install](https://x360aitech.com/rover/getting-started/) · [Marketplace](https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover) · [CI/CD](https://x360aitech.com/rover/ci/overview/) · [Security](https://x360aitech.com/rover/security/)
+**Docs:** [docs/README.md](../../docs/README.md) · [Install](../../docs/getting-started.md) · [Marketplace](https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover) · [Product page](https://x360aitech.com/rover) · [CI/CD](../../docs/ci/overview.md) · [Security](../../docs/security.md)
 
 Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.com](https://x360aitech.com). Marketplace publisher id: `x360aitech`.
 

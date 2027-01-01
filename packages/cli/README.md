@@ -9,4 +9,5 @@ x360-rover run ./examples/jsonplaceholder --env local --reporter console --repor
 
 See the repository README for CI/CD usage and licensing.
 
-Documentation: https://x360aitech.com/rover/cli/
+Documentation: [docs/cli.md](../../docs/cli.md)
+Product page: https://x360aitech.com/rover

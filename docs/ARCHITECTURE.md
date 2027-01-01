@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # Architecture
 
 X360 Rover is a local engine with adapters for the CLI, the editor, and agent tools.

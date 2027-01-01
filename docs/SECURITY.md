@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # Security
 
 X360 Rover is local-first. It does not require an account and does not send telemetry.

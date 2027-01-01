@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # Troubleshooting
 
 Every X360 Rover error has a code, a plain-English cause, a fix, and this page. The CLI prints that summary after a failed run, including the request file and line.

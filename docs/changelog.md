@@ -1,0 +1,43 @@
+# Changelog
+
+## Contents
+
+- [1.2.1](#121)
+- [1.2.0](#120)
+- [1.1.0](#110)
+- [1.0.x and 0.1.0](#10x-and-010)
+
+
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.1**.
+
+## 1.2.1
+
+- Contract checks follow chained `$ref` schemas, stop on `$ref` cycles, and enforce `anyOf`, exclusive `oneOf`, string formats, and discriminators.
+- `.http` request lines keep spaces in the URL and ignore a trailing HTTP version.
+- Swagger 2, Postman v2, Insomnia v5, and Bruno `collection.bru` imports handle more real-world files.
+- gRPC supports `grpcs://` TLS and request deadlines.
+- Mock servers and the OAuth callback listener close idle connections immediately.
+
+## 1.2.0
+
+- Run REST Client and JetBrains `.http` / `.rest` files.
+- Postman `pm.*` and Bruno `bru.*` scripts run in the QuickJS sandbox.
+- Local mock servers from a collection or OpenAPI spec.
+- `--contract` validates responses against an OpenAPI spec.
+- Expanded auth types. See [Auth](guides/auth.md).
+- Insomnia v4/v5 import.
+
+## 1.1.0
+
+- Environment manager, compare view, and `x360-rover env` commands.
+- Secret values stay in SecretStorage or the process environment.
+
+## 1.0.x and 0.1.0
+
+- Public repository, CLI reporters, WebSocket, SSE, gRPC, Copilot tools, and the CI license gate.
+
+Read the full changelog in the repository for the complete list.
+
+---
+
+[Docs home](README.md) · Previous: [Licensing](licensing.md)

@@ -4,65 +4,30 @@ on:
   push:
     branches: [develop, main]
     paths:
-      - "website/**"
+      - "docs/**"
+      - "README.md"
+      - "llms.txt"
+      - "llms-full.txt"
+      - "scripts/check-markdown-links.py"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
-      - "website/**"
+      - "docs/**"
+      - "README.md"
+      - "llms.txt"
+      - "llms-full.txt"
+      - "scripts/check-markdown-links.py"
       - ".github/workflows/docs.yml"
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  docs:
+  markdown-links:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: website
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: website/package-lock.json
-      - run: npm ci
-      - run: npm run build
-      - run: npm run check:links
-      - run: npm run lighthouse
-        env:
-          CHROME_PATH: /usr/bin/google-chrome
-      - name: Package static docs
-        run: |
-          cd static
-          zip -r ../rover-docs.zip .
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rover-docs
-          path: website/rover-docs.zip
-          if-no-files-found: error
-
-  publish-develop:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    needs: docs
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: rover-docs
-      - name: Publish rover-docs.zip on the rolling docs release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if gh release view rover-docs --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload rover-docs rover-docs.zip --clobber --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create rover-docs rover-docs.zip \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "X360 Rover docs" \
-              --notes "Static documentation build for https://x360aitech.com/rover/. Extract into the main portal public/rover directory."
-          fi
+          python-version: "3.12"
+      - run: python3 scripts/check-markdown-links.py

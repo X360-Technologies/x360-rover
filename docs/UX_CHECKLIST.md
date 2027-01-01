@@ -1,3 +1,5 @@
+[Docs home](README.md)
+
 # VS Code UX checklist
 
 Audited against the VS Code UX guidelines.
