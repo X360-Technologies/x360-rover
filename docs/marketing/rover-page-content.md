@@ -66,7 +66,7 @@ Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-v
       "name": "X360 Rover",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "1.2.1",
+      "softwareVersion": "1.2.2",
       "url": "https://x360aitech.com/rover",
       "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
       "license": "https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE",

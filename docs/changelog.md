@@ -8,7 +8,13 @@
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.1**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.2**.
+
+## 1.2.2
+
+- AWS SigV4 signs a canonical query string, so keys are sorted and spaces are encoded as `%20`.
+- Variable interpolation keeps a literal brace that sits immediately before `{{name}}`.
+- CI verifies MinIO SigV4, Azurite SharedKey and SAS, and mock OIDC grants, and runs the extension suite on VS Code Insiders.
 
 ## 1.2.1
 

@@ -587,7 +587,31 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/TEST_REPO
 
 # X360 Rover 1.2 test report
 
-Branch `cursor/bug-hunt-1-2-1-8d9f`, based on `develop` at `8b0a6a8` (1.2.0). Fixes ship as 1.2.1.
+Round 3 is branch `cursor/round-3-verifiers-8d9f`, based on `develop` at `4847ca9` (1.2.1). Product fixes ship as 1.2.2.
+
+## Round 3
+
+| ID | Area | Repro | Fix | Regression |
+| --- | --- | --- | --- | --- |
+| B19 | AWS SigV4 | MinIO rejected `prefix=hello world` because the canonical query used `URLSearchParams` encoding and left keys unsorted. | Sort encoded query pairs and encode with RFC 3986. | `aws-query-122.test.ts` and the MinIO CI job |
+| B20 | Variables | `{{{host}}}` treated `{host` as the variable name and replaced the token with an empty string. | Use the innermost `{{` before the closing braces. | `fuzz.test.ts` |
+
+Round 3 checks:
+
+- MinIO: SigV4 put/get, unsigned payload, query with a space, and STS session token. Local run against MinIO RELEASE.2025-04-22 passed. Official `minio/minio` images are no longer publicly pullable, so CI downloads that same release binary and checks its published SHA-256.
+- Azurite: SharedKey container create/list and a service SAS. Local run passed.
+- Mock OIDC `ghcr.io/navikt/mock-oauth2-server:8.1.1`: discovery, client credentials, authorization code with PKCE, refresh, JWT bearer, token exchange, and private_key_jwt. Client credentials on that server do not return a refresh token, so the refresh grant uses the refresh token from the authorization-code response. Device code is not implemented by that server, so the test uses a local device-code endpoint when discovery has no device authorization URL.
+- gRPC: plaintext, TLS, and mTLS each cover unary, server stream, client stream, bidi, reflection, metadata auth, deadline, and an INTERNAL status. `grpc-122.test.ts` passed.
+- Fuzz: 1000 runs each for YAML, collection load, `.http`, Postman, Bruno, Insomnia, OpenAPI, Swagger, curl, interpolation, JSONPath/extract, contract validation, and redaction.
+- Collection soak: 1000 requests, 60s budget, heap snapshot delta under 80 MiB.
+- VS Code Insiders: the `test (ubuntu-latest, 20)` job runs the extension suite through `@vscode/test-electron` with `X360_VSCODE_VERSION=insiders`. On commit `8e9cffc` that job downloaded `vscode-linux-x64-insiders` and reported 18 passing.
+- Commit `8e9cffc` failed `docker` because the CLI still printed `1.2.1`, and failed `verifiers` because `minio/minio` is no longer publicly pullable.
+
+| Item | What ran | Result | Evidence |
+| --- | --- | --- | --- |
+| 4. VS Code Insiders | `@vscode/test-electron` downloaded Insiders and ran the same 18 extension tests as stable, on `ubuntu-latest` with `xvfb-run`. | PASS on `8e9cffc` | [ubuntu 20 job](https://github.com/X360-Technologies/x360-rover/actions/runs/53198434514/job/164739761317): `Validated version: insiders`, `vscode-linux-x64-insiders`, `18 passing` |
+
+The sections below are the 1.2.1 record from pull request #14.
 
 Local runs used the built CLI, VS Code stable 1.151.1, and VS Code Insiders. Pull request [#14](https://github.com/X360-Technologies/x360-rover/pull/14) is the CI record. The green commit is `7f6f53f`.
 
@@ -997,7 +1021,13 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.1**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.2**.
+
+## 1.2.2
+
+- AWS SigV4 signs a canonical query string, so keys are sorted and spaces are encoded as `%20`.
+- Variable interpolation keeps a literal brace that sits immediately before `{{name}}`.
+- CI verifies MinIO SigV4, Azurite SharedKey and SAS, and mock OIDC grants, and runs the extension suite on VS Code Insiders.
 
 ## 1.2.1
 
@@ -1373,7 +1403,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/cli.md
 - [Related](#related)
 
 
-The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.2.1 help output.
+The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.2.2 help output.
 
 Always display the product as **X360 Rover**. The binary name is `x360-rover` because other products already use the short name Rover.
 
@@ -1948,7 +1978,7 @@ npm install
 npm run package:vsix
 ```
 
-Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.2.1.vsix`.
+Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.2.2.vsix`.
 
 ### Cursor
 
@@ -2981,7 +3011,7 @@ Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-v
       "name": "X360 Rover",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "1.2.1",
+      "softwareVersion": "1.2.2",
       "url": "https://x360aitech.com/rover",
       "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
       "license": "https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE",

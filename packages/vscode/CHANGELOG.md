@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- The extension test suite also runs on VS Code Insiders.
+
 ## 1.2.1
 
 - Contract diagnostics follow chained `$ref` schemas and check `anyOf`, `oneOf`, formats, and discriminators.
