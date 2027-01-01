@@ -17,6 +17,28 @@ export interface ParsedHttpFile {
 
 const METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
 
+function isDeclarationChar(ch: string): boolean {
+  const code = ch.charCodeAt(0);
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122) ||
+    code === 95 ||
+    code === 46 ||
+    code === 45
+  );
+}
+
+function parseDeclaration(line: string): { name: string; value: string } | undefined {
+  const text = line.trim();
+  if (!text.startsWith("@")) return undefined;
+  const eq = text.indexOf("=");
+  if (eq < 2) return undefined;
+  const name = text.slice(1, eq).trim();
+  if (!name || ![...name].every(isDeclarationChar)) return undefined;
+  return { name, value: text.slice(eq + 1).trim() };
+}
+
 export function parseHttpFile(text: string): ParsedHttpFile {
   const variables: Record<string, string> = {};
   const requests: HttpFileRequest[] = [];
@@ -25,14 +47,14 @@ export function parseHttpFile(text: string): ParsedHttpFile {
     const lines = block.split(/\r?\n/);
     let i = 0;
     while (i < lines.length && (!lines[i].trim() || lines[i].trim().startsWith("#") || lines[i].trim().startsWith("//"))) {
-      const decl = lines[i].trim().match(/^@([A-Za-z0-9_.-]+)\s*=\s*(.*)$/);
-      if (decl) variables[decl[1]] = decl[2];
+      const decl = parseDeclaration(lines[i]);
+      if (decl) variables[decl.name] = decl.value;
       i += 1;
     }
     while (i < lines.length) {
-      const decl = lines[i].trim().match(/^@([A-Za-z0-9_.-]+)\s*=\s*(.*)$/);
+      const decl = parseDeclaration(lines[i]);
       if (decl) {
-        variables[decl[1]] = decl[2];
+        variables[decl.name] = decl.value;
         i += 1;
         continue;
       }

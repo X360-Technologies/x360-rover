@@ -4,7 +4,7 @@ import type { HttpClientOptions, HttpResponseData, RedirectHop, TimingBreakdown 
 import type { PreparedRequest } from "./execute.js";
 import { CookieJar } from "./cookies.js";
 import { RoverError } from "../errors.js";
-import { assertPublicUrl } from "../security/ssrf.js";
+import { assertHttpUrl, assertPublicUrl } from "../security/ssrf.js";
 import { buildDigestHeader } from "./digest.js";
 import { ntlmChallenge, ntlmType3 } from "./ntlm.js";
 import { redactHeaders } from "../security/redact.js";
@@ -59,6 +59,7 @@ async function sendPreparedTimed(
 
   while (true) {
     if (options.signal?.aborted) throw new RoverError("X360_CANCELLED", "Request cancelled");
+    assertHttpUrl(url);
     if (options.ssrfGuard) await assertPublicUrl(url, Boolean(options.allowPrivateNetwork));
 
     const headers = { ...prepared.headers };

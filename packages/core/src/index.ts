@@ -76,7 +76,8 @@ export { runScript, evaluateExpression, createRequestFacade, createResponseFacad
 export { RoverError, explainError, formatHelp, errorCatalog } from "./errors.js";
 export { redactText, redactHeaders, redactUnknown, luhnValid } from "./security/redact.js";
 export { safeJoin, safeMerge } from "./security/paths.js";
-export { assertPublicUrl, isPrivateAddress } from "./security/ssrf.js";
+export { assertHttpUrl, assertPublicUrl, isPrivateAddress } from "./security/ssrf.js";
+export { captureAuthorizationCode, isLocalRedirect } from "./http/oauth-callback.js";
 export { parseYamlSafe } from "./security/yaml-safe.js";
 export { writeFileAtomic } from "./security/atomic.js";
 export { createPkce } from "./http/pkce.js";

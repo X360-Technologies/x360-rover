@@ -1,4 +1,14 @@
-import { createHash, createHmac, createSign, randomBytes } from "node:crypto";
+import { createSign, randomBytes } from "node:crypto";
+import {
+  protocolHmac,
+  protocolHmacBase64,
+  protocolHmacHex,
+  protocolSha1Base64,
+  protocolSha256Base64,
+  protocolSha256Hex,
+} from "./protocol-crypto.js";
+import { captureAuthorizationCode } from "./oauth-callback.js";
+import { redactText } from "../security/redact.js";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { AuthConfig } from "../types.js";
@@ -165,9 +175,23 @@ async function fetchOAuthToken(auth: AuthConfig, ctx: ResolveContext): Promise<{
     fields.username = interpolate(oauth.username || "", ctx);
     fields.password = interpolate(oauth.password || "", ctx);
   } else if (grant === "authorization_code") {
-    fields.code = interpolate(oauth.code || "", ctx);
-    fields.redirect_uri = interpolate(oauth.redirectUri || "", ctx);
-    if (oauth.codeVerifier) fields.code_verifier = interpolate(oauth.codeVerifier, ctx);
+    let code = interpolate(oauth.code || "", ctx);
+    let redirectUri = interpolate(oauth.redirectUri || "", ctx);
+    let verifier = oauth.codeVerifier ? interpolate(oauth.codeVerifier, ctx) : "";
+    if (!code) {
+      const captured = await captureAuthorizationCode({
+        authorizationUrl: interpolate(oauth.authorizationUrl || "", ctx),
+        clientId,
+        scope,
+        redirectUri: redirectUri || undefined,
+      });
+      code = captured.code;
+      redirectUri = captured.redirectUri;
+      verifier = captured.codeVerifier;
+    }
+    fields.code = code;
+    fields.redirect_uri = redirectUri;
+    if (verifier) fields.code_verifier = verifier;
   } else if (grant === "refresh_token") {
     fields.refresh_token = interpolate(oauth.refreshToken || "", ctx);
   } else if (grant === "jwt_bearer") {
@@ -249,7 +273,7 @@ async function requestToken(
 
   const res = await fetch(tokenUrl, { method: "POST", headers, body });
   const text = await res.text();
-  if (!res.ok) throw new RoverError("X360_OAUTH", `OAuth2 token request failed (${res.status}): ${text.slice(0, 300)}`);
+  if (!res.ok) throw new RoverError("X360_OAUTH", `OAuth2 token request failed (${res.status}): ${redactText(text.slice(0, 300))}`);
   let json: { access_token?: string; refresh_token?: string; expires_in?: number; id_token?: string };
   try {
     json = JSON.parse(text) as typeof json;
@@ -284,7 +308,9 @@ function signOauth1(auth: AuthConfig, url: URL, ctx: ResolveContext, request: { 
     oauth_version: "1.0",
   };
   if (oauth.token) params.oauth_token = interpolate(oauth.token, ctx);
-  if (oauth.bodyHash && request.body) params.oauth_body_hash = createHash("sha1").update(request.body).digest("base64");
+  if (oauth.bodyHash && request.body) {
+    params.oauth_body_hash = method.includes("SHA256") ? protocolSha256Base64(request.body) : protocolSha1Base64(request.body);
+  }
   const baseParams = [...url.searchParams.entries(), ...Object.entries(params)]
     .map(([k, v]) => [encode(k), encode(v)] as const)
     .sort((a, b) => (a[0] === b[0] ? a[1].localeCompare(b[1]) : a[0].localeCompare(b[0])))
@@ -300,7 +326,7 @@ function signOauth1(auth: AuthConfig, url: URL, ctx: ResolveContext, request: { 
     signature = createSign(alg).update(base).sign(interpolate(oauth.privateKey || "", ctx), "base64");
   } else {
     const hash = method === "HMAC-SHA256" ? "sha256" : "sha1";
-    signature = createHmac(hash, `${consumer}&${tokenSecret}`).update(base).digest("base64");
+    signature = protocolHmacBase64(hash, `${consumer}&${tokenSecret}`, base);
   }
   params.oauth_signature = signature;
   const rendered = Object.entries(params).map(([k, v]) => `${encode(k)}="${encode(v)}"`).join(", ");
@@ -315,7 +341,7 @@ function signAws(auth: AuthConfig, headers: Record<string, string>, url: URL, ct
   const date = amzDate.slice(0, 8);
   const region = interpolate(aws.region, ctx);
   const service = interpolate(aws.service, ctx);
-  const payloadHash = aws.unsignedPayload ? "UNSIGNED-PAYLOAD" : createHash("sha256").update(request.body || "").digest("hex");
+  const payloadHash = aws.unsignedPayload ? "UNSIGNED-PAYLOAD" : protocolSha256Hex(request.body || "");
   headers.Host = url.host;
   headers["X-Amz-Date"] = amzDate;
   headers["X-Amz-Content-Sha256"] = payloadHash;
@@ -331,12 +357,12 @@ function signAws(auth: AuthConfig, headers: Record<string, string>, url: URL, ct
     payloadHash,
   ].join("\n");
   const scope = `${date}/${region}/${service}/aws4_request`;
-  const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${scope}\n${createHash("sha256").update(canonical).digest("hex")}`;
-  const kDate = createHmac("sha256", `AWS4${interpolate(aws.secretAccessKey, ctx)}`).update(date).digest();
-  const kRegion = createHmac("sha256", kDate).update(region).digest();
-  const kService = createHmac("sha256", kRegion).update(service).digest();
-  const kSigning = createHmac("sha256", kService).update("aws4_request").digest();
-  const signature = createHmac("sha256", kSigning).update(stringToSign).digest("hex");
+  const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${scope}\n${protocolSha256Hex(canonical)}`;
+  const kDate = protocolHmac("sha256", `AWS4${interpolate(aws.secretAccessKey, ctx)}`, date);
+  const kRegion = protocolHmac("sha256", kDate, region);
+  const kService = protocolHmac("sha256", kRegion, service);
+  const kSigning = protocolHmac("sha256", kService, "aws4_request");
+  const signature = protocolHmacHex("sha256", kSigning, stringToSign);
   headers.Authorization = `AWS4-HMAC-SHA256 Credential=${interpolate(aws.accessKeyId, ctx)}/${scope}, SignedHeaders=${signed.join(";")}, Signature=${signature}`;
 }
 
@@ -393,7 +419,7 @@ function signAzureStorage(auth: AuthConfig, headers: Record<string, string>, url
     .map((key) => `${key.toLowerCase()}:${headerValue(headers, key)}\n`).join("");
   const resource = `/${account}${url.pathname}${[...url.searchParams.entries()].sort().map(([k, v]) => `\n${k}:${v}`).join("")}`;
   const stringToSign = `${(request.method || "GET").toUpperCase()}\n\n\n\n\n\n\n\n\n\n\n\n${msHeaders}${resource}`;
-  const signature = createHmac("sha256", Buffer.from(interpolate(storage.accountKey || "", ctx), "base64")).update(stringToSign, "utf8").digest("base64");
+  const signature = protocolHmacBase64("sha256", Buffer.from(interpolate(storage.accountKey || "", ctx), "base64"), stringToSign);
   headers.Authorization = `SharedKey ${account}:${signature}`;
 }
 
@@ -426,24 +452,28 @@ function signHawk(auth: AuthConfig, headers: Record<string, string>, url: URL, c
   const ts = Math.floor(Date.now() / 1000);
   const nonce = randomBytes(4).toString("hex");
   const alg = hawk.algorithm || "sha256";
-  const payload = request.body ? createHash(alg).update(`hawk.1.payload\n${headers["Content-Type"] || ""}\n${request.body}\n`).digest("base64") : "";
+  const payload = request.body
+    ? alg === "sha1"
+      ? protocolSha1Base64(`hawk.1.payload\n${headers["Content-Type"] || ""}\n${request.body}\n`)
+      : protocolSha256Base64(`hawk.1.payload\n${headers["Content-Type"] || ""}\n${request.body}\n`)
+    : "";
   const normalized = `hawk.1.header\n${ts}\n${nonce}\n${(request.method || "GET").toUpperCase()}\n${url.pathname}${url.search}\n${url.hostname}\n${url.port || (url.protocol === "https:" ? "443" : "80")}\n${payload}\n\n`;
-  const mac = createHmac(alg, interpolate(hawk.key, ctx)).update(normalized).digest("base64");
+  const mac = protocolHmacBase64(alg === "sha1" ? "sha1" : "sha256", interpolate(hawk.key, ctx), normalized);
   return `Hawk id="${interpolate(hawk.id, ctx)}", ts="${ts}", nonce="${nonce}", mac="${mac}"${payload ? `, hash="${payload}"` : ""}`;
 }
 
 function signEdgeGrid(auth: AuthConfig, headers: Record<string, string>, url: URL, ctx: ResolveContext, request: { method?: string; body?: string }): string {
   const edge = auth.edgegrid;
   if (!edge) throw new RoverError("X360_CONFIG", "EdgeGrid settings are missing");
-  const timestamp = new Date().toISOString().replace(/\.\d{3}Z$/, "+0000").replace(/[-:]/g, "").replace("T", "T");
+  const timestamp = `${new Date().toISOString().slice(0, 19).replace(/[-:]/g, "")}+0000`;
   const nonce = randomBytes(8).toString("hex");
   const clientToken = interpolate(edge.clientToken, ctx);
   const accessToken = interpolate(edge.accessToken, ctx);
   const authHeader = `EG1-HMAC-SHA256 client_token=${clientToken};access_token=${accessToken};timestamp=${timestamp};nonce=${nonce};`;
-  const bodyHash = request.body ? createHash("sha256").update(request.body).digest("base64") : "";
+  const bodyHash = request.body ? protocolSha256Base64(request.body) : "";
   const data = `${(request.method || "GET").toUpperCase()}\thttps\t${url.host}\t${url.pathname}${url.search}\t\t${bodyHash}\t${authHeader}`;
-  const signingKey = createHmac("sha256", interpolate(edge.clientSecret, ctx)).update(timestamp).digest("base64");
-  const signature = createHmac("sha256", signingKey).update(data).digest("base64");
+  const signingKey = protocolHmacBase64("sha256", interpolate(edge.clientSecret, ctx), timestamp);
+  const signature = protocolHmacBase64("sha256", signingKey, data);
   return `${authHeader}signature=${signature}`;
 }
 

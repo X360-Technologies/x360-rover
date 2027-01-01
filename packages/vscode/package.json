@@ -27,7 +27,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "Sending requests and running scripts is disabled until you trust the workspace."
+      "description": "Sending requests, running scripts, .http files, and mock servers stay disabled until you trust the workspace."
     }
   },
   "main": "./dist/extension.js",
@@ -216,7 +216,7 @@
         "displayName": "Run X360 request",
         "toolReferenceName": "x360RunRequest",
         "canBeReferencedInPrompt": true,
-        "modelDescription": "Runs a single X360 request and returns status, assertions, and pass/fail. collection and filePath must be absolute paths.",
+        "modelDescription": "Runs a single X360 request after the user confirms. Sends a network request. Returns status, assertions, and pass/fail. Secret values are never returned. Response bodies are omitted. collection and filePath must be absolute paths.",
         "inputSchema": {
           "type": "object",
           "required": ["collection", "filePath"],
@@ -232,7 +232,7 @@
         "displayName": "Run X360 collection",
         "toolReferenceName": "x360RunCollection",
         "canBeReferencedInPrompt": true,
-        "modelDescription": "Runs an X360 collection or folder and returns a results summary. collection must be an absolute path.",
+        "modelDescription": "Runs an X360 collection or folder after the user confirms. Sends network requests. Returns a redacted results summary without response bodies. collection must be an absolute path.",
         "inputSchema": {
           "type": "object",
           "required": ["collection"],
@@ -248,7 +248,7 @@
         "displayName": "Import API collection",
         "toolReferenceName": "x360Import",
         "canBeReferencedInPrompt": true,
-        "modelDescription": "Imports a Bruno directory, Postman collection v2.1 JSON file, or OpenAPI/Swagger 2.0 or 3.x file into an X360 collection directory.",
+        "modelDescription": "Imports a Bruno directory, Postman collection, or OpenAPI file after the user confirms. This writes files. Do not include secret values.",
         "inputSchema": {
           "type": "object",
           "required": ["format", "source", "dest"],
@@ -275,7 +275,7 @@
         "displayName": "Create X360 environment",
         "toolReferenceName": "x360CreateEnvironment",
         "canBeReferencedInPrompt": true,
-        "modelDescription": "Creates an empty environment in an X360 collection.",
+        "modelDescription": "Creates an empty environment after the user confirms. This writes a file. Secret values are never returned.",
         "inputSchema": {
           "type": "object",
           "required": ["collection", "name"],

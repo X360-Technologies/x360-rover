@@ -137,12 +137,21 @@ function matchPath(pattern: string, actual: string): Record<string, string> | un
 }
 
 function renderTemplate(body: string, params: Record<string, string>, url: URL): string {
-  return body.replace(/\{\{\s*([^}]+)\s*\}\}/g, (_all, key: string) => {
-    const name = key.trim();
-    if (name.startsWith("params.")) return params[name.slice(7)] || "";
-    if (name.startsWith("query.")) return url.searchParams.get(name.slice(6)) || "";
-    return params[name] || "";
-  });
+  let out = "";
+  let cursor = 0;
+  while (cursor < body.length) {
+    const start = body.indexOf("{{", cursor);
+    if (start < 0) return out + body.slice(cursor);
+    const end = body.indexOf("}}", start + 2);
+    if (end < 0) return out + body.slice(cursor);
+    out += body.slice(cursor, start);
+    const name = body.slice(start + 2, end).trim();
+    if (name.startsWith("params.")) out += params[name.slice(7)] || "";
+    else if (name.startsWith("query.")) out += url.searchParams.get(name.slice(6)) || "";
+    else out += params[name] || "";
+    cursor = end + 2;
+  }
+  return out;
 }
 
 function exampleFromSchema(schema?: { example?: unknown; type?: string }): unknown {

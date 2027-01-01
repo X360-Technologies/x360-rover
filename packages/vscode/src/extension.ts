@@ -254,6 +254,7 @@ export function activate(context: vscode.ExtensionContext): void {
       await vscode.env.clipboard.writeText(redactText(toCurl(readYamlFile<RequestFile>(filePath))));
     }),
     vscode.commands.registerCommand("x360.debugRunRequest", async (filePath: string) => {
+      if (!vscode.workspace.isTrusted) return { passed: false, error: "Trust this workspace to run requests." };
       const root = collectionRootFromNode(undefined);
       if (!root) return { passed: false, error: "no collection" };
       const summary = await runCollection({
@@ -270,6 +271,8 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("x360.debugTrust", () => ({
       trusted: vscode.workspace.isTrusted,
       scriptsEnabled: vscode.workspace.isTrusted,
+      mocksEnabled: vscode.workspace.isTrusted,
+      httpRunEnabled: vscode.workspace.isTrusted,
     })),
     vscode.commands.registerCommand("x360.debugChatRoute", async () => {
       const commands = await vscode.commands.getCommands(true);

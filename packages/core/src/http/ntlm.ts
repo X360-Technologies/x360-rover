@@ -1,4 +1,5 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
+import { protocolHmac } from "./protocol-crypto.js";
 
 export function ntlmType1(): string {
   const buf = Buffer.alloc(32);
@@ -12,7 +13,7 @@ export function ntlmType3(challengeHeader: string, username: string, password: s
   const raw = Buffer.from(challengeHeader.replace(/^NTLM\s+/i, ""), "base64");
   const serverChallenge = raw.subarray(24, 32);
   const ntHash = md4(utf16(password));
-  const ntlmv2Hash = createHmac("md5", ntHash).update(utf16(username.toUpperCase() + domain)).digest();
+  const ntlmv2Hash = protocolHmac("md5", ntHash, utf16(username.toUpperCase() + domain));
   const clientChallenge = randomBytes(8);
   const blob = Buffer.concat([
     Buffer.from([0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]),
@@ -22,7 +23,7 @@ export function ntlmType3(challengeHeader: string, username: string, password: s
     raw.length > 48 ? targetInfo(raw) : Buffer.alloc(0),
     Buffer.alloc(4),
   ]);
-  const ntProof = createHmac("md5", ntlmv2Hash).update(Buffer.concat([serverChallenge, blob])).digest();
+  const ntProof = protocolHmac("md5", ntlmv2Hash, Buffer.concat([serverChallenge, blob]));
   const ntResponse = Buffer.concat([ntProof, blob]);
   const domainBuf = utf16(domain);
   const userBuf = utf16(username);

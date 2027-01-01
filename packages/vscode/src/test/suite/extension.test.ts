@@ -123,8 +123,15 @@ suite("X360 Rover extension", () => {
     await vscode.commands.executeCommand("x360.copyCurl");
     const curl = await vscode.env.clipboard.readText();
     assert.ok(curl.includes("curl"));
-    const trust = (await vscode.commands.executeCommand("x360.debugTrust")) as { trusted: boolean; scriptsEnabled: boolean };
+    const trust = (await vscode.commands.executeCommand("x360.debugTrust")) as {
+      trusted: boolean;
+      scriptsEnabled: boolean;
+      mocksEnabled: boolean;
+      httpRunEnabled: boolean;
+    };
     assert.strictEqual(trust.scriptsEnabled, trust.trusted);
+    assert.strictEqual(trust.mocksEnabled, trust.trusted);
+    assert.strictEqual(trust.httpRunEnabled, trust.trusted);
   });
 
   test("walkthrough contribution is present", async () => {
