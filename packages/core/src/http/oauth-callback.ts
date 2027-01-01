@@ -61,7 +61,11 @@ export async function captureAuthorizationCode(request: OAuthCallbackRequest): P
     const code = await pending;
     return { code, state, redirectUri, codeVerifier: pkce.verifier };
   } finally {
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await new Promise<void>((resolve) => {
+      server.closeIdleConnections();
+      server.closeAllConnections();
+      server.close(() => resolve());
+    });
   }
 }
 

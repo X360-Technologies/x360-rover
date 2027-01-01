@@ -14,6 +14,7 @@ import { interpolate } from "../src/vars/resolve.js";
 import { importBruno } from "../src/import/bruno.js";
 import { prepareRequest } from "../src/http/execute.js";
 import { sendPrepared } from "../src/http/client.js";
+import { startMockServer } from "../src/mock/server.js";
 
 const ctx = { vars: {}, secrets: { names: new Set<string>(), values: {} }, processEnv: process.env };
 
@@ -175,5 +176,14 @@ describe("1.2.1 bug hunt regressions", () => {
       processEnv: {},
     };
     expect(interpolate("{{arr[1]}} {{obj.foo.bar}} {{obj.nil}} {{obj.missing}}", ctx)).toBe("2 1 null {{obj.missing}}");
+  });
+
+  it("closes a mock server while the client connection is still idle", async () => {
+    const mock = await startMockServer([{ method: "GET", path: "/x", status: 200, body: "ok" }]);
+    const response = await fetch(`${mock.url}/x`);
+    expect(await response.text()).toBe("ok");
+    const started = Date.now();
+    await mock.close();
+    expect(Date.now() - started).toBeLessThan(1000);
   });
 });

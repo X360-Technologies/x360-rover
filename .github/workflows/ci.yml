@@ -68,7 +68,9 @@ jobs:
           sudo apt-get install -y xvfb
           xvfb-run -a npm run test:vscode
       - name: Validate JUnit report
-        if: matrix.os == 'ubuntu-latest' && matrix.node == 20
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 20 && steps.license.outputs.available == 'true'
+        env:
+          X360_LICENSE_KEY: ${{ secrets.X360_LICENSE_KEY }}
         run: |
           node packages/cli/dist/cli.js run examples/jsonplaceholder --env local --reporter junit --out reports --no-history
           xmllint --noout --schema schemas/junit.xsd reports/x360-junit.xml

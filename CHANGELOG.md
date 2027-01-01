@@ -14,6 +14,8 @@
 - gRPC calls support `grpcs://` TLS and request deadlines. EdgeGrid signatures use the request scheme.
 - A v2 license key is rejected when its key id does not match the signed payload.
 - Contract email checks and `.http` request-line parsing no longer use polynomial regular expressions.
+- Mock servers and the OAuth callback listener close idle connections immediately.
+- CI validates the JUnit report with the repository license key.
 
 ## 1.2.0
 

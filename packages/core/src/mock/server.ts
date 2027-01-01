@@ -111,8 +111,16 @@ export async function startMockServer(routes: MockRoute[], options: MockOptions 
     host,
     url: `${options.https ? "https" : "http"}://${host}:${port}`,
     log,
-    close: () => new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+    close: () => closeMockServer(server),
   };
+}
+
+function closeMockServer(server: http.Server | https.Server): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.closeIdleConnections();
+    server.closeAllConnections();
+    server.close((err) => (err ? reject(err) : resolve()));
+  });
 }
 
 function pathOf(url: string): string {

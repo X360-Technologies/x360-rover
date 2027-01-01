@@ -23,6 +23,8 @@ Local runs used the built CLI, VS Code stable 1.151.1, and VS Code Insiders. Pul
 | B13 | Scripts | Bruno `bru.setVar` stringified objects, and `expect(...).to.be.eql` was not a function. | Store objects as JSON, resolve dotted paths, and accept `to.be.eql`. | Bruno sample request `objects/arrays interpolation` |
 | B14 | gRPC | `grpcs://` used insecure credentials, and request timeouts were not deadlines. | Use TLS credentials for `grpcs://` and apply the request deadline. | `packages/core/test/verifiers-121.test.ts` |
 | B15 | EdgeGrid | The signature always used the `https` scheme. | Use the request URL scheme. | same |
+| B16 | Mock | Stopping a mock or the OAuth callback listener could wait on an idle keep-alive connection. On Windows CI the coverage test that closes those servers exceeded the 5s limit. | Close idle connections before `server.close()`. The coverage test now calls a local server and allows 20s. | `bug-hunt-121.test.ts` |
+| B17 | CI | The JUnit schema check ran the CLI on GitHub Actions without `X360_LICENSE_KEY`, so the licensed CI gate exited 2. | Pass the repository license secret and skip the step when the secret is unavailable. | CI job `test (ubuntu-latest, 20)` |
 
 ## Matrix
 
@@ -40,11 +42,11 @@ Local runs used the built CLI, VS Code stable 1.151.1, and VS Code Insiders. Pul
 | CLI | JUnit XML validates against `schemas/junit.xsd`. License key is not printed. Missing CI key exits non-zero. | PASS | local CLI and `xmllint` |
 | Security | Secret `super-secret-leak-token-999` was absent from console, debug, JSON, JUnit, HTML, and history. `file:` redirects and SSRF checks remain in `security.test.ts`. | PASS | local scan |
 | Fuzz | YAML, interpolation, curl, Bruno, Postman, OpenAPI, Insomnia, `.http`, JSONPath, and contract validation. | PASS | `fuzz.test.ts` |
-| Unit suites | Core 115+, CLI 29. | PASS | vitest |
+| Unit suites | Core 117, CLI 29. | PASS | vitest |
 
 ## Coverage
 
-Core statement coverage after this pass: 90.29%.
+Core statement coverage after this pass: 90.18%.
 
 ## Not tested, and why
 
