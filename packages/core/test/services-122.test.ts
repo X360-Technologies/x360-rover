@@ -95,7 +95,7 @@ describe("1.2.2 service verifiers", () => {
       return headers.Authorization!.slice("Bearer ".length);
     };
 
-    const client = { accessTokenUrl: doc.token_endpoint, clientId: "rover", clientSecret: "rover-secret" };
+    const client = { accessTokenUrl: doc.token_endpoint, clientId: "rover", clientSecret: "rover-secret", scope: "openid" };
     await token({ ...client, grantType: "client_credentials" });
 
     const capture = () =>
@@ -137,7 +137,7 @@ describe("1.2.2 service verifiers", () => {
     expect(issuedJson.access_token, issuedText).toBeTruthy();
     await token({ ...client, grantType: "refresh_token", refreshToken: issuedJson.refresh_token });
 
-    const assertion = signJwt({ iss: "rover", sub: "rover", aud: doc.token_endpoint }, "HS256", "rover-secret");
+    const assertion = signJwt({ iss: "rover", sub: "rover", aud: doc.token_endpoint, scope: "openid" }, "HS256", "rover-secret");
     await token({ ...client, grantType: "jwt_bearer", assertion });
     await token({
       ...client,
@@ -152,6 +152,7 @@ describe("1.2.2 service verifiers", () => {
       accessTokenUrl: doc.token_endpoint,
       clientId: "rover",
       clientSecret: "",
+      scope: "openid",
       clientAuthentication: "private_key_jwt",
       privateKey: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
     });
