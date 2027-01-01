@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.4
+
+- gRPC responses store the real status code, status name, message, and trailers for unary and streaming calls. A successful call stays at HTTP status 200.
+- YAML tests and `pm`/`bru` scripts can assert a gRPC status name such as `NOT_FOUND` or a numeric code such as `5`. The editor, CLI, and JUnit report show that status.
+- The VS Code and Cursor editor can pick a client certificate, private key, custom CA, and PFX for HTTP and gRPC. The passphrase is stored as a secret and is not written to YAML.
+- TLS failures explain an untrusted CA, a certificate and key mismatch, and a wrong or missing passphrase.
+- A `grpcs://` URL is no longer prefixed with the collection base URL.
+- The Windows importer fuzz test uses a fixed seed, fewer runs, and a longer timeout.
+
 ## 1.2.3
 
 - The root README and the Marketplace README no longer include internal naming notes, publishing instructions, license-review notes, or criticism of other tools.

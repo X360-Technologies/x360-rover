@@ -148,7 +148,7 @@ export async function handleMcpMessage(msg: JsonRpc): Promise<unknown> {
       return ok(msg.id, {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "x360-rover", version: "1.2.3" },
+        serverInfo: { name: "x360-rover", version: "1.2.4" },
       });
     }
     if (msg.method === "tools/list") {

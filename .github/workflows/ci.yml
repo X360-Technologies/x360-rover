@@ -125,7 +125,7 @@ jobs:
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
       - run: docker build -t x360ai/rover .
-      - run: docker run --rm x360ai/rover --version | grep 1.2.3
+      - run: docker run --rm x360ai/rover --version | grep 1.2.4
       - run: docker run --rm -v "$PWD/examples/jsonplaceholder:/work" x360ai/rover run /work --env local --reporter junit --out /work/reports --no-history
 
   verifiers:

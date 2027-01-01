@@ -2,7 +2,7 @@
   "name": "x360-rover",
   "displayName": "X360 Rover",
   "description": "API testing for VS Code and Cursor. Git YAML collections, CLI and CI/CD, Postman and Bruno import, .http files, mocks, and OpenAPI contracts.",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
@@ -410,6 +410,6 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "@x360ai/rover-core": "1.2.3"
+    "@x360ai/rover-core": "1.2.4"
   }
 }

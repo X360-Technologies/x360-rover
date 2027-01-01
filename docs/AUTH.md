@@ -89,7 +89,7 @@ Inheritance order is collection, then folder, then request. `inherit` uses the p
 | ASAP | Yes | YAML | JWT signer |
 | Cookie/session | Yes | YAML | cookie header |
 | Custom headers and query | Yes | YAML | custom auth |
-| Client certificates and custom CA | PFX/P12 picker, CLI `--cert`, `--key`, `--pfx`, `--cacert` | Yes | existing TLS tests |
+| Client certificates and custom CA | Certificate, key, CA, and PFX pickers; CLI `--cert`, `--key`, `--pfx`, `--cacert` | Yes | Editor mTLS and local TLS tests. Passphrase stays in SecretStorage. |
 
 WebSocket, SSE, and gRPC reuse the same auth headers. gRPC sends them as metadata.
 
