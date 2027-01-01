@@ -2,7 +2,12 @@
 
 Branch `cursor/bug-hunt-1-2-1-8d9f`, based on `develop` at `8b0a6a8` (1.2.0). Fixes ship as 1.2.1.
 
-Local runs used the built CLI, VS Code stable 1.151.1, and VS Code Insiders. Pull request [#14](https://github.com/X360-Technologies/x360-rover/pull/14) is the CI record. The first commit on this branch is `c4aa066`. Later workflow links are added after the follow-up push.
+Local runs used the built CLI, VS Code stable 1.151.1, and VS Code Insiders. Pull request [#14](https://github.com/X360-Technologies/x360-rover/pull/14) is the CI record. The green commit is `7f6f53f`.
+
+- CI: https://github.com/X360-Technologies/x360-rover/actions/runs/53196814477
+- Security: https://github.com/X360-Technologies/x360-rover/actions/runs/53196814479
+- Ubuntu 20 JUnit check: `reports/x360-junit.xml validates`
+- License job: valid key accepted, tampered key rejected, wrong kid rejected
 
 ## Bugs found and fixed
 
@@ -40,10 +45,10 @@ Local runs used the built CLI, VS Code stable 1.151.1, and VS Code Insiders. Pul
 | Auth verifiers | API key header/query/cookie, digest MD5, MD5-sess, SHA-256, auth-int, Hawk, OAuth1, EdgeGrid, JWT HS256, AWS SigV4, Azure SharedKey, NTLM handshake, mTLS PEM and PFX. | PASS | `verifiers-121.test.ts` |
 | Importers | Postman newman sample, collection-v2, digest, hawk, oauth1, nested collection. Bruno sample repo, 227 requests loaded. Insomnia v4 fixture ran Example 1. Insomnia v5 collection imported. GitHub OpenAPI imported 1307 requests and `/zen` returned 200. Stripe OpenAPI imported 612 requests. | PASS | CLI import and run |
 | Network | NO_PROXY bypass, proxy forward, custom CA, expired certificate, DNS failure, connection reset, cancellation, 304, CRLF, path with spaces, 1000-request load. Existing soak covers 10000 requests. | PASS | `network-121.test.ts` and `soak.test.ts` |
-| CLI | JUnit XML validates against `schemas/junit.xsd`. License key is not printed. Missing CI key exits non-zero. | PASS | local CLI and `xmllint` |
+| CLI | JUnit XML validates against `schemas/junit.xsd`. License key is not printed. Missing CI key exits non-zero. Docker image reports 1.2.1 and writes JUnit. | PASS | [CI run](https://github.com/X360-Technologies/x360-rover/actions/runs/53196814477) |
 | Security | Secret `super-secret-leak-token-999` was absent from console, debug, JSON, JUnit, HTML, and history. `file:` redirects and SSRF checks remain in `security.test.ts`. | PASS | local scan |
 | Fuzz | YAML, interpolation, curl, Bruno, Postman, OpenAPI, Insomnia, `.http`, JSONPath, and contract validation. | PASS | `fuzz.test.ts` |
-| Unit suites | Core 117, CLI 29. | PASS | vitest |
+| Unit suites | Core 117, CLI 29. Matrix: Ubuntu, Windows, and macOS on Node 20 and 22. | PASS | [CI run](https://github.com/X360-Technologies/x360-rover/actions/runs/53196814477) |
 
 ## Coverage
 
@@ -53,7 +58,8 @@ Core statement coverage after this pass: 90.18%.
 
 - Cursor is not installed here.
 - MinIO, LocalStack, and Azurite were not started because Docker is not installed in this environment. The same signatures were checked by independent local verifiers. The CI workflow now builds and runs the Docker image.
-- The repository license secret is not available in this agent environment. The new `license` CI job uses `X360_LICENSE_KEY` when the secret is present, and the unit tests cover expired, tampered, and wrong-kid tokens with a test key. A valid expired production token cannot be minted without the production private key.
+- This agent environment does not have `X360_LICENSE_KEY`. The CI license job used the repository secret: the valid key was accepted, and tampered and wrong-kid keys were rejected. Unit tests cover an expired token signed with a test key. A valid expired production token cannot be minted without the production private key.
+- The code-scanning alerts API returned 403 for this token. The CodeQL check on `7f6f53f` succeeded, the earlier CodeQL review threads are resolved, and Dependabot reports 0 open alerts.
 - `grpcb.in:9000` did not complete a gRPC connection from this environment.
 - Stripe live calls need a secret key.
 - Azure Pipelines and Jenkins were not run as hosted services. The CLI exit codes and JUnit output were checked locally.
