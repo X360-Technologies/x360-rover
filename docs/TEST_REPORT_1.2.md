@@ -25,6 +25,7 @@ Local runs used the built CLI, VS Code stable 1.151.1, and VS Code Insiders. Pul
 | B15 | EdgeGrid | The signature always used the `https` scheme. | Use the request URL scheme. | same |
 | B16 | Mock | Stopping a mock or the OAuth callback listener could wait on an idle keep-alive connection. On Windows CI the coverage test that closes those servers exceeded the 5s limit. | Close idle connections before `server.close()`. The coverage test now calls a local server and allows 20s. | `bug-hunt-121.test.ts` |
 | B17 | CI | The JUnit schema check ran the CLI on GitHub Actions without `X360_LICENSE_KEY`, so the licensed CI gate exited 2. | Pass the repository license secret and skip the step when the secret is unavailable. | CI job `test (ubuntu-latest, 20)` |
+| B18 | CI | After the license fix, the same job failed because `ubuntu-latest` does not include `xmllint`. | Install `libxml2-utils` before the JUnit schema check. | CI job `test (ubuntu-latest, 20)` |
 
 ## Matrix
 

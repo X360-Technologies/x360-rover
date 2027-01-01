@@ -15,7 +15,7 @@
 - A v2 license key is rejected when its key id does not match the signed payload.
 - Contract email checks and `.http` request-line parsing no longer use polynomial regular expressions.
 - Mock servers and the OAuth callback listener close idle connections immediately.
-- CI validates the JUnit report with the repository license key.
+- CI validates the JUnit report with the repository license key and installs `xmllint` for the schema check.
 
 ## 1.2.0
 

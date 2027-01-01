@@ -72,6 +72,8 @@ jobs:
         env:
           X360_LICENSE_KEY: ${{ secrets.X360_LICENSE_KEY }}
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libxml2-utils
           node packages/cli/dist/cli.js run examples/jsonplaceholder --env local --reporter junit --out reports --no-history
           xmllint --noout --schema schemas/junit.xsd reports/x360-junit.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
