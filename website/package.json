@@ -22,5 +22,9 @@
   "devDependencies": {
     "lighthouse": "^12.8.2",
     "serve": "^14.2.4"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "domutils": "^4.2.0"
   }
 }
