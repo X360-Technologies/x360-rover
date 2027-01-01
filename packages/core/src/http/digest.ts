@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { protocolMd5Hex, protocolSha256Hex } from "./protocol-crypto.js";
 
 export function buildDigestHeader(
   challenge: string,
@@ -62,5 +63,7 @@ function digestHashName(algorithm: string): "md5" | "sha256" | "sha512-256" | un
 }
 
 function digestHash(algorithm: "md5" | "sha256" | "sha512-256", value: string): string {
+  if (algorithm === "md5") return protocolMd5Hex(value);
+  if (algorithm === "sha256") return protocolSha256Hex(value);
   return createHash(algorithm).update(value).digest("hex");
 }

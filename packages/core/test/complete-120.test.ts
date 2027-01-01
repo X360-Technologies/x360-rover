@@ -13,6 +13,8 @@ import { runCollection } from "../src/runner/run.js";
 import { routesFromOpenApi, startMockServer } from "../src/mock/server.js";
 import { runScript, createRequestFacade } from "../src/script/sandbox.js";
 import { ntlmType1, ntlmType3 } from "../src/http/ntlm.js";
+import { protocolHmac, protocolMd5Hex, protocolSha1Base64, protocolSha256Hex } from "../src/http/protocol-crypto.js";
+import { createHash, createHmac } from "node:crypto";
 
 const fixtureRoot = path.resolve(__dirname, "../../../fixtures");
 
@@ -155,6 +157,16 @@ describe("1.2 completion", () => {
       else process.env.IDENTITY_ENDPOINT = previous;
       await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
     }
+  });
+
+  it("matches Node for protocol request hashes", () => {
+    const sample = "The quick brown fox jumps over the lazy dog";
+    expect(protocolMd5Hex(sample)).toBe(createHash("md5").update(sample).digest("hex"));
+    expect(protocolSha1Base64(sample)).toBe(createHash("sha1").update(sample).digest("base64"));
+    expect(protocolSha256Hex(sample)).toBe(createHash("sha256").update(sample).digest("hex"));
+    expect(protocolHmac("md5", "key", sample).equals(createHmac("md5", "key").update(sample).digest())).toBe(true);
+    expect(protocolHmac("sha1", "key", sample).equals(createHmac("sha1", "key").update(sample).digest())).toBe(true);
+    expect(protocolHmac("sha256", "key", sample).equals(createHmac("sha256", "key").update(sample).digest())).toBe(true);
   });
 
   it("builds a native NTLM type 3 response", () => {

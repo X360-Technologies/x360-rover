@@ -27,7 +27,7 @@ Private reports can also be filed at https://github.com/X360-Technologies/x360-r
 - License tokens are verified with Ed25519. The private signing key is not stored in this repository.
 - Releases publish a CycloneDX SBOM. npm packages are published with provenance when the registry token and GitHub OIDC are available.
 
-NTLM, HTTP Digest MD5, and OAuth 1.0a HMAC-SHA1 use the hashes those protocols require. They are request signatures, not password storage. CodeQL skips those protocol hash files for that reason. `$randomInt` and mock error simulation use `crypto.randomInt`.
+NTLM, HTTP Digest, OAuth 1.0a, Hawk, AWS SigV4, and EdgeGrid sign each request with the hash that protocol requires. MD5 and SHA-1 are used only for those signatures. They are not password storage, and they are not used to save credentials. CodeQL scans these files. `$randomInt` and mock error simulation use `crypto.randomInt`.
 
 This document describes the product design. It is not a certification.
 
