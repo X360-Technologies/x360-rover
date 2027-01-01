@@ -151,10 +151,14 @@ jobs:
       - run: npm run build -w @x360ai/rover-core
       - name: Start MinIO
         run: |
-          docker run -d --name minio -p 9000:9000 \
-            -e MINIO_ROOT_USER=minioadmin \
-            -e MINIO_ROOT_PASSWORD=minioadmin \
-            minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
+          set -euo pipefail
+          curl -fsSL -o /tmp/minio.sha256sum https://github.com/minio/minio/releases/download/RELEASE.2025-04-22T22-12-26Z/minio.linux-amd64.RELEASE.2025-04-22T22-12-26Z.sha256sum
+          curl -fsSL -o /tmp/minio.RELEASE.2025-04-22T22-12-26Z https://github.com/minio/minio/releases/download/RELEASE.2025-04-22T22-12-26Z/minio.linux-amd64.RELEASE.2025-04-22T22-12-26Z
+          (cd /tmp && sha256sum -c minio.sha256sum)
+          chmod +x /tmp/minio.RELEASE.2025-04-22T22-12-26Z
+          mkdir -p /tmp/minio-data
+          MINIO_ROOT_USER=minioadmin MINIO_ROOT_PASSWORD=minioadmin /tmp/minio.RELEASE.2025-04-22T22-12-26Z server /tmp/minio-data --address 127.0.0.1:9000 > /tmp/minio.log 2>&1 &
+          echo $! > /tmp/minio.pid
       - name: Wait for MinIO, Azurite, and the mock OIDC server
         run: |
           set -euo pipefail

@@ -42,7 +42,7 @@ suite("Packaged VSIX", () => {
     assert.ok(!ext!.extensionPath.includes(`${path.sep}packages${path.sep}vscode`), "test host should load the installed VSIX, not the source tree");
     await ext!.activate();
     assert.strictEqual(ext!.isActive, true);
-    assert.strictEqual(ext!.packageJSON.version, "1.2.1");
+    assert.strictEqual(ext!.packageJSON.version, "1.2.2");
     const commands = await vscode.commands.getCommands(true);
     for (const command of COMMANDS) assert.ok(commands.includes(command), `missing ${command}`);
     const root = ext!.extensionPath;
