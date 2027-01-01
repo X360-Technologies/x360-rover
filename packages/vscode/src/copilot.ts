@@ -93,16 +93,18 @@ async function handleChat(
     return;
   }
   if (/run workflow/i.test(prompt)) {
-    const choice = await vscode.window.showInformationMessage("Run this workflow? This sends network requests.", { modal: true }, "Run");
-    if (choice !== "Run") {
-      response.markdown("Workflow run cancelled.");
-      return;
-    }
-    const { findWorkflows, runWorkflow } = await import("@x360ai/rover-core");
+    const { findWorkflows, previewWorkflow, runWorkflow } = await import("@x360ai/rover-core");
     const collection = workspaceCollections()[0];
     const file = collection ? findWorkflows(collection)[0] : undefined;
     if (!collection || !file) {
       response.markdown("No workflow found.");
+      return;
+    }
+    const preview = previewWorkflow(collection, file);
+    const lines = preview.steps.map((step) => `- ${step.phase}: ${step.name} → ${step.host || step.request}`).join("\n");
+    const choice = await vscode.window.showInformationMessage(`Run workflow ${preview.name} once? This sends network requests.\n${lines}`, { modal: true }, "Run");
+    if (choice !== "Run") {
+      response.markdown("Workflow run cancelled.");
       return;
     }
     const summary = await runWorkflow({ collectionDir: collection, workflowPath: file, scriptsEnabled: vscode.workspace.isTrusted, http: { ssrfGuard: true } });
@@ -301,7 +303,11 @@ function listWorkflowsTool(): vscode.LanguageModelTool<ToolInput> {
 function runWorkflowTool(): vscode.LanguageModelTool<ToolInput> {
   return {
     async prepareInvocation(options) {
-      return confirm("Run X360 workflow", `Run workflow \`${String(options.input.workflow || options.input.collection || "")}\`? This makes network requests.`);
+      const { previewWorkflow } = await import("@x360ai/rover-core");
+      const collection = String(options.input.collection || "");
+      const preview = collection ? previewWorkflow(collection, String(options.input.workflow || collection)) : { name: "", steps: [] };
+      const lines = preview.steps.map((step) => `${step.phase}: ${step.name} → ${step.host || step.request}`).join("\n");
+      return confirm("Run X360 workflow", `Run workflow \`${preview.name || String(options.input.workflow || collection)}\` once? This sends network requests.\n${lines}`);
     },
     async invoke(options) {
       requireTrust("send requests");

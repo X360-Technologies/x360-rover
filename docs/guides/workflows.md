@@ -70,6 +70,10 @@ A script can branch with `pm.execution.setNextRequest("Step name")` or `bru.setN
 
 `maxSteps` counts request executions, including polls and loops. `maxLoopIterations` limits one loop. The defaults are 100 and 25.
 
+`loop.data`, request paths, and iteration data must be relative paths inside the collection or workspace. Absolute paths, `..`, and symlinks that leave those roots are rejected.
+
+`when`, `skip`, and `poll.until` run in the script sandbox. They need a trusted workspace. Poll `timeoutMs` is at most 10 minutes, `intervalMs` is at least 100, and `backoff` is between 1 and 10. The result shows the attempt count.
+
 Workflows use the same runner as a normal request, so REST, GraphQL, SOAP, gRPC, WebSocket, and SSE requests work when the request file uses that protocol.
 
 ## Run a workflow
@@ -83,7 +87,7 @@ The exit code is `1` when a step fails. Extracted values in the report are maske
 
 In VS Code or Cursor, open the **Workflows** view and run a workflow. The timeline shows each step, its status, duration, and extracted values. **Ask Copilot** is available on a failed step.
 
-MCP tools `list_workflows` and `run_workflow`, and `@x360` chat, ask for confirmation before sending requests. AI tools see variable names, not secret values.
+MCP tools `list_workflows` and `run_workflow`, and `@x360` chat, ask for confirmation once per workflow run and list the steps and hosts first. Call `run_workflow` without `confirm` to see that list, then call it again with `confirm: true`. AI tools see variable names, not secret values. Extracted secrets are masked in the timeline and in reports.
 
 Postman import writes `x360.workflow.yaml` with the imported requests in order. Imported `setNextRequest` scripts keep working.
 

@@ -10,6 +10,7 @@ import {
   runCollection,
   findWorkflows,
   readWorkflow,
+  previewWorkflow,
   runWorkflow,
   saveRequest,
   type RequestFile,
@@ -64,13 +65,14 @@ const tools = [
   },
   {
     name: "run_workflow",
-    description: "Run a workflow. This sends network requests. The host should ask the user to confirm. Secret values are redacted.",
+    description: "Run a workflow once. Call without confirm to list the steps and hosts. Then ask the user to confirm once for the whole run. Secret values are redacted.",
     inputSchema: {
       type: "object",
       properties: {
         collection: { type: "string" },
         workflow: { type: "string" },
         env: { type: "string" },
+        confirm: { type: "boolean", description: "Set true only after the user confirms this workflow run." },
       },
       required: ["collection"],
     },
@@ -231,6 +233,16 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
   }
   if (name === "run_workflow") {
     const collection = path.resolve(String(args.collection));
+    const workflowPath = String(args.workflow || collection);
+    const preview = previewWorkflow(collection, workflowPath);
+    if (args.confirm !== true) {
+      return JSON.stringify({
+        confirmOnce: true,
+        message: "Confirm this workflow run once before any request is sent.",
+        workflow: preview.name,
+        steps: preview.steps,
+      }, null, 2);
+    }
     const summary = await runWorkflow({
       collectionDir: collection,
       workflowPath: String(args.workflow || collection),

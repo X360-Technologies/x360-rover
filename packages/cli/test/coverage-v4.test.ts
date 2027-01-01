@@ -42,6 +42,24 @@ describe("CLI coverage for Vitest 4", () => {
     expect(init.result.serverInfo.version).toBe("1.3.0");
     const listed = (await handleMcpMessage({ id: 8, method: "tools/list" })) as { result: { tools: Array<{ name: string; description: string }> } };
     expect(JSON.stringify(listed)).not.toMatch(/passphrase/i);
+    const workflowDir = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-wf-"));
+    fs.writeFileSync(path.join(workflowDir, "x360.collection.yaml"), "kind: collection\nname: W\nversion: 1\nbaseUrl: http://127.0.0.1:9\n");
+    fs.writeFileSync(
+      path.join(workflowDir, "ping.x360.yaml"),
+      "kind: request\nname: Ping\nrequest:\n  method: GET\n  url: /ping\n",
+    );
+    fs.writeFileSync(
+      path.join(workflowDir, "x360.workflow.yaml"),
+      "kind: workflow\nname: Preview\nsteps:\n  - name: Ping\n    request: ping.x360.yaml\n",
+    );
+    const preview = (await handleMcpMessage({
+      id: 11,
+      method: "tools/call",
+      params: { name: "run_workflow", arguments: { collection: workflowDir } },
+    })) as { result: { content: Array<{ text: string }> } };
+    expect(preview.result.content[0]?.text).toContain("confirmOnce");
+    expect(preview.result.content[0]?.text).toContain("Ping");
+    expect(preview.result.content[0]?.text).toContain("127.0.0.1:9");
     process.env.X360_CLIENT_CERT_PASSPHRASE = "mcp-passphrase-secret";
     const mcpRun = (await handleMcpMessage({
       id: 10,

@@ -110,8 +110,28 @@ function normalizeSteps(steps: WorkflowStep[], filePath: string): WorkflowStep[]
   return steps.map((step, index) => {
     if (!step || typeof step !== "object") throw new RoverError("X360_CONFIG", `${filePath} step ${index + 1} is invalid`);
     if (!step.request && !step.inline) throw new RoverError("X360_CONFIG", `${filePath} step "${step.name || index + 1}" needs request or inline`);
-    return { ...step, name: step.name || `Step ${index + 1}` };
+    return {
+      ...step,
+      name: step.name || `Step ${index + 1}`,
+      poll: step.poll ? clampPoll(step.poll) : undefined,
+      retryUntil: step.retryUntil ? clampPoll(step.retryUntil) : undefined,
+    };
   });
+}
+
+export function clampPoll(poll: WorkflowPoll): WorkflowPoll {
+  return {
+    until: poll.until,
+    timeoutMs: clamp(poll.timeoutMs, 10_000, 1, 600_000),
+    intervalMs: clamp(poll.intervalMs, 200, 100, 60_000),
+    backoff: clampFloat(poll.backoff, 1, 1, 10),
+  };
+}
+
+function clampFloat(value: number | undefined, fallback: number, min: number, max: number): number {
+  const n = Number(value ?? fallback);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
 }
 
 function clamp(value: number | undefined, fallback: number, min: number, max: number): number {

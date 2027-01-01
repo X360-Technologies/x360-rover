@@ -129,7 +129,8 @@ export function activate(context: vscode.ExtensionContext): void {
         .map((result) => {
           const extracts = Object.entries(result.extracts || {}).map(([name, value]) => `${name}=${value}`).join(", ");
           const mark = result.skipped ? "Skipped" : result.passed ? "Passed" : "Failed";
-          return `<li><strong>${mark}</strong> ${escapeHtml(result.name)} · ${result.status ?? ""} · ${result.timeMs} ms${extracts ? ` · ${escapeHtml(extracts)}` : ""}${result.passed || result.skipped ? "" : ` <button data-step="${escapeHtml(result.name)}">Ask Copilot</button>`}</li>`;
+          const attempts = result.pollAttempts ? ` · ${result.pollAttempts} attempts` : "";
+          return `<li><strong>${mark}</strong> ${escapeHtml(result.name)} · ${result.status ?? ""} · ${result.timeMs} ms${attempts}${extracts ? ` · ${escapeHtml(extracts)}` : ""}${result.passed || result.skipped ? "" : ` <button data-step="${escapeHtml(result.name)}">Ask Copilot</button>`}</li>`;
         })
         .join("");
       panel.webview.html = `<!DOCTYPE html><html><body><h1>${escapeHtml(picked.name)}</h1><ol>${rows}</ol><script>

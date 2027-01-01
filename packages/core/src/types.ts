@@ -415,6 +415,8 @@ export interface RequestRunResult {
   extracts: Record<string, string>;
   /** Set when a script calls pm.execution.setNextRequest or bru.setNextRequest. */
   nextRequest?: string;
+  /** Number of poll or retry-until attempts for this step. */
+  pollAttempts?: number;
   requestHeaders?: Record<string, string>;
   response?: HttpResponseData;
   logs: string[];

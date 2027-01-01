@@ -31,6 +31,7 @@ import { getByJsonPath, stringifyExtracted } from "../vars/jsonpath.js";
 import { prepareRequest, sendPrepared } from "../http/execute.js";
 import { assertJsonSchema } from "../assert/schema.js";
 import { loadIterationData } from "../data/iterations.js";
+import { confineFile } from "../security/paths.js";
 import fs from "node:fs";
 import {
   createRequestFacade,
@@ -73,7 +74,7 @@ export async function runCollection(options: RunOptions): Promise<RunSummary> {
   const ctx: ResolveContext = { vars, secrets, processEnv: process.env, strictVars: options.strictVars, scopes: baseScopes };
   const secretValues = () => collectSecretValues({ ...ctx, vars });
   const iterations = options.iterationDataPath
-    ? loadIterationData(options.iterationDataPath)
+    ? loadIterationData(confineIterationData(collection.rootDir, cwd, options.iterationDataPath))
     : [undefined];
 
   let selected = collection.requests.filter((r) => r.data.enabled !== false);
@@ -626,6 +627,21 @@ function contractBody(body: unknown): unknown {
   } catch {
     return body;
   }
+}
+
+function confineIterationData(collectionDir: string, cwd: string, reference: string): string {
+  if (path.isAbsolute(reference)) {
+    const roots = [collectionDir, cwd];
+    const real = fs.existsSync(reference) ? fs.realpathSync(reference) : path.resolve(reference);
+    const allowed = roots.map((root) => (fs.existsSync(root) ? fs.realpathSync(root) : path.resolve(root)));
+    const inside = allowed.some((root) => {
+      const relative = path.relative(root, real);
+      return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+    });
+    if (!inside) throw new Error(`Iteration data resolves outside the collection or workspace: ${reference}`);
+    return real;
+  }
+  return confineFile([collectionDir, cwd], reference, "Iteration data");
 }
 
 export { interpolate };

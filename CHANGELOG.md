@@ -12,6 +12,8 @@
 - MCP and `@x360` chat can list and run workflows after confirmation.
 - Postman import writes `x360.workflow.yaml` for the imported request order.
 - Windows fuzz tests reuse one temporary directory, use fewer runs, and have a longer timeout.
+- Workflow file references stay inside the collection or workspace. `when`, `skip`, and poll expressions need trusted scripts. Poll timeout, interval, and backoff are clamped, and results show the attempt count.
+- MCP and `@x360` chat confirm a workflow once and list the steps and hosts before the run.
 
 ## 1.2.4
 

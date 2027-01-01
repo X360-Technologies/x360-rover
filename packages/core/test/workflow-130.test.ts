@@ -5,8 +5,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { saveCollection, saveRequest } from "../src/format/yaml.js";
 import { findWorkflows, parseWorkflow, resolveWorkflowPath } from "../src/workflow/parse.js";
-import { runWorkflow, workflowTimeline } from "../src/workflow/run.js";
-import { renderConsole, renderJUnit } from "../src/reporters/index.js";
+import { previewWorkflow, runWorkflow, workflowTimeline } from "../src/workflow/run.js";
+import { renderConsole, renderHtml, renderJson, renderJUnit } from "../src/reporters/index.js";
 import fc from "fast-check";
 
 function listen(server: http.Server): Promise<number> {
@@ -304,6 +304,119 @@ steps:
       expect(summary.results.some((item) => item.extracts.seen === "abc")).toBe(true);
       expect(summary.results.filter((item) => item.name.includes("Rows")).length).toBe(2);
       expect(workflowTimeline(summary)).toContain("PASS");
+    } finally {
+      server.close();
+    }
+  });
+
+  it("rejects loop data outside the collection, including absolute paths, parent escapes, and symlinks", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wf-path-"));
+    const outside = path.join(os.tmpdir(), `wf-outside-${Date.now()}.json`);
+    fs.writeFileSync(outside, JSON.stringify([{ id: "secret" }]));
+    saveCollection(dir, { kind: "collection", name: "wf", version: 1 });
+    fs.symlinkSync(outside, path.join(dir, "link.json"));
+    const write = (data: string) => {
+      const file = path.join(dir, "escape.workflow.yaml");
+      fs.writeFileSync(
+        file,
+        `kind: workflow\nname: escape\nsteps:\n  - name: Loop\n    loop:\n      data: ${JSON.stringify(data)}\n    inline:\n      method: GET\n      url: http://127.0.0.1/\n`,
+      );
+      return file;
+    };
+    await expect(runWorkflow({ workflowPath: write(outside), collectionDir: dir, cwd: dir, history: false })).rejects.toThrow(/relative path/);
+    await expect(runWorkflow({ workflowPath: write("../" + path.basename(outside)), collectionDir: dir, cwd: dir, history: false })).rejects.toThrow(/\.\./);
+    await expect(runWorkflow({ workflowPath: write("link.json"), collectionDir: dir, cwd: dir, history: false })).rejects.toThrow(/outside the collection or workspace/);
+    fs.rmSync(outside, { force: true });
+  });
+
+  it("fails when, skip, and poll expressions when scripts are disabled", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wf-scripts-"));
+    saveCollection(dir, { kind: "collection", name: "wf", version: 1, baseUrl: "http://127.0.0.1:9" });
+    const file = path.join(dir, "guard.workflow.yaml");
+    fs.writeFileSync(
+      file,
+      `kind: workflow\nname: guard\nsteps:\n  - name: Maybe\n    when: "true"\n    inline:\n      method: GET\n      url: http://127.0.0.1/\n`,
+    );
+    const summary = await runWorkflow({ workflowPath: file, collectionDir: dir, history: false, scriptsEnabled: false });
+    expect(summary.failed).toBe(1);
+    expect(summary.results[0]?.error).toMatch(/needs trusted scripts/);
+  });
+
+  it("clamps poll limits and records the attempt count", async () => {
+    const parsed = parseWorkflow(`kind: workflow
+name: poll
+steps:
+  - name: Wait
+    inline:
+      method: GET
+      url: http://127.0.0.1/
+    poll:
+      until: "true"
+      timeoutMs: 9999999
+      intervalMs: 1
+      backoff: 99
+`);
+    expect(parsed.steps[0]?.poll).toEqual({ until: "true", timeoutMs: 600_000, intervalMs: 100, backoff: 10 });
+
+    let hits = 0;
+    const server = http.createServer((_req, res) => {
+      hits += 1;
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ status: hits >= 2 ? "done" : "pending" }));
+    });
+    const port = await listen(server);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wf-poll-"));
+    saveCollection(dir, { kind: "collection", name: "wf", version: 1, baseUrl: `http://127.0.0.1:${port}` });
+    const file = path.join(dir, "poll.workflow.yaml");
+    fs.writeFileSync(
+      file,
+      `kind: workflow\nname: poll\nsteps:\n  - name: Wait\n    inline:\n      method: GET\n      url: /job\n    poll:\n      until: res.body.status === "done"\n      timeoutMs: 3000\n      intervalMs: 100\n`,
+    );
+    try {
+      const summary = await runWorkflow({ workflowPath: file, collectionDir: dir, history: false });
+      expect(summary.failed).toBe(0);
+      expect(summary.results[0]?.pollAttempts).toBe(2);
+      expect(renderConsole(summary)).toContain("attempts 2");
+      expect(workflowTimeline(summary)).toContain("attempts 2");
+    } finally {
+      server.close();
+    }
+  });
+
+  it("previews steps and hosts once and masks secrets in the timeline and reports", async () => {
+    const server = http.createServer((_req, res) => {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ token: "workflow-secret-token" }));
+    });
+    const port = await listen(server);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wf-secret-"));
+    saveCollection(dir, { kind: "collection", name: "wf", version: 1, baseUrl: `http://127.0.0.1:${port}` });
+    fs.mkdirSync(path.join(dir, "environments"));
+    fs.writeFileSync(
+      path.join(dir, "environments", "local.yaml"),
+      "kind: environment\nname: local\nsecrets:\n  - apiToken\n",
+    );
+    const file = path.join(dir, "secret.workflow.yaml");
+    fs.writeFileSync(
+      file,
+      `kind: workflow\nname: secret\nsteps:\n  - name: Login\n    inline:\n      method: GET\n      url: /login\n    extract:\n      - name: apiToken\n        from: body\n        path: $.token\n`,
+    );
+    try {
+      const preview = previewWorkflow(dir, file);
+      expect(preview.steps).toHaveLength(1);
+      expect(preview.steps[0]?.host).toContain("127.0.0.1");
+      const summary = await runWorkflow({
+        workflowPath: file,
+        collectionDir: dir,
+        history: false,
+        secretValues: { apiToken: "workflow-secret-token" },
+      });
+      const timeline = workflowTimeline(summary, ["workflow-secret-token"]);
+      expect(timeline).not.toContain("workflow-secret-token");
+      expect(renderConsole(summary)).not.toContain("workflow-secret-token");
+      expect(renderJson(summary)).not.toContain("workflow-secret-token");
+      expect(renderJUnit(summary)).not.toContain("workflow-secret-token");
+      expect(renderHtml(summary)).not.toContain("workflow-secret-token");
     } finally {
       server.close();
     }

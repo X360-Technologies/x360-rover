@@ -14,7 +14,7 @@ export function renderConsole(summary: RunSummary): string {
     const status = result.status != null ? String(result.status) : "ERR";
     const grpc = result.response?.grpc ? `  gRPC ${result.response.grpc.status} (${result.response.grpc.code})` : "";
     lines.push(
-      `${mark}  ${result.method.padEnd(6)} ${status.padEnd(4)} ${result.timeMs}ms  ${result.name}${grpc}`,
+      `${mark}  ${result.method.padEnd(6)} ${status.padEnd(4)} ${result.timeMs}ms  ${result.name}${grpc}${result.pollAttempts ? `  attempts ${result.pollAttempts}` : ""}`,
     );
     if (result.response?.grpc?.message && result.response.grpc.code !== 0) {
       lines.push(`      ${result.response.grpc.message}`);
