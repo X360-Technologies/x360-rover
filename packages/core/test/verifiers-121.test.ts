@@ -79,7 +79,8 @@ describe("1.2.1 signature verifiers", () => {
           res.end("ok");
         } catch (err) {
           res.statusCode = 401;
-          res.end(err instanceof Error ? err.message : "denied");
+          res.setHeader("content-type", "text/plain; charset=utf-8");
+          res.end("denied");
         }
       });
     });
@@ -409,9 +410,11 @@ function verifyHs256(token: string, secret: string): boolean {
 
 function verifyAws(req: http.IncomingMessage, body: string, accessKey: string, secret: string): boolean {
   const header = String(req.headers.authorization || "");
-  const match = header.match(/SignedHeaders=([^,]+), Signature=([0-9a-f]+)/);
-  if (!match || !header.includes(`Credential=${accessKey}/`)) return false;
-  const signed = match[1].split(";");
+  const signedAt = header.indexOf("SignedHeaders=");
+  const signatureAt = header.indexOf(", Signature=");
+  if (signedAt < 0 || signatureAt < signedAt || !header.includes(`Credential=${accessKey}/`)) return false;
+  const signed = header.slice(signedAt + "SignedHeaders=".length, signatureAt).split(";");
+  const signatureHex = header.slice(signatureAt + ", Signature=".length);
   const url = new URL(req.url || "/", `http://${req.headers.host}`);
   const canonicalHeaders = signed.map((name) => `${name}:${String(req.headers[name] || "").trim()}\n`).join("");
   const payloadHash = createHash("sha256").update(body).digest("hex");
@@ -429,7 +432,7 @@ function verifyAws(req: http.IncomingMessage, body: string, accessKey: string, s
   const kService = createHmac("sha256", kRegion).update("execute-api").digest();
   const kSigning = createHmac("sha256", kService).update("aws4_request").digest();
   const signature = createHmac("sha256", kSigning).update(stringToSign).digest("hex");
-  return signature === match[2];
+  return signature === signatureHex;
 }
 
 function verifyAzure(req: http.IncomingMessage, account: string, accountKey: string): boolean {
@@ -448,8 +451,24 @@ function awsEncode(value: string): string {
 
 function parseAuth(header: string): Record<string, string> {
   const out: Record<string, string> = {};
-  const re = /([A-Za-z0-9_]+)=(?:"([^"]*)"|([^,]*))/g;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(header))) out[match[1]] = (match[2] ?? match[3] ?? "").trim();
+  let index = 0;
+  while (index < header.length) {
+    while (index < header.length && (header[index] === " " || header[index] === ",")) index += 1;
+    const eq = header.indexOf("=", index);
+    if (eq < 0) break;
+    const key = header.slice(index, eq).trim();
+    index = eq + 1;
+    let value = "";
+    if (header[index] === '"') {
+      const end = header.indexOf('"', index + 1);
+      value = end < 0 ? header.slice(index + 1) : header.slice(index + 1, end);
+      index = end < 0 ? header.length : end + 1;
+    } else {
+      const comma = header.indexOf(",", index);
+      value = (comma < 0 ? header.slice(index) : header.slice(index, comma)).trim();
+      index = comma < 0 ? header.length : comma + 1;
+    }
+    if (key) out[key] = value;
+  }
   return out;
 }
