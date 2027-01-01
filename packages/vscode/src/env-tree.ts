@@ -4,7 +4,8 @@ import { findCollections, listEnvironments, loadCollection } from "@x360ai/rover
 export type EnvNode =
   | { kind: "environment"; rootDir: string; name: string; active: boolean }
   | { kind: "collectionVars"; rootDir: string }
-  | { kind: "globals"; rootDir: string };
+  | { kind: "globals"; rootDir: string }
+  | { kind: "empty"; rootDir: string };
 
 export class EnvironmentTreeProvider implements vscode.TreeDataProvider<EnvNode> {
   private readonly emitter = new vscode.EventEmitter<EnvNode | undefined>();
@@ -26,6 +27,14 @@ export class EnvironmentTreeProvider implements vscode.TreeDataProvider<EnvNode>
       item.tooltip = element.active ? `${element.name} is the active environment` : element.name;
       return item;
     }
+    if (element.kind === "empty") {
+      const item = new vscode.TreeItem("Create environment", vscode.TreeItemCollapsibleState.None);
+      item.contextValue = "empty";
+      item.iconPath = new vscode.ThemeIcon("add");
+      item.command = { command: "x360.newEnvironment", title: "Create environment", arguments: [element] };
+      item.tooltip = "This collection has no environments.";
+      return item;
+    }
     const item = new vscode.TreeItem(element.kind === "globals" ? "Global variables" : "Collection variables", vscode.TreeItemCollapsibleState.None);
     item.contextValue = element.kind;
     item.iconPath = new vscode.ThemeIcon("symbol-variable");
@@ -44,7 +53,9 @@ export class EnvironmentTreeProvider implements vscode.TreeDataProvider<EnvNode>
       for (const root of findCollections(folder.uri.fsPath)) {
         try {
           loadCollection(root);
-          for (const env of listEnvironments(root)) {
+          const environments = listEnvironments(root);
+          if (!environments.length) nodes.push({ kind: "empty", rootDir: root });
+          for (const env of environments) {
             nodes.push({ kind: "environment", rootDir: root, name: env.name, active: env.name === active });
           }
           nodes.push({ kind: "collectionVars", rootDir: root });

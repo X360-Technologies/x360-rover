@@ -45,9 +45,17 @@ Ask Copilot opens chat with a redacted prompt. In VS Code it uses `workbench.act
 
 ![gRPC call log](packages/vscode/media/screenshots/grpc-editor.png)
 
-![Environment editor](packages/vscode/media/screenshots/environment-editor.png)
+![Environment editor in the dark theme](packages/vscode/media/screenshots/environment-editor-dark.png)
 
-![Compare environments](packages/vscode/media/screenshots/environment-compare.png)
+![Environment editor in the light theme](packages/vscode/media/screenshots/environment-editor-light.png)
+
+![Environment editor in the high contrast theme](packages/vscode/media/screenshots/environment-editor-hc.png)
+
+![Compare environments in the dark theme](packages/vscode/media/screenshots/environment-compare-dark.png)
+
+![Compare environments in the light theme](packages/vscode/media/screenshots/environment-compare-light.png)
+
+![Compare environments in the high contrast theme](packages/vscode/media/screenshots/environment-compare-hc.png)
 
 ## Cursor, Windsurf, and VSCodium
 

@@ -105,6 +105,10 @@ suite("X360 Rover extension", () => {
     const key = String(await vscode.commands.executeCommand("x360.debugEnvironment", "secretKey", root, "staging", "API_TOKEN"));
     assert.ok(key.includes("staging"));
     assert.ok(key.includes("API_TOKEN"));
+    await vscode.commands.executeCommand("x360.debugEnvironment", "setCompare", root, "staging", "region");
+    const compared = fs.readFileSync(path.join(root, "environments", "staging.yaml"), "utf8");
+    assert.ok(compared.includes("region"));
+    assert.ok(compared.includes("edited-from-compare"));
     await vscode.commands.executeCommand("x360.compareEnvironments");
     await vscode.commands.executeCommand("x360.debugEnvironment", "delete", root, "review");
     await vscode.commands.executeCommand("x360.debugEnvironment", "delete", root, "staging");

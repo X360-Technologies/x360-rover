@@ -190,7 +190,16 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.commands.registerCommand("x360.compareEnvironments", (node?: EnvNode) => {
       const root = node?.rootDir || collectionRootFromNode();
-      if (root) openCompareView(context, root);
+      if (root) {
+        openCompareView(context, root, {
+          getActive: () => currentEnv,
+          setActive: async (name) => {
+            currentEnv = name;
+            await context.workspaceState.update("x360.activeEnv", currentEnv);
+            refresh();
+          },
+        });
+      }
     }),
     vscode.commands.registerCommand("x360.editCollectionVariables", (node?: EnvNode) => {
       const root = node?.rootDir || collectionRootFromNode();
@@ -224,6 +233,11 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       if (action === "read") return readEnvironment(root, name);
       if (action === "secretKey") return secretKey(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || "", root, name, String(extra));
+      if (action === "setCompare") {
+        const { setCompareValue } = await import("./environment-editor.js");
+        await setCompareValue(context, root, name, String(extra), "edited-from-compare", false);
+        return true;
+      }
       if (action === "storeSecret") {
         await context.secrets.store(secretKey(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || "", root, name, String(extra)), "stored-secret-value");
         return true;

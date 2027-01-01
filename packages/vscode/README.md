@@ -41,9 +41,17 @@ The request editor supports HTTP plus WebSocket, SSE, and gRPC. WebSocket shows 
 
 ![gRPC call log](media/screenshots/grpc-editor.png)
 
-![Environment editor](media/screenshots/environment-editor.png)
+![Environment editor in the dark theme](media/screenshots/environment-editor-dark.png)
 
-![Compare environments](media/screenshots/environment-compare.png)
+![Environment editor in the light theme](media/screenshots/environment-editor-light.png)
+
+![Environment editor in the high contrast theme](media/screenshots/environment-editor-hc.png)
+
+![Compare environments in the dark theme](media/screenshots/environment-compare-dark.png)
+
+![Compare environments in the light theme](media/screenshots/environment-compare-light.png)
+
+![Compare environments in the high contrast theme](media/screenshots/environment-compare-hc.png)
 
 ## Cursor, Windsurf, and VSCodium
 
