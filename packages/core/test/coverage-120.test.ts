@@ -119,7 +119,7 @@ describe("1.2 coverage", () => {
       await applyAuth({ type: "oauth2", oauth2: { grantType: "client_credentials", accessTokenUrl: `${base}/token`, clientId: "c", clientSecret: "s", clientAuthentication: "client_secret_jwt" } }, headers, new URL(base), ctx);
       expect(headers.Authorization).toBe("Bearer tok");
     } finally {
-      await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+      await closeServer(server);
     }
 
     const { importPostmanCollection } = await import("../src/import/postman.js");
@@ -157,7 +157,7 @@ describe("1.2 coverage", () => {
     const deviceHeaders: Record<string, string> = {};
     await applyAuth({ type: "oauth2", oauth2: { grantType: "device_code", accessTokenUrl: `http://127.0.0.1:${devicePort}/token`, deviceAuthorizationUrl: `http://127.0.0.1:${devicePort}/device`, clientId: "c", clientSecret: "s" } }, deviceHeaders, new URL("http://127.0.0.1"), ctx);
     expect(deviceHeaders.Authorization).toBe("Bearer device-token");
-    await new Promise<void>((resolve, reject) => device.close((err) => (err ? reject(err) : resolve())));
+    await closeServer(device);
 
     const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
     const google = http.createServer((_req, res) => {
@@ -169,7 +169,7 @@ describe("1.2 coverage", () => {
     const googleHeaders: Record<string, string> = {};
     await applyAuth({ type: "google", google: { clientEmail: "a@b", privateKey: privateKey.export({ type: "pkcs8", format: "pem" }).toString(), tokenUri: `http://127.0.0.1:${googlePort}/token` } }, googleHeaders, new URL("http://127.0.0.1"), ctx);
     expect(googleHeaders.Authorization).toBe("Bearer g");
-    await new Promise<void>((resolve, reject) => google.close((err) => (err ? reject(err) : resolve())));
+    await closeServer(google);
 
     const more = path.join(dir, "more.json");
     fs.writeFileSync(more, JSON.stringify({ info: { name: "m" }, item: [
@@ -202,14 +202,31 @@ describe("1.2 coverage", () => {
     expect(validateExchange(rich, { method: "POST", url: "http://x/missing" }, { status: 200, headers: {}, body: {} }).issues[0].message).toContain("Undocumented");
 
     const httpDir = fs.mkdtempSync(path.join(os.tmpdir(), "henv-"));
-    fs.writeFileSync(path.join(httpDir, "http-client.env.json"), JSON.stringify({ local: { host: "http://127.0.0.1" } }));
+    const httpServer = http.createServer((req, res) => {
+      res.setHeader("content-type", "application/json");
+      res.end(req.url?.startsWith("/login") ? JSON.stringify({ id: 7 }) : JSON.stringify({ ok: true }));
+    });
+    await new Promise<void>((resolve) => httpServer.listen(0, "127.0.0.1", () => resolve()));
+    const httpPort = (httpServer.address() as { port: number }).port;
+    fs.writeFileSync(path.join(httpDir, "http-client.env.json"), JSON.stringify({ local: { host: `http://127.0.0.1:${httpPort}` } }));
     fs.writeFileSync(path.join(httpDir, "a.http"), "GET {{host}}/x\n");
     const { runHttpFile } = await import("../src/httpfile/run.js");
-    const failed = await runHttpFile(path.join(httpDir, "a.http"), { envName: "local", cwd: httpDir });
-    expect(failed.results.length).toBe(1);
-    fs.writeFileSync(path.join(httpDir, "dyn.http"), "@stamp = {{$timestamp}}\nGET http://127.0.0.1/{{stamp}}\n");
-    const dynamic = await runHttpFile(path.join(httpDir, "dyn.http"), { cwd: httpDir });
-    expect(dynamic.results.length).toBe(1);
+    const ran = await runHttpFile(path.join(httpDir, "a.http"), { envName: "local", cwd: httpDir, timeoutMs: 2000 });
+    expect(ran.results[0]?.status).toBe(200);
+    fs.writeFileSync(path.join(httpDir, "dyn.http"), `@stamp = {{$timestamp}}\nGET http://127.0.0.1:${httpPort}/{{stamp}}\n`);
+    const dynamic = await runHttpFile(path.join(httpDir, "dyn.http"), { cwd: httpDir, timeoutMs: 2000 });
+    expect(dynamic.results[0]?.status).toBe(200);
+    fs.writeFileSync(
+      path.join(httpDir, "chain.http"),
+      `# @name login\nGET http://127.0.0.1:${httpPort}/login\n\n###\nGET http://127.0.0.1:${httpPort}/next?id={{login.response.body.$.id}}\n`,
+    );
+    const chainedRun = await runHttpFile(path.join(httpDir, "chain.http"), { cwd: httpDir, timeoutMs: 2000 });
+    expect(chainedRun.results).toHaveLength(2);
+    expect(chainedRun.results[1]?.status).toBe(200);
+    fs.writeFileSync(path.join(httpDir, "missing.http"), "GET http://127.0.0.1:1/{{stamp}}\n");
+    const failed = await runHttpFile(path.join(httpDir, "missing.http"), { cwd: httpDir, timeoutMs: 2000 });
+    expect(failed.results[0]?.passed).toBe(false);
+    await closeServer(httpServer);
     const contractDir = fs.mkdtempSync(path.join(os.tmpdir(), "contract-"));
     fs.mkdirSync(path.join(contractDir, "environments"));
     const contractServer = http.createServer((_req, res) => {
@@ -224,7 +241,7 @@ describe("1.2 coverage", () => {
     const { runCollection } = await import("../src/runner/run.js");
     const contracted = await runCollection({ collectionDir: contractDir, cwd: contractDir, contractPath: path.join(contractDir, "openapi.json") });
     expect(contracted.results[0].status).toBe(200);
-    await new Promise<void>((resolve, reject) => contractServer.close((err) => (err ? reject(err) : resolve())));
+    await closeServer(contractServer);
     const enumSpec = { paths: { "/e": { get: { responses: { "200": { content: { "application/json": { schema: { type: "string", enum: ["a"] } } } } } } } } };
     expect(validateExchange(enumSpec, { method: "GET", url: "http://x/e" }, { status: 200, headers: { "content-type": "application/json" }, body: "b" }).ok).toBe(false);
     expect(validateExchange(enumSpec, { method: "GET", url: "http://x/e" }, { status: 200, headers: { "content-type": "application/json" }, body: 1 }).ok).toBe(false);
@@ -262,5 +279,11 @@ describe("1.2 coverage", () => {
     const res = await fetch(`${mock.url}/pets/7`);
     expect(await res.text()).toContain("7");
     await mock.close();
-  });
+  }, 20000);
 });
+
+async function closeServer(server: http.Server): Promise<void> {
+  server.closeIdleConnections();
+  server.closeAllConnections();
+  await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+}

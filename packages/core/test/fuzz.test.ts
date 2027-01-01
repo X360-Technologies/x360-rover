@@ -10,6 +10,10 @@ import os from "node:os";
 import path from "node:path";
 import { importPostmanCollection } from "../src/import/postman.js";
 import { importOpenApi } from "../src/import/openapi.js";
+import { parseHttpFile } from "../src/httpfile/parse.js";
+import { getByJsonPath } from "../src/vars/jsonpath.js";
+import { validateExchange } from "../src/contract/validate.js";
+import { importInsomnia } from "../src/import/insomnia.js";
 
 const ctx = {
   vars: { host: "example.test", path: "v1" },
@@ -79,6 +83,8 @@ describe("property tests", () => {
           () => parseBru(text),
           () => importPostmanCollection(file, path.join(dir, "pm")),
           () => importOpenApi(file, path.join(dir, "oa")),
+          () => importInsomnia(file, path.join(dir, "ins")),
+          () => parseHttpFile(text),
         ]) {
           try {
             run();
@@ -88,6 +94,28 @@ describe("property tests", () => {
         }
       }),
       { numRuns: 15 },
+    );
+  });
+
+  it("never crashes JSONPath or contract validation on arbitrary input", () => {
+    fc.assert(
+      fc.property(fc.string({ maxLength: 80 }), fc.jsonValue(), (expr, value) => {
+        try {
+          getByJsonPath(value, expr.startsWith("$") ? expr : `$.${expr}`);
+        } catch (err) {
+          expect(err).toBeInstanceOf(Error);
+        }
+        try {
+          validateExchange(
+            { paths: { "/x": { get: { responses: { "200": { content: { "application/json": { schema: { type: "object" } } } } } } } } },
+            { method: "GET", url: "http://x/x" },
+            { status: 200, headers: { "content-type": "application/json" }, body: value },
+          );
+        } catch (err) {
+          expect(err).toBeInstanceOf(Error);
+        }
+      }),
+      { numRuns: 30 },
     );
   });
 });

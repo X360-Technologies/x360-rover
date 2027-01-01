@@ -58,10 +58,12 @@ export function interpolate(input: string, ctx: ResolveContext, depth = 0, seen:
     if (seen.includes(key)) {
       throw new RoverError("X360_VAR_CIRCULAR", `Circular variable reference: ${[...seen, key].join(" -> ")}`);
     }
-    const value = lookup(key, ctx);
+    const value = lookupPath(key, ctx);
     if (value === undefined) {
       missing.push(key);
       replaced += ctx.strictVars ? `{{${key}}}` : "";
+    } else if (value === `{{${key}}}`) {
+      replaced += value;
     } else if (containsVariable(value)) {
       replaced += interpolate(value, ctx, depth + 1, [...seen, key]);
     } else {
@@ -123,6 +125,27 @@ export function resolveVariable(key: string, ctx: ResolveContext): ResolvedVaria
     return { name: key, value: ctx.processEnv[key], scope: "process", secret: false };
   }
   return { name: key, scope: "missing", secret: false };
+}
+
+function lookupPath(key: string, ctx: ResolveContext): string | undefined {
+  const direct = lookup(key, ctx);
+  if (direct !== undefined || (!key.includes(".") && !key.includes("["))) return direct;
+  const root = key.split(/[.[]/, 1)[0];
+  const raw = lookup(root, ctx);
+  if (raw === undefined) return undefined;
+  try {
+    let current: unknown = JSON.parse(raw);
+    const tokens = key.slice(root.length).match(/\.([A-Za-z_][\w]*)|\[(\d+)\]/g) || [];
+    for (const token of tokens) {
+      if (current == null || typeof current !== "object") return `{{${key}}}`;
+      if (token.startsWith(".")) current = (current as Record<string, unknown>)[token.slice(1)];
+      else current = (current as unknown[])[Number(token.slice(1, -1))];
+    }
+    if (current === undefined) return `{{${key}}}`;
+    return typeof current === "string" ? current : JSON.stringify(current);
+  } catch {
+    return undefined;
+  }
 }
 
 function resolveResponseRef(key: string, ctx: ResolveContext): string | undefined {

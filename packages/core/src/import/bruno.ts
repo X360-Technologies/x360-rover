@@ -20,10 +20,14 @@ export function importBruno(sourceDir: string, destDir: string): void {
     if (meta.name) collectionName = meta.name;
   }
 
+  const collectionBru = path.join(abs, "collection.bru");
+  const collectionBlocks = fs.existsSync(collectionBru) ? parseBru(fs.readFileSync(collectionBru, "utf8")) : [];
+  const collectionHeaders = pairsFromBlock(collectionBlocks.find((block) => block.name === "headers")?.body || "");
   saveCollection(destDir, {
     kind: "collection",
     name: collectionName,
     version: 1,
+    headers: collectionHeaders,
   });
 
   walkBruno(abs, destDir, abs);
@@ -69,7 +73,7 @@ function walkBruno(srcRoot: string, destRoot: string, dir: string): void {
       const rel = path.relative(srcRoot, full);
       fs.mkdirSync(path.join(destRoot, rel), { recursive: true });
       walkBruno(srcRoot, destRoot, full);
-    } else if (entry.isFile() && entry.name.endsWith(".bru") && entry.name !== "folder.bru") {
+    } else if (entry.isFile() && entry.name.endsWith(".bru") && entry.name !== "folder.bru" && entry.name !== "collection.bru") {
       const relDir = path.relative(srcRoot, dir);
       const destFile = path.join(
         destRoot,

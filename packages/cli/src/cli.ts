@@ -48,7 +48,7 @@ function exit(code: number): never {
 program
   .name("x360-rover")
   .description("X360 Rover — a rover that explores your APIs and reports back. `x360` is a short alias.")
-  .version("1.2.0");
+  .version("1.2.1");
 
 program
   .command("run")

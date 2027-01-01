@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Contract diagnostics follow chained `$ref` schemas and check `anyOf`, `oneOf`, formats, and discriminators.
+- `.http` files keep spaces in request URLs.
+- Header values that HTTP cannot send show a clear error.
+
 ## 1.2.0
 
 - Send `.http` and `.rest` files from CodeLens.

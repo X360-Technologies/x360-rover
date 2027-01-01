@@ -1,6 +1,6 @@
 {
   "name": "@x360ai/rover",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "X360 Rover command-line runner for local and CI/CD execution",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
@@ -34,7 +34,7 @@
     "start": "node dist/cli.js"
   },
   "dependencies": {
-    "@x360ai/rover-core": "1.2.0",
+    "@x360ai/rover-core": "1.2.1",
     "commander": "^13.1.0"
   },
   "devDependencies": {

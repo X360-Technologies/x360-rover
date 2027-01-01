@@ -80,11 +80,13 @@ export function decodeLicenseToken(token: string): { payload: LicensePayload; pa
   let kid = DEFAULT_LICENSE_KID;
   let payloadB64 = "";
   let signatureB64 = "";
+  let prefixKid: string | undefined;
   if (parts.length === 4 && parts[1] === "v1") {
     payloadB64 = parts[2];
     signatureB64 = parts[3];
   } else if (parts.length === 5 && parts[1] === "v2") {
-    kid = parts[2];
+    prefixKid = parts[2];
+    kid = prefixKid;
     payloadB64 = parts[3];
     signatureB64 = parts[4];
   } else {
@@ -93,7 +95,10 @@ export function decodeLicenseToken(token: string): { payload: LicensePayload; pa
   const payloadJson = Buffer.from(payloadB64, "base64url").toString("utf8");
   const payload = JSON.parse(payloadJson) as LicensePayload;
   const signature = Buffer.from(signatureB64, "base64url");
-  return { payload, payloadB64, signature, kid: payload.kid || kid };
+  if (prefixKid && payload.kid && payload.kid !== prefixKid) {
+    throw new Error("License key id does not match the signed payload");
+  }
+  return { payload, payloadB64, signature, kid: prefixKid || payload.kid || kid };
 }
 
 export function verifyLicenseToken(

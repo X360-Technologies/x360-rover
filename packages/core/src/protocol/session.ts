@@ -9,12 +9,14 @@ export async function runProtocol(
   headers: Record<string, string>,
   collectionDir: string,
   signal?: AbortSignal,
+  timeoutMs?: number,
+  tls?: import("../types.js").TlsOptions,
 ): Promise<HttpResponseData> {
   const started = Date.now();
   const protocol = request.protocol || "http";
   if (protocol === "websocket") return runWebSocket(request, url, headers, started, signal);
   if (protocol === "sse") return runSse(request, url, headers, started, signal);
-  if (protocol === "grpc") return runGrpc(request, url, collectionDir, started, signal, headers);
+  if (protocol === "grpc") return runGrpc(request, url, collectionDir, started, signal, headers, timeoutMs, tls);
   throw new Error(`Unsupported protocol ${protocol}`);
 }
 

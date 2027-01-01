@@ -1,6 +1,6 @@
 {
   "name": "@x360ai/rover-core",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Shared engine for X360 Rover: collections, variables, HTTP, scripts, assertions, reporters, importers",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
