@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Contract checks follow chained `$ref` schemas, stop on `$ref` cycles, and enforce `anyOf`, exclusive `oneOf`, string formats, and discriminators.
+- `.http` request lines keep spaces in the URL and ignore a trailing HTTP version.
+- A header value outside Latin-1 now fails with a clear error instead of a ByteString exception.
+- Swagger 2 imports keep path parameter defaults, send body and form parameters, and map the implicit OAuth flow to a bearer token.
+
 ## 1.2.0
 
 - Run REST Client and JetBrains `.http` / `.rest` files, including variables, request names, response handlers, and request chaining.

@@ -39,7 +39,7 @@ describe("CLI coverage for Vitest 4", () => {
     expect(await handleMcpMessage({ method: "notifications/initialized" })).toBeUndefined();
     expect(await handleMcpMessage({ id: 1 })).toBeUndefined();
     const init = (await handleMcpMessage({ id: 2, method: "initialize" })) as { result: { serverInfo: { version: string } } };
-    expect(init.result.serverInfo.version).toBe("1.2.0");
+    expect(init.result.serverInfo.version).toBe("1.2.1");
     const unknown = (await handleMcpMessage({
       id: 3,
       method: "tools/call",

@@ -61,8 +61,9 @@ export function parseHttpFile(text: string): ParsedHttpFile {
       break;
     }
     const start = lines[i]?.trim() || "";
-    const match = start.match(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(\S+)/i);
+    const match = start.match(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(.+)$/i);
     if (!match || !METHODS.has(match[1].toUpperCase())) continue;
+    const requestUrl = match[2].replace(/\s+HTTP\/\d(?:\.\d+)?$/i, "").trim();
     const nameLine = lines.slice(0, i).map((line) => line.trim()).find((line) => line.startsWith("# @name ") || line.startsWith("// @name "));
     const headers: Array<{ name: string; value: string }> = [];
     i += 1;
@@ -83,9 +84,9 @@ export function parseHttpFile(text: string): ParsedHttpFile {
       i += 1;
     }
     requests.push({
-      name: nameLine ? nameLine.replace(/^.*@name\s+/, "") : `${match[1].toUpperCase()} ${match[2]}`,
+      name: nameLine ? nameLine.replace(/^.*@name\s+/, "") : `${match[1].toUpperCase()} ${requestUrl}`,
       method: match[1].toUpperCase() as HttpMethod,
-      url: match[2],
+      url: requestUrl,
       headers,
       body: bodyLines.join("\n").trim() || undefined,
       handler: handler || undefined,

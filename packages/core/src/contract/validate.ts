@@ -19,8 +19,11 @@ type Schema = {
   additionalProperties?: boolean | Schema;
   items?: Schema;
   oneOf?: Schema[];
+  anyOf?: Schema[];
   allOf?: Schema[];
   enum?: unknown[];
+  format?: string;
+  discriminator?: { propertyName: string; mapping?: Record<string, string> };
 };
 
 type OpenApiDoc = {
@@ -53,6 +56,8 @@ export function validateExchange(
       issues.push({ level: "error", message: `Missing required header ${param.name}` });
     }
   }
+  const requestSchema = operation.requestBody?.content?.["application/json"]?.schema;
+  if (requestSchema && request.body !== undefined) issues.push(...validateSchema(request.body, requestSchema, doc, "request"));
   const responseSpec = operation.responses?.[String(response.status)] || operation.responses?.default;
   if (!responseSpec) {
     issues.push({ level: "error", message: `Status ${response.status} is not documented for ${request.method} ${path}` });
@@ -104,9 +109,18 @@ function validateSchema(value: unknown, schema: Schema, doc: OpenApiDoc, at: str
     return issues;
   }
   if (resolved.allOf) for (const part of resolved.allOf) issues.push(...validateSchema(value, part, doc, at));
+  if (resolved.anyOf) {
+    const ok = resolved.anyOf.some((part) => validateSchema(value, part, doc, at).length === 0);
+    if (!ok) issues.push({ level: "error", message: `${at} matches none of the anyOf schemas` });
+  }
   if (resolved.oneOf) {
-    const ok = resolved.oneOf.some((part) => validateSchema(value, part, doc, at).length === 0);
-    if (!ok) issues.push({ level: "error", message: `${at} matches none of the oneOf schemas` });
+    const matches = resolved.oneOf.filter((part) => validateSchema(value, part, doc, at).length === 0).length;
+    if (matches !== 1) issues.push({ level: "error", message: matches === 0 ? `${at} matches none of the oneOf schemas` : `${at} matches more than one oneOf schema` });
+  }
+  if (resolved.discriminator?.propertyName) {
+    const record = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+    const tag = record?.[resolved.discriminator.propertyName];
+    if (typeof tag !== "string") issues.push({ level: "error", message: `${at}.${resolved.discriminator.propertyName} is required for the discriminator` });
   }
   const type = Array.isArray(resolved.type) ? resolved.type.find((item) => item !== "null") : resolved.type;
   if (type === "object" || resolved.properties) {
@@ -126,16 +140,38 @@ function validateSchema(value: unknown, schema: Schema, doc: OpenApiDoc, at: str
     if (!Array.isArray(value)) issues.push({ level: "error", message: `${at} should be an array` });
     else if (resolved.items) value.forEach((item, index) => issues.push(...validateSchema(item, resolved.items!, doc, `${at}[${index}]`)));
   } else if (type === "string" && typeof value !== "string") issues.push({ level: "error", message: `${at} should be a string` });
-  else if ((type === "integer" || type === "number") && typeof value !== "number") issues.push({ level: "error", message: `${at} should be a number` });
+  else if ((type === "string" || (!type && resolved.format)) && typeof value === "string" && resolved.format && !matchesFormat(value, resolved.format)) {
+    issues.push({ level: "error", message: `${at} is not a valid ${resolved.format}` });
+  } else if ((type === "integer" || type === "number") && typeof value !== "number") issues.push({ level: "error", message: `${at} should be a number` });
   else if (type === "boolean" && typeof value !== "boolean") issues.push({ level: "error", message: `${at} should be a boolean` });
   if (resolved.enum && !resolved.enum.includes(value)) issues.push({ level: "error", message: `${at} is not an allowed value` });
   return issues;
 }
 
-function resolve(schema: Schema, doc: OpenApiDoc): Schema {
+function resolve(schema: Schema, doc: OpenApiDoc, seen = new Set<string>()): Schema {
   if (!schema.$ref) return schema;
+  const extra = { ...schema };
+  delete extra.$ref;
+  if (seen.has(schema.$ref)) return extra;
+  seen.add(schema.$ref);
   const name = schema.$ref.split("/").pop() || "";
-  return doc.components?.schemas?.[name] || doc.definitions?.[name] || schema;
+  const target = doc.components?.schemas?.[name] || doc.definitions?.[name];
+  if (!target) return schema;
+  const resolved = resolve(target, doc, seen);
+  return { ...resolved, ...extra };
+}
+
+function matchesFormat(value: string, format: string): boolean {
+  if (format === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  if (format === "uuid") return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  if (format === "uri" || format === "url") {
+    try { new URL(value); return true; } catch { return false; }
+  }
+  if (format === "date") return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  if (format === "date-time") return !Number.isNaN(Date.parse(value)) && value.includes("T");
+  if (format === "ipv4") return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value) && value.split(".").every((part) => Number(part) <= 255);
+  if (format === "ipv6") return value.includes(":") && /^[0-9a-f:]+$/i.test(value);
+  return true;
 }
 
 function matchOperation(doc: OpenApiDoc, method: string, url: string): { path: string; operation: OpenApiOperation } | undefined {

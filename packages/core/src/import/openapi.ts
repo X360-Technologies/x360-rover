@@ -37,8 +37,10 @@ type OpenApiOperation = {
     name: string;
     in: string;
     required?: boolean;
-    schema?: { type?: string; example?: unknown };
+    schema?: { type?: string; example?: unknown; default?: unknown };
     example?: unknown;
+    default?: unknown;
+    type?: string;
   }>;
   requestBody?: {
     content?: Record<string, { schema?: unknown; example?: unknown }>;
@@ -56,13 +58,7 @@ export function importOpenApi(filePath: string, destDir: string): void {
   }
   fs.mkdirSync(destDir, { recursive: true });
   const baseUrl = resolveBaseUrl(doc);
-  saveCollection(destDir, {
-    kind: "collection",
-    name: doc.info?.title || path.basename(filePath),
-    version: 1,
-    baseUrl,
-  });
-
+  const variables: Record<string, string> = {};
   let seq = 1;
   for (const [route, ops] of Object.entries(doc.paths || {})) {
     for (const method of METHODS) {
@@ -73,10 +69,21 @@ export function importOpenApi(filePath: string, destDir: string): void {
       fs.mkdirSync(folder, { recursive: true });
       const name = `${op.summary || op.operationId || `${method.toUpperCase()} ${route}`} (${method.toUpperCase()} ${route})`;
       const file = path.join(folder, `${String(seq).padStart(3, "0")}-${sanitize(name)}.x360.yaml`);
-      saveRequest(file, operationToRequest(doc, name, seq, method, route, op));
+      const request = operationToRequest(doc, name, seq, method, route, op);
+      for (const param of op.parameters || []) {
+        if (param.in === "path" && !(param.name in variables)) variables[param.name] = parameterValue(param);
+      }
+      saveRequest(file, request);
       seq += 1;
     }
   }
+  saveCollection(destDir, {
+    kind: "collection",
+    name: doc.info?.title || path.basename(filePath),
+    version: 1,
+    baseUrl,
+    variables,
+  });
 }
 
 function resolveBaseUrl(doc: OpenApiDoc): string {
@@ -103,11 +110,19 @@ function openApiAuth(doc: OpenApiDoc, op: OpenApiOperation): AuthConfig | undefi
   if (scheme.type === "http" && scheme.scheme === "digest") return { type: "digest", username: "{{username}}", password: "{{password}}" };
   if (scheme.type === "apiKey") return { type: "apikey", key: scheme.name || "X-API-Key", value: "{{apiKey}}", in: scheme.in === "query" ? "query" : scheme.in === "cookie" ? "cookie" : "header" };
   if (scheme.type === "oauth2") {
+    if (scheme.flow === "implicit" || (!scheme.flows?.clientCredentials && !scheme.flows?.authorizationCode && scheme.authorizationUrl && !scheme.tokenUrl)) {
+      return { type: "bearer", token: "{{token}}" };
+    }
     const flow = scheme.flows?.authorizationCode || scheme.flows?.clientCredentials;
+    const grantType = scheme.flows?.authorizationCode || scheme.flow === "accessCode"
+      ? "authorization_code"
+      : scheme.flow === "password"
+        ? "password"
+        : "client_credentials";
     return {
       type: "oauth2",
       oauth2: {
-        grantType: scheme.flows?.authorizationCode || scheme.flow === "accessCode" ? "authorization_code" : "client_credentials",
+        grantType,
         accessTokenUrl: flow?.tokenUrl || scheme.tokenUrl || "",
         authorizationUrl: scheme.flows?.authorizationCode?.authorizationUrl || scheme.authorizationUrl,
         clientId: "{{clientId}}",
@@ -132,11 +147,11 @@ function operationToRequest(
   const headers: KeyValue[] = [];
   let url = route.replace(/\{([^}]+)\}/g, "{{$1}}");
   for (const p of op.parameters || []) {
-    const example = p.example ?? p.schema?.example ?? "";
+    const example = parameterValue(p);
     if (p.in === "query") {
-      params.push({ name: p.name, value: String(example), enabled: Boolean(p.required) });
+      params.push({ name: p.name, value: example, enabled: Boolean(p.required) });
     } else if (p.in === "header") {
-      headers.push({ name: p.name, value: String(example), enabled: Boolean(p.required) });
+      headers.push({ name: p.name, value: example, enabled: Boolean(p.required) });
     }
   }
 
@@ -160,8 +175,31 @@ function operationToRequest(
   if (jsonContent) {
     const example = jsonContent.example ?? {};
     request.request.body = { type: "json", json: JSON.stringify(example, null, 2) };
+  } else {
+    const bodyParam = (op.parameters || []).find((param) => param.in === "body");
+    if (bodyParam) {
+      const example = bodyParam.example ?? bodyParam.schema?.example ?? {};
+      request.request.body = { type: "json", json: JSON.stringify(example, null, 2) };
+      headers.push({ name: "Content-Type", value: "application/json", enabled: true });
+      request.request.headers = headers;
+    }
+    const form = (op.parameters || []).filter((param) => param.in === "formData");
+    if (form.length) {
+      request.request.body = {
+        type: "form",
+        form: form.map((param) => ({ name: param.name, value: parameterValue(param), enabled: true })),
+      };
+    }
   }
   return request;
+}
+
+function parameterValue(param: { name: string; example?: unknown; default?: unknown; type?: string; schema?: { type?: string; example?: unknown; default?: unknown } }): string {
+  const raw = param.example ?? param.default ?? param.schema?.example ?? param.schema?.default;
+  if (raw !== undefined && raw !== "") return String(raw);
+  const type = param.type || param.schema?.type;
+  if (type === "integer" || type === "number") return "1";
+  return param.name;
 }
 
 function sanitize(name: string): string {

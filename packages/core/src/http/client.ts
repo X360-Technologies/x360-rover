@@ -63,6 +63,7 @@ async function sendPreparedTimed(
     if (options.ssrfGuard) await assertPublicUrl(url, Boolean(options.allowPrivateNetwork));
 
     const headers = { ...prepared.headers };
+    assertHeaderValues(headers);
     if (new URL(url).origin !== origin) {
       stripAuth(headers);
     }
@@ -204,6 +205,16 @@ function selectTls(url: string, tls: NonNullable<HttpClientOptions["tls"]>): Non
   const host = new URL(url).hostname;
   const match = tls.hosts?.[host];
   return match ? { ...tls, ...match } : tls;
+}
+
+function assertHeaderValues(headers: Record<string, string>): void {
+  for (const [name, value] of Object.entries(headers)) {
+    for (let i = 0; i < value.length; i++) {
+      if (value.charCodeAt(i) > 255) {
+        throw new RoverError("X360_CONFIG", `Header ${name} contains a character that HTTP headers cannot send. Fix: percent-encode the value or use only Latin-1 characters.`);
+      }
+    }
+  }
 }
 
 function stripAuth(headers: Record<string, string>): void {

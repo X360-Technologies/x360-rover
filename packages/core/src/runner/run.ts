@@ -282,7 +282,7 @@ async function executeRequest(
         ? JSON.parse((await import("node:fs")).readFileSync(options.contractPath, "utf8"))
         : readYamlFile(options.contractPath);
       const { validateExchange } = await import("../contract/validate.js");
-      const checked = validateExchange(spec, { method: data.request.method, url: prepared.url, headers: prepared.headers }, {
+      const checked = validateExchange(spec, { method: data.request.method, url: prepared.url, headers: prepared.headers, body: contractBody(prepared.body) }, {
         status: response.status,
         headers: response.headers,
         body: response.bodyJson ?? response.bodyText,
@@ -578,6 +578,15 @@ function mergeTls(base: RunOptions["http"] extends infer H ? (H extends { tls?: 
     merged.passphrase = process.env.X360_CLIENT_CERT_PASSPHRASE || process.env.CLIENT_CERT_PASSPHRASE;
   }
   return merged;
+}
+
+function contractBody(body: unknown): unknown {
+  if (typeof body !== "string" || !body.trim()) return undefined;
+  try {
+    return JSON.parse(body);
+  } catch {
+    return body;
+  }
 }
 
 export { interpolate };
