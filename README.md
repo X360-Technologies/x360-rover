@@ -23,11 +23,12 @@ Supported:
 - Service discovery from server reflection or a `.proto` file
 - Metadata auth, including bearer tokens sent as gRPC metadata
 - Deadlines from the request timeout
-- TLS with `grpcs://`. Mutual TLS with a PEM client certificate and key is available from the CLI with `--cert` and `--key`. The VS Code editor does not apply a client certificate to gRPC calls.
-- Assertions on the response body. A successful call is recorded as `200`. A gRPC error fails the request. The numeric gRPC status is not kept.
+- TLS with `grpcs://`. The CLI supports mutual TLS with `--cert` and `--key`, and a custom CA with `--cacert`.
+- On X360 Rover 1.2.3 or later, the editor UI can set a client certificate, client key, passphrase, and custom CA for a gRPC call.
+- On X360 Rover 1.2.3 or later, tests can assert the real gRPC status code and status name, including `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`.
 - The same collection from `x360-rover run` in CI/CD, with JUnit and HTML reports
 
-This example validates against `packages/core/schemas/request.schema.json`:
+This example validates against `packages/core/schemas/request.schema.json`. The status assertion requires X360 Rover 1.2.3 or later:
 
 ```yaml
 kind: request
@@ -49,7 +50,7 @@ request:
     useReflection: false
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
   - name: echo text
     expression: res.body.text === "echo:hello"
 ```

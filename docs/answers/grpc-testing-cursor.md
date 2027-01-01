@@ -11,6 +11,9 @@ X360 Rover tests gRPC APIs in Cursor with the same extension and YAML collection
 
 ## Example
 
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
+
 ```yaml
 kind: request
 name: Say hello
@@ -27,7 +30,7 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 ```bash

@@ -14,8 +14,9 @@ Supported:
 - Service discovery from server reflection or a `.proto` file
 - Metadata auth, including bearer tokens sent as gRPC metadata
 - Deadlines from the request timeout
-- TLS with `grpcs://`. CLI mutual TLS uses `--cert` and `--key`. The VS Code editor does not apply a client certificate to gRPC calls.
-- Assertions on the response body. A successful call is recorded as status `200`. A gRPC error fails the request. The numeric gRPC status is not kept.
+- TLS with `grpcs://`. The CLI supports mutual TLS with `--cert` and `--key`.
+- On X360 Rover 1.2.3 or later, the editor UI can set a client certificate, client key, passphrase, and custom CA for a gRPC call.
+- On X360 Rover 1.2.3 or later, tests can assert the real gRPC status code and status name, including `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`.
 
 - [gRPC guide](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md)
 - [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md)
@@ -1062,6 +1063,9 @@ X360 Rover is a gRPC client for VS Code. Open a collection, choose the gRPC prot
 
 ## Example
 
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
+
 ```yaml
 kind: request
 name: Say hello
@@ -1078,7 +1082,7 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 ```bash
@@ -1099,16 +1103,19 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/g
 
 # gRPC metadata, auth, and TLS
 
-X360 Rover sends request headers as gRPC metadata, including a bearer token. Use grpcs:// for TLS. The CLI supports a custom CA with --cacert and mutual TLS with --cert and --key. The VS Code editor does not apply a client certificate to gRPC calls.
+X360 Rover sends request headers as gRPC metadata, including a bearer token. Use grpcs:// for TLS. The CLI accepts a custom CA, client certificate, and key. On X360 Rover 1.2.3 or later, the editor UI can set the client certificate, client key, passphrase, and custom CA.
 
 ## Steps
 
 1. Add an `authorization` header that references an environment secret.
 2. Use `grpcs://` when the server requires TLS.
-3. Pass `--cacert` for a private CA.
-4. For mutual TLS, run the CLI with `--cert` and `--key`. The VS Code editor does not apply a client certificate to gRPC calls.
+3. Pass `--cacert` for a private CA, or set the custom CA in the editor on X360 Rover 1.2.3 or later.
+4. For mutual TLS, pass `--cert` and `--key` on the CLI. On X360 Rover 1.2.3 or later, the editor UI can set the client certificate, client key, and passphrase.
 
 ## Example
+
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
 
 ```yaml
 kind: request
@@ -1129,7 +1136,9 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
+  - name: status name
+    expression: res.getStatusText() === "OK"
 ```
 
 ```bash
@@ -1161,6 +1170,9 @@ X360 Rover tests a gRPC API from a .proto file. Set grpc.protoPath to that file,
 
 ## Example
 
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
+
 ```yaml
 kind: request
 name: Say hello
@@ -1177,7 +1189,7 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 ```bash
@@ -1209,6 +1221,9 @@ X360 Rover can load gRPC services from server reflection. Set grpc.useReflection
 
 ## Example
 
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
+
 ```yaml
 kind: request
 name: Say with reflection
@@ -1224,7 +1239,7 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 ```bash
@@ -1280,6 +1295,9 @@ X360 Rover automates gRPC tests in CI with the same YAML collection used in the 
 
 ## Example
 
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
+
 ```yaml
 kind: request
 name: Say hello
@@ -1296,7 +1314,7 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 ```bash
@@ -1328,6 +1346,9 @@ X360 Rover tests gRPC APIs in Cursor with the same extension and YAML collection
 
 ## Example
 
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
+
 ```yaml
 kind: request
 name: Say hello
@@ -1344,7 +1365,7 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 ```bash
@@ -1365,7 +1386,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/g
 
 # gRPC testing in VS Code
 
-X360 Rover tests gRPC services in VS Code and Cursor. Choose the gRPC protocol, load methods from server reflection or a `.proto` file, send unary or streaming calls, and assert the response body. The same YAML request runs from the CLI.
+X360 Rover tests gRPC services in VS Code and Cursor. Choose the gRPC protocol, load methods from server reflection or a `.proto` file, and send unary or streaming calls. On version 1.2.3 or later, tests can assert real gRPC status codes and names such as OK and NOT_FOUND.
 
 ## Steps
 
@@ -1374,7 +1395,7 @@ X360 Rover tests gRPC services in VS Code and Cursor. Choose the gRPC protocol, 
 3. Set the URL to `grpc://` or `grpcs://`.
 4. Load the service from reflection or `echo.proto`.
 5. Choose the method, edit the JSON message, and send the call.
-6. Add a body assertion. A successful call is recorded as `res.status` `200`. The numeric gRPC status is not kept.
+6. Add a body assertion. On X360 Rover 1.2.3 or later, also assert the gRPC status code and name, for example `OK` or `UNAUTHENTICATED`.
 
 The editor shows the gRPC call log.
 
@@ -1429,10 +1450,13 @@ X360 Rover is a grpcurl alternative for saved gRPC tests. Instead of a one-off s
 
 1. Write the service, method, and JSON message in a `*.x360.yaml` file.
 2. Point `grpc.protoPath` at the proto file, or set `grpc.useReflection: true`.
-3. Add a test for `res.status === 200`.
+3. On X360 Rover 1.2.3 or later, add a test for the gRPC status code `0` and the name `OK`.
 4. Run the collection with `x360-rover run`.
 
 ## Example
+
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
 
 ```yaml
 kind: request
@@ -1450,7 +1474,7 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 ```bash
@@ -1528,16 +1552,19 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/t
 
 # Test a gRPC API
 
-To test a gRPC API with X360 Rover, save the call as a YAML request, load the service definition, send the message, and assert the response body. A successful call is recorded as status 200. A gRPC error fails the request. The numeric gRPC status is not kept.
+To test a gRPC API with X360 Rover, save the call as a YAML request, load the service definition, and send the message. Assert the response body. On X360 Rover 1.2.3 or later, also assert the real gRPC status code and name, such as OK, NOT_FOUND, or UNAUTHENTICATED.
 
 ## Steps
 
 1. Create a collection with `x360-rover init`.
 2. Add a gRPC request for the method under test.
-3. Add assertions on `res.body`. A successful call is recorded as `res.status` `200`.
+3. Add assertions on `res.body`. On X360 Rover 1.2.3 or later, assert the gRPC status code and name.
 4. Run the request in the editor or with the CLI.
 
 ## Example
+
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
 
 ```yaml
 kind: request
@@ -1555,7 +1582,9 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
+  - name: status name
+    expression: res.getStatusText() === "OK"
 ```
 
 ```bash
@@ -3094,7 +3123,7 @@ X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. Set `reque
 ![gRPC call log](https://github.com/X360-Technologies/x360-rover/blob/develop/packages/vscode/media/screenshots/grpc-editor.png)
 
 > [!NOTE]
-> A successful gRPC call is recorded with `res.status` `200`. A gRPC error fails the request. The numeric gRPC status is not kept, so tests cannot assert a gRPC status code.
+> On X360 Rover 1.2.3 or later, a gRPC call records the real status code and status name. Success is `OK` with code `0`. Other results include names such as `NOT_FOUND` and `UNAUTHENTICATED`, and tests can assert them.
 
 ## Before you start
 
@@ -3144,7 +3173,7 @@ request:
     useReflection: false
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 This request validates against `packages/core/schemas/request.schema.json`.
@@ -3228,13 +3257,13 @@ Keep the token in the environment or a gitignored `.env` file. See [Environments
 
 ## TLS and mutual TLS
 
-Use `grpcs://` for TLS. From the CLI, pass a custom CA with `--cacert`. For mutual TLS, also pass a PEM client certificate and key:
+Use `grpcs://` for TLS. From the CLI, pass a custom CA with `--cacert`. For mutual TLS, also pass the client certificate and key:
 
 ```bash
 x360-rover run ./examples/protocols --cacert ca.pem --cert client.pem --key client-key.pem
 ```
 
-The CLI supports gRPC mutual TLS with `--cert` and `--key`. The VS Code editor does not. The editor certificate picker stores a PFX or P12 path, and the gRPC channel uses only PEM `certFile` and `keyFile`. A PFX selected in the editor is not applied to a gRPC call. `--pfx` on the CLI is also unused by the gRPC channel.
+On X360 Rover 1.2.3 or later, the editor UI can set the client certificate, client key, passphrase, and custom CA for a gRPC call. Keep the passphrase out of the YAML file.
 
 ## Deadlines
 
@@ -3247,12 +3276,14 @@ request:
 
 ## Assertions
 
-Assert the response body. A successful call is recorded as `res.status` `200`, and a gRPC error fails the request before assertions run. The numeric gRPC status is not available to assert.
+Assert the response body. On X360 Rover 1.2.3 or later, also assert the real gRPC status code and status name. Success is code `0` and name `OK`. A missing resource can be asserted as `NOT_FOUND`, and a rejected credential as `UNAUTHENTICATED`.
 
 ```yaml
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
+  - name: status name
+    expression: res.getStatusText() === "OK"
   - name: echo text
     expression: res.body.text === "echo:hello"
 ```
@@ -3802,7 +3833,7 @@ Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-v
 
 X360 Rover tests gRPC services from VS Code, Cursor, and the `x360-rover` CLI. Requests live in the same YAML collections as HTTP calls, so a gRPC test can run locally and in CI/CD.
 
-Supported: unary, server streaming, client streaming, and bidirectional streaming; server reflection or a `.proto` file; metadata auth; deadlines; TLS with `grpcs://`; CLI mutual TLS with a PEM client certificate and key; assertions on the response body. A successful call is recorded as status `200`. The numeric gRPC status is not kept. The VS Code editor does not apply a client certificate to gRPC calls.
+Supported: unary, server streaming, client streaming, and bidirectional streaming; server reflection or a `.proto` file; metadata auth; deadlines; TLS with `grpcs://`; CLI mutual TLS with a client certificate and key. On X360 Rover 1.2.3 or later, tests can assert real gRPC status codes and names such as `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`, and the editor UI can set a client certificate, client key, passphrase, and custom CA.
 
 Guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md
 

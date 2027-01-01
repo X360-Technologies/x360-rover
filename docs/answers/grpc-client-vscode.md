@@ -12,6 +12,9 @@ X360 Rover is a gRPC client for VS Code. Open a collection, choose the gRPC prot
 
 ## Example
 
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
+
 ```yaml
 kind: request
 name: Say hello
@@ -28,7 +31,7 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 ```bash

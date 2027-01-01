@@ -21,7 +21,7 @@ X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. Set `reque
 ![gRPC call log](../../packages/vscode/media/screenshots/grpc-editor.png)
 
 > [!NOTE]
-> A successful gRPC call is recorded with `res.status` `200`. A gRPC error fails the request. The numeric gRPC status is not kept, so tests cannot assert a gRPC status code.
+> On X360 Rover 1.2.3 or later, a gRPC call records the real status code and status name. Success is `OK` with code `0`. Other results include names such as `NOT_FOUND` and `UNAUTHENTICATED`, and tests can assert them.
 
 ## Before you start
 
@@ -71,7 +71,7 @@ request:
     useReflection: false
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 This request validates against `packages/core/schemas/request.schema.json`.
@@ -155,13 +155,13 @@ Keep the token in the environment or a gitignored `.env` file. See [Environments
 
 ## TLS and mutual TLS
 
-Use `grpcs://` for TLS. From the CLI, pass a custom CA with `--cacert`. For mutual TLS, also pass a PEM client certificate and key:
+Use `grpcs://` for TLS. From the CLI, pass a custom CA with `--cacert`. For mutual TLS, also pass the client certificate and key:
 
 ```bash
 x360-rover run ./examples/protocols --cacert ca.pem --cert client.pem --key client-key.pem
 ```
 
-The CLI supports gRPC mutual TLS with `--cert` and `--key`. The VS Code editor does not. The editor certificate picker stores a PFX or P12 path, and the gRPC channel uses only PEM `certFile` and `keyFile`. A PFX selected in the editor is not applied to a gRPC call. `--pfx` on the CLI is also unused by the gRPC channel.
+On X360 Rover 1.2.3 or later, the editor UI can set the client certificate, client key, passphrase, and custom CA for a gRPC call. Keep the passphrase out of the YAML file.
 
 ## Deadlines
 
@@ -174,12 +174,14 @@ request:
 
 ## Assertions
 
-Assert the response body. A successful call is recorded as `res.status` `200`, and a gRPC error fails the request before assertions run. The numeric gRPC status is not available to assert.
+Assert the response body. On X360 Rover 1.2.3 or later, also assert the real gRPC status code and status name. Success is code `0` and name `OK`. A missing resource can be asserted as `NOT_FOUND`, and a rejected credential as `UNAUTHENTICATED`.
 
 ```yaml
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
+  - name: status name
+    expression: res.getStatusText() === "OK"
   - name: echo text
     expression: res.body.text === "echo:hello"
 ```

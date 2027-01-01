@@ -6,10 +6,13 @@ X360 Rover is a grpcurl alternative for saved gRPC tests. Instead of a one-off s
 
 1. Write the service, method, and JSON message in a `*.x360.yaml` file.
 2. Point `grpc.protoPath` at the proto file, or set `grpc.useReflection: true`.
-3. Add a test for `res.status === 200`.
+3. On X360 Rover 1.2.3 or later, add a test for the gRPC status code `0` and the name `OK`.
 4. Run the collection with `x360-rover run`.
 
 ## Example
+
+The status assertion in this example requires X360 Rover 1.2.3 or later.
+
 
 ```yaml
 kind: request
@@ -27,7 +30,7 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 200
+    expression: res.status === 0
 ```
 
 ```bash
