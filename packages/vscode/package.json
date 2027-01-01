@@ -249,7 +249,7 @@
     "@types/vscode": "1.96.0",
     "@vscode/test-electron": "^2.4.1",
     "esbuild": "^0.25.0",
-    "glob": "^10.4.5",
+    "glob": "^15.0.19",
     "mocha": "^11.1.0",
     "typescript": "^5.7.2"
   },
