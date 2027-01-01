@@ -12,6 +12,55 @@ import https from "node:https";
 
 const ctx = { vars: {}, secrets: { values: {}, names: new Set<string>() }, processEnv: {} };
 
+const EXPIRED_CERT = `-----BEGIN CERTIFICATE-----
+MIICoTCCAYmgAwIBAgIBATANBgkqhkiG9w0BAQsFADAUMRIwEAYDVQQDDAkxMjcu
+MC4wLjEwHhcNMjAwMTAxMDAwMDAwWhcNMjAwMTAyMDAwMDAwWjAUMRIwEAYDVQQD
+DAkxMjcuMC4wLjEwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDVWe7B
+i+rlGIto7+y8yeKsuugut597mVBTaE80fA/yMF5wwSt+CbS2gqFqtdusmJYiW6yP
+xCuPaEVsWLr7orEexDLFPp1gLLd7G5qKl6jJ5P108x5MimkFHLv3cJ1N1JNFQGGN
+087xJ1l4g8JKVnE34U8pnWmZd7WlDiasyE4utnGrf6FpvFsObxxcLcpJybFtuTMZ
+iP5oB61Qa4ohoyyjrmCfb/U80aJtJbTxiL+5MP8RtBfGmLXG4yCXdfVU/4dnThdT
+79bXzjuqB9uHT8iPeiXsbdA9qeqMUGqJ9J8rHvvLMUqPbFDjBsNrxbq/kglYH/vj
+6ASMYRErdyv1hHm5AgMBAAEwDQYJKoZIhvcNAQELBQADggEBAMrqOVsaqCSZs5ll
+U+H1YxkyLP46YhpXQHcDJMDgjgHO91S8KWKcdvfZpin+5AeCE8qZ6h3fJV8uasTF
+pip9ev7bb+Hhbcie0ZYi9nMuGG05HhibhezOtF4+2d/7GGfJ3QsZQ4CC2Tqru7MH
+LOcKERDyfkIWarIY8cAZfbuOLL/NJggl5k/ruJSrlzkad3McOWqh/n/0hihVSbb8
+FnMhOiq3O+2u3EwZZX/FfvuKTTJNconNRMev0cxbm21gBPqIAY4xT7F56K9q0zoF
+p4NNCjOWQhOLxmkJQjOaaUl7dDlFqSeBF/28U47XeUATBNlenpfs6UggyaGhJndx
+tK1kXXY=
+-----END CERTIFICATE-----
+`;
+
+const EXPIRED_KEY = `-----BEGIN PRIVATE KEY-----
+MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDVWe7Bi+rlGIto
+7+y8yeKsuugut597mVBTaE80fA/yMF5wwSt+CbS2gqFqtdusmJYiW6yPxCuPaEVs
+WLr7orEexDLFPp1gLLd7G5qKl6jJ5P108x5MimkFHLv3cJ1N1JNFQGGN087xJ1l4
+g8JKVnE34U8pnWmZd7WlDiasyE4utnGrf6FpvFsObxxcLcpJybFtuTMZiP5oB61Q
+a4ohoyyjrmCfb/U80aJtJbTxiL+5MP8RtBfGmLXG4yCXdfVU/4dnThdT79bXzjuq
+B9uHT8iPeiXsbdA9qeqMUGqJ9J8rHvvLMUqPbFDjBsNrxbq/kglYH/vj6ASMYREr
+dyv1hHm5AgMBAAECggEAIsRV/kpGYUY/qZO3eLL5clEUTFCgokFDRWRGdp9k8IA7
+U5UsTjdXWzUsXWRR7kKrQeFohxZeTC9KE4mIvEAwgXqoFLEgb4S58vYg7UbLkE2g
+PpzuVLtquRThTfBBt2YrCD+hO2hxslCe6YmnG/q8K8ar4h8vDyg30d7deeM7rQFt
+HhrgfEMnrlmXB7cfcH4eJoPGUt5yh4uitbCCgA7tz3vu2jb3Pbxz2wdlDUk+IXDH
+6N96cXtNuPhKNVdRk+JkCh8SbdZIjRMvZ3xtM0eHXPSTvzVA5lZzMWhy77ODOpE7
+GaTLfW9u9uaXBSDhyft+ahxlpr0veSxtOBFs6lDO1QKBgQD4WRYj1y2a5s/5hVXT
+Pfd/5fqKOyPGo1Zn1TiTgYhbPPx+apfJfsYpPEMr2NXhC+RaoL/Vq0x6jZp5nL+0
+DMRGh7z1h/IAbqrLW7wz4WF1yB8WkbwCmfJAaspwEuhF/R1n8uXOW0bZN31bQ4y8
+J0HZLH3NV2Vt77JpY7y0ooTJwwKBgQDb7MzPsWy0mMPl7h2WpRfH/uW4TGkp2XaT
+qok+5EZ+8p5U1Mgny1kTnX2TnotlXEOnJGoC2UOrO5GXUby6pDEwAGd7SC7fWehG
+egnMdVc2TD5BFTQGpt+KC6N8dHsH+QcXPWHWtjzWXuGAW78Gb8mvwquDHVJQZqeM
+9gQ5gHQ60wKBgQDgyBGIAx0eFUesuwiBmJbJxqjMMNci1XhBpvX8XMPEgSCwc15L
+XFmTvR23NB3yAceAV/sKNG+WhVCKPlwtZVjJ1dYsDg32YjRot/FSq+6Aos+wp9ua
+JyjjMUVlx1dA8eaJzYo/CtLHjLgDwNJDAu1Q2jpLf40owkmjpkiI3oh97QKBgC6R
+TKjpw7/V3R0xt1gvqwJxKclFfLsczevkn10OzxKQYxBJYfxzJXBu16lLV+7lg3m/
+zya9RIPcgC6PYywOGlA0tbS4CxzGF9Xcf3ionAfmSwRS7go+iXTclAiFTYvZojO8
+jpv9SJKH0q3wP1mokAdEbDa+HbDim7XQXgKi/Xl7AoGAdouRMR9APZn5ztmBfhtC
+1V37EpwZgL2H2/pry6KZWmYUqNVALKd5OGZXxPMwU/J83Jtz3yjB6R7konm7JZmJ
+2pSQ0kd1mB1cR60jXuUeXE8528jfp19SC/NAY5JsiMVywbRggt51YGrZeVXAjpd3
+H4kvOnKNMGzsI+bljnoVNDs=
+-----END PRIVATE KEY-----
+`;
+
 describe("1.2.1 network edge cases", () => {
   it("honors proxy bypass, reports DNS failure, reset, and cancellation", async () => {
     const target = http.createServer((_req, res) => res.end("direct"));
@@ -88,23 +137,7 @@ describe("1.2.1 network edge cases", () => {
       await close(server);
     }
 
-    const expiredDir = fs.mkdtempSync(path.join(os.tmpdir(), "expired-"));
-    const { execFileSync } = await import("node:child_process");
-    execFileSync("python3", ["-c", `
-from datetime import datetime, timedelta, timezone
-from cryptography import x509
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.x509.oid import NameOID
-key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "127.0.0.1")])
-cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
-  .serial_number(1).not_valid_before(datetime(2020,1,1,tzinfo=timezone.utc)).not_valid_after(datetime(2020,1,2,tzinfo=timezone.utc))
-  .sign(key, hashes.SHA256()))
-open("old.key","wb").write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
-open("old.crt","wb").write(cert.public_bytes(serialization.Encoding.PEM))
-`], { cwd: expiredDir });
-    const expired = https.createServer({ key: fs.readFileSync(path.join(expiredDir, "old.key")), cert: fs.readFileSync(path.join(expiredDir, "old.crt")) }, (_req, res) => res.end("old"));
+    const expired = https.createServer({ key: EXPIRED_KEY, cert: EXPIRED_CERT }, (_req, res) => res.end("old"));
     await new Promise<void>((resolve) => expired.listen(0, "127.0.0.1", () => resolve()));
     const expiredPort = (expired.address() as { port: number }).port;
     await expect(sendPrepared(
