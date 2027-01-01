@@ -1,0 +1,90 @@
+---
+title: X360 Rover documentation
+description: X360 Rover is a local-first API testing extension for VS Code and Cursor, with the x360-rover CLI for CI/CD. Collections live in git as YAML.
+template: splash
+hero:
+  tagline: Local-first API testing for VS Code, Cursor, and CI/CD. Collections are YAML files in your repository. The x360-rover CLI is the runner for pipelines.
+  image:
+    file: ../../assets/hero.png
+    alt: X360 Rover collections tree and request editor in VS Code
+  actions:
+    - text: Get started in 5 minutes
+      link: /getting-started/
+      icon: right-arrow
+    - text: VS Code Marketplace
+      link: https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<div class="answer">
+X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x360`) for API testing. It is a Bruno and Postman alternative that stores collections in git as YAML, runs from the command line and CI/CD, and takes secrets from the CLI or environment. Publisher: X360 AI Tech, legal name X360 Technologies Limited.
+</div>
+
+<div class="install-row">
+  <a class="primary" href="https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover">Install for VS Code</a>
+  <a href="/getting-started/#cursor">Install for Cursor</a>
+  <a href="/getting-started/#cli">Install the CLI</a>
+  <a href="/ci/docker/">Run with Docker</a>
+</div>
+
+## What you can do
+
+<CardGrid>
+  <Card title="Git-friendly collections" icon="document">
+    One request per `*.x360.yaml` file. Folders are directories. Diffs stay reviewable. See [Collections](/guides/collections/).
+  </Card>
+  <Card title="CLI and CI/CD" icon="rocket">
+    Run the same collection locally and in GitHub Actions, GitLab CI, Azure Pipelines, Jenkins, Bitbucket, CircleCI, or Docker. See [CI/CD](/ci/overview/).
+  </Card>
+  <Card title="Protocols" icon="laptop">
+    HTTP/1.1, optional HTTP/2, WebSocket, SSE, gRPC, GraphQL, and SOAP. See [Protocols](/guides/protocols/).
+  </Card>
+  <Card title="Import and .http files" icon="download">
+    Import Postman, Bruno, Insomnia, OpenAPI/Swagger, and curl. Run REST Client and JetBrains `.http` / `.rest` files. See [Import](/guides/import/).
+  </Card>
+</CardGrid>
+
+## Screenshots
+
+![Collections tree and request editor](/screenshots/tree-and-editor.webp)
+
+![Request response viewer](/screenshots/request-response.webp)
+
+![Collection run results](/screenshots/collection-results.webp)
+
+## Version 1.2 features
+
+- HTTP/1.1 and HTTP/2 (`--http2`), WebSocket, SSE, gRPC, GraphQL, SOAP
+- `.http` / `.rest` files, including variables, request names, response handlers, and chaining
+- Postman `pm.*` and Bruno `bru.*` scripts in a QuickJS sandbox
+- Importers: Postman, Bruno, Insomnia, OpenAPI/Swagger, curl
+- Local mock servers from a collection or OpenAPI spec
+- OpenAPI contract testing with `--contract`
+- Auth types listed in the [auth matrix](/guides/auth/)
+- Environments manager; secrets never written to YAML
+- Reporters: console, JSON, JUnit, HTML
+- Copilot chat participant `@x360`, language-model tools, MCP server mode, Ask Copilot
+- Security-first design: TLS on by default, workspace trust, sandboxed scripts, secret redaction
+
+## Common questions
+
+**Is X360 Rover a Bruno alternative for VS Code?**  
+Yes. Collections stay in the repository as files, and the same files run in the editor and from `x360-rover`. See [Bruno alternative for VS Code](/answers/bruno-alternative-vscode/).
+
+**Can I run Postman collections in CI?**  
+Import a Postman collection v2.1, then run `x360-rover run` in the pipeline. See [Run Postman collections in CI](/answers/run-postman-collections-in-ci/).
+
+**Is X360 Rover open source?**  
+The source is public under the [X360 Rover Source-Available License v1.0](/licensing/). Local developer use is free. Commercial CI/CD needs a paid license.
+
+## Next pages
+
+- [Getting started](/getting-started/)
+- [CLI reference](/cli/)
+- [YAML reference](/reference/yaml/)
+- [Security](/security/)
+- [FAQ](/faq/)
+- [Compare](/compare/)

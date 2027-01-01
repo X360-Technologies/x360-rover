@@ -1,7 +1,7 @@
 {
   "name": "x360-rover",
   "displayName": "X360 Rover",
-  "description": "Create, edit, and run git-friendly API collections in VS Code, Cursor, and other VS Code forks.",
+  "description": "API testing for VS Code and Cursor. Git YAML collections, CLI and CI/CD, Postman and Bruno import, .http files, mocks, and OpenAPI contracts.",
   "version": "1.2.1",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
@@ -9,7 +9,7 @@
     "name": "X360 AI Tech",
     "url": "https://x360aitech.com"
   },
-  "homepage": "https://x360aitech.com",
+  "homepage": "https://rover.x360aitech.com",
   "repository": {
     "type": "git",
     "url": "https://github.com/X360-Technologies/x360-rover.git",
@@ -22,7 +22,38 @@
     "vscode": "^1.96.0"
   },
   "categories": ["Testing", "Other"],
-  "keywords": ["api", "rest", "testing", "x360", "bruno", "collections", "cursor"],
+  "keywords": [
+    "api",
+    "rest",
+    "http",
+    "testing",
+    "collections",
+    "bruno",
+    "postman",
+    "insomnia",
+    "cursor",
+    "vscode",
+    "graphql",
+    "grpc",
+    "websocket",
+    "openapi",
+    "swagger",
+    "ci",
+    "cli",
+    "yaml",
+    "git",
+    "mock",
+    "oauth",
+    "soap",
+    "sse",
+    "thunder client",
+    "rest client",
+    "http file",
+    "contract testing",
+    "mcp",
+    "newman",
+    "api client"
+  ],
     "activationEvents": ["workspaceContains:**/x360.collection.yaml", "workspaceContains:**/*.http", "onCommand:x360.newCollection"],
   "capabilities": {
     "untrustedWorkspaces": {

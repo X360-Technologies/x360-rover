@@ -1,13 +1,13 @@
 {
   "name": "@x360ai/rover",
   "version": "1.2.1",
-  "description": "X360 Rover command-line runner for local and CI/CD execution",
+  "description": "X360 Rover CLI (x360-rover, alias x360) for API collections in CI/CD, with JUnit reports and secrets from the environment",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
     "name": "X360 AI Tech",
     "url": "https://x360aitech.com"
   },
-  "homepage": "https://x360aitech.com",
+  "homepage": "https://rover.x360aitech.com",
   "repository": {
     "type": "git",
     "url": "https://github.com/X360-Technologies/x360-rover.git",

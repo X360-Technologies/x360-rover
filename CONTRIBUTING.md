@@ -6,6 +6,8 @@ X360 Rover lives at https://github.com/X360-Technologies/x360-rover. The default
 2. Install with `npm ci` and run `npm test`.
 3. Open a pull request against `develop`.
 
-Report security issues privately as described in [docs/SECURITY.md](docs/SECURITY.md). Do not open a public issue for an unfixed vulnerability.
+Report security issues privately as described in [SECURITY.md](SECURITY.md) and [docs/SECURITY.md](docs/SECURITY.md). Do not open a public issue for an unfixed vulnerability.
+
+Public documentation: https://rover.x360aitech.com/
 
 Publisher: X360 AI Tech, https://x360aitech.com.

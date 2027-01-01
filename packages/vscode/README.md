@@ -2,6 +2,8 @@
 
 A rover that explores your APIs and reports back. Local-first API testing for VS Code, Cursor, and CI/CD. Collections are plain YAML files in your own repository. The `x360-rover` CLI (`x360` alias) is the first-class runner for pipelines.
 
+**Docs:** [https://rover.x360aitech.com/](https://rover.x360aitech.com/) · [Install](https://rover.x360aitech.com/getting-started/) · [Marketplace](https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover) · [CI/CD](https://rover.x360aitech.com/ci/overview/) · [Security](https://rover.x360aitech.com/security/)
+
 Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.com](https://x360aitech.com). Marketplace publisher id: `x360aitech`.
 
 Always display the product as **X360 Rover**. Do not shorten the public name to "Rover": Apollo GraphQL ships a well-known `rover` CLI, and Open VSX already lists `byterover.rover`. The canonical name lives in `packages/core/src/brand.ts`.
