@@ -1,17 +1,17 @@
 # gRPC metadata, auth, and TLS
 
-X360 Rover sends request headers as gRPC metadata, including a bearer token. Use grpcs:// for TLS. The CLI accepts a custom CA, client certificate, and key. On X360 Rover 1.2.3 or later, the editor UI can set the client certificate, client key, passphrase, and custom CA.
+X360 Rover sends request headers as gRPC metadata, including a bearer token. Use grpcs:// for TLS. The CLI accepts a custom CA, client certificate, and key. On X360 Rover 1.2.4 or later, the editor UI can set the client certificate, client key, passphrase, and custom CA.
 
 ## Steps
 
 1. Add an `authorization` header that references an environment secret.
 2. Use `grpcs://` when the server requires TLS.
-3. Pass `--cacert` for a private CA, or set the custom CA in the editor on X360 Rover 1.2.3 or later.
-4. For mutual TLS, pass `--cert` and `--key` on the CLI. On X360 Rover 1.2.3 or later, the editor UI can set the client certificate, client key, and passphrase.
+3. Pass `--cacert` for a private CA, or set the custom CA in the editor on X360 Rover 1.2.4 or later.
+4. For mutual TLS, pass `--cert` and `--key` on the CLI. On X360 Rover 1.2.4 or later, the editor UI can set the client certificate, client key, and passphrase.
 
 ## Example
 
-The status assertion in this example requires X360 Rover 1.2.3 or later.
+The status assertion in this example requires X360 Rover 1.2.4 or later.
 
 
 ```yaml

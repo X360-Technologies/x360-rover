@@ -11,7 +11,7 @@ X360 Rover tests a gRPC API from a .proto file. Set grpc.protoPath to that file,
 
 ## Example
 
-The status assertion in this example requires X360 Rover 1.2.3 or later.
+The status assertion in this example requires X360 Rover 1.2.4 or later.
 
 
 ```yaml

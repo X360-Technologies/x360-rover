@@ -12,7 +12,7 @@ X360 Rover is a gRPC client for VS Code. Open a collection, choose the gRPC prot
 
 ## Example
 
-The status assertion in this example requires X360 Rover 1.2.3 or later.
+The status assertion in this example requires X360 Rover 1.2.4 or later.
 
 
 ```yaml

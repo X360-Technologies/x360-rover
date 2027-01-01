@@ -11,7 +11,7 @@ X360 Rover can load gRPC services from server reflection. Set grpc.useReflection
 
 ## Example
 
-The status assertion in this example requires X360 Rover 1.2.3 or later.
+The status assertion in this example requires X360 Rover 1.2.4 or later.
 
 
 ```yaml

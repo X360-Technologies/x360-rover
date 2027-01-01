@@ -21,7 +21,7 @@ X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. Set `reque
 ![gRPC call log](../../packages/vscode/media/screenshots/grpc-editor.png)
 
 > [!NOTE]
-> On X360 Rover 1.2.3 or later, a gRPC call records the real status code and status name. Success is `OK` with code `0`. Other results include names such as `NOT_FOUND` and `UNAUTHENTICATED`, and tests can assert them.
+> On X360 Rover 1.2.4 or later, a gRPC call records the real status code and status name. Success is `OK` with code `0`. Other results include names such as `NOT_FOUND` and `UNAUTHENTICATED`, and tests can assert them.
 
 ## Before you start
 
@@ -161,7 +161,7 @@ Use `grpcs://` for TLS. From the CLI, pass a custom CA with `--cacert`. For mutu
 x360-rover run ./examples/protocols --cacert ca.pem --cert client.pem --key client-key.pem
 ```
 
-On X360 Rover 1.2.3 or later, the editor UI can set the client certificate, client key, passphrase, and custom CA for a gRPC call. Keep the passphrase out of the YAML file.
+On X360 Rover 1.2.4 or later, the editor UI can set the client certificate, client key, passphrase, and custom CA for a gRPC call. Keep the passphrase out of the YAML file.
 
 ## Deadlines
 
@@ -174,7 +174,7 @@ request:
 
 ## Assertions
 
-Assert the response body. On X360 Rover 1.2.3 or later, also assert the real gRPC status code and status name. Success is code `0` and name `OK`. A missing resource can be asserted as `NOT_FOUND`, and a rejected credential as `UNAUTHENTICATED`.
+Assert the response body. On X360 Rover 1.2.4 or later, also assert the real gRPC status code and status name. Success is code `0` and name `OK`. A missing resource can be asserted as `NOT_FOUND`, and a rejected credential as `UNAUTHENTICATED`.
 
 ```yaml
 tests:

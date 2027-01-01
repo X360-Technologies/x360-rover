@@ -24,11 +24,11 @@ Supported:
 - Metadata auth, including bearer tokens sent as gRPC metadata
 - Deadlines from the request timeout
 - TLS with `grpcs://`. The CLI supports mutual TLS with `--cert` and `--key`, and a custom CA with `--cacert`.
-- On X360 Rover 1.2.3 or later, the editor UI can set a client certificate, client key, passphrase, and custom CA for a gRPC call.
-- On X360 Rover 1.2.3 or later, tests can assert the real gRPC status code and status name, including `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`.
+- On X360 Rover 1.2.4 or later, the editor UI can set a client certificate, client key, passphrase, and custom CA for a gRPC call.
+- On X360 Rover 1.2.4 or later, tests can assert the real gRPC status code and status name, including `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`.
 - The same collection from `x360-rover run` in CI/CD, with JUnit and HTML reports
 
-This example validates against `packages/core/schemas/request.schema.json`. The status assertion requires X360 Rover 1.2.3 or later:
+This example validates against `packages/core/schemas/request.schema.json`. The status assertion requires X360 Rover 1.2.4 or later:
 
 ```yaml
 kind: request
