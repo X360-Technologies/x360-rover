@@ -21,7 +21,7 @@ X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. Set `reque
 ![gRPC call log](../../packages/vscode/media/screenshots/grpc-editor.png)
 
 > [!NOTE]
-> A successful gRPC call is recorded with `res.status` `200`. A gRPC error, including `UNAUTHENTICATED`, a deadline, or `INTERNAL`, fails the request. The numeric gRPC status is not stored as `res.status`.
+> A successful gRPC call is recorded with `res.status` `200`. A gRPC error fails the request. The numeric gRPC status is not kept, so tests cannot assert a gRPC status code.
 
 ## Before you start
 
@@ -155,13 +155,13 @@ Keep the token in the environment or a gitignored `.env` file. See [Environments
 
 ## TLS and mutual TLS
 
-Use `grpcs://` for TLS. Pass a custom CA with `--cacert`. For mutual TLS, also pass the client certificate and key:
+Use `grpcs://` for TLS. From the CLI, pass a custom CA with `--cacert`. For mutual TLS, also pass a PEM client certificate and key:
 
 ```bash
 x360-rover run ./examples/protocols --cacert ca.pem --cert client.pem --key client-key.pem
 ```
 
-The editor can select a PFX or P12 client certificate. The gRPC channel uses PEM certificate and key files from the CLI TLS options.
+The CLI supports gRPC mutual TLS with `--cert` and `--key`. The VS Code editor does not. The editor certificate picker stores a PFX or P12 path, and the gRPC channel uses only PEM `certFile` and `keyFile`. A PFX selected in the editor is not applied to a gRPC call. `--pfx` on the CLI is also unused by the gRPC channel.
 
 ## Deadlines
 
@@ -174,7 +174,7 @@ request:
 
 ## Assertions
 
-Assert the recorded status and the response body:
+Assert the response body. A successful call is recorded as `res.status` `200`, and a gRPC error fails the request before assertions run. The numeric gRPC status is not available to assert.
 
 ```yaml
 tests:

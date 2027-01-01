@@ -23,8 +23,8 @@ Supported:
 - Service discovery from server reflection or a `.proto` file
 - Metadata auth, including bearer tokens sent as gRPC metadata
 - Deadlines from the request timeout
-- TLS with `grpcs://`, and mutual TLS with a client certificate and key
-- Assertions on the recorded status and response body. A successful call is recorded as status `200`. A gRPC error fails the request.
+- TLS with `grpcs://`. Mutual TLS with a PEM client certificate and key is available from the CLI with `--cert` and `--key`. The VS Code editor does not apply a client certificate to gRPC calls.
+- Assertions on the response body. A successful call is recorded as `200`. A gRPC error fails the request. The numeric gRPC status is not kept.
 - The same collection from `x360-rover run` in CI/CD, with JUnit and HTML reports
 
 This example validates against `packages/core/schemas/request.schema.json`:
@@ -74,13 +74,7 @@ Read the docs on GitHub, starting at [docs/README.md](docs/README.md).
 - [Licensing](docs/licensing.md)
 - [Changelog](docs/changelog.md)
 
-Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.com](https://x360aitech.com). Marketplace publisher id: `x360aitech`.
-
-Always display the product as **X360 Rover**. Do not shorten the public name to "Rover": Apollo GraphQL ships a well-known `rover` CLI, and Open VSX already lists `byterover.rover`. The canonical name lives in `packages/core/src/brand.ts`.
-
-## Why this exists
-
-Bruno is awkward to drive from the command line and to feed secrets at run time. X360 Rover keeps collections git-friendly and makes CLI / CI execution first-class.
+Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.com](https://x360aitech.com).
 
 ## Quick start
 
@@ -90,7 +84,7 @@ npm run build
 node packages/cli/dist/cli.js run examples/jsonplaceholder --env local --reporter console --reporter junit --reporter html --out reports
 ```
 
-`npx x360-rover` works after the CLI is published. From a clone, run the built file above.
+From a clone, run the built CLI file above. The published CLI package is `@x360ai/rover`.
 
 Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Copy `.env.example` to `.env` if you want to demonstrate secret interpolation.
 
@@ -158,7 +152,7 @@ Ask Copilot opens chat with a redacted prompt. In VS Code it uses `workbench.act
 Cursor installs extensions from Open VSX and can also install a `.vsix` directly.
 
 - **Install from VSIX:** Command Palette → **Extensions: Install from VSIX…** → select the packaged file
-- **Open VSX:** publish with `npx ovsx publish <file.vsix> -p $OVSX_PAT` after creating the `x360aitech` namespace. Cursor’s marketplace mirrors Open VSX, so search can lag by a few hours
+- **Open VSX:** Cursor’s marketplace mirrors Open VSX. Search can lag after a release.
 - `engines.vscode` is `^1.96.0`. Current Cursor (3.36.x as of December 2026) reports VS Code API 1.151, which is above that floor. Older Cursor builds that shipped VS Code 1.105 also satisfy `^1.96.0`
 
 The extension uses only stable VS Code APIs. Copilot language-model tools and the `@x360` chat participant activate only when `vscode.lm` / `vscode.chat` exist. In Cursor those APIs are typically absent, so the tree, editor, and runner still work and nothing throws.
@@ -182,14 +176,12 @@ Example Cursor MCP config:
 }
 ```
 
-Until the CLI is published, point `command` at `node` and `args` at `packages/cli/dist/cli.js mcp`.
-
 ## Using with GitHub Copilot
 
 When GitHub Copilot is installed in VS Code, the extension contributes:
 
 - Language model tools for agent mode: list collections/requests, create or update a request, run a request or collection, import Bruno / Postman / OpenAPI
-- Chat participant `@x360` for questions about collections, generating a request from curl, and explaining failures. The participant stays `@x360` rather than `@rover` to avoid colliding with other Rover products in the editor.
+- Chat participant `@x360` for questions about collections, generating a request from curl, and explaining failures.
 
 These features are optional. The extension loads and runs collections when Copilot is not installed.
 
@@ -295,25 +287,9 @@ See [docs/import.md](docs/import.md). Supported sources: Bruno `.bru`, Postman c
 
 ## Licensing
 
-This repository is **source-available**, not OSI open source. See [LICENSE](LICENSE).
+This repository is **source-available**, not OSI open source. See [LICENSE](LICENSE) and [docs/licensing.md](docs/licensing.md).
 
-Choice:
-
-- MIT/Apache would allow unpaid commercial CI use, which does not match the product model
-- AGPL (used by some Hyperbrowser components) is OSI open source and allows commercial use, but copyleft is a poor fit for teams embedding a test runner in private pipelines
-- Elastic License 2.0 and FSL restrict hosted/competing use, but they do not by themselves require a paid CI license
-- A custom fair-source license keeps the source public, keeps local developer use free, and requires a commercial license for CI/CD and hosted use
-
-**This license needs legal review.**
-
-Local runs never need a key. CI detection looks for common variables such as `CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `TF_BUILD`, `JENKINS_URL`, and `BITBUCKET_BUILD_NUMBER`. Keys are Ed25519-signed tokens verified offline with an embedded public key. Generate keys with `tools/license/` (not shipped in the npm package).
-
-## Publishing (do not publish from this task)
-
-- VS Code Marketplace: `npx vsce publish` from `packages/vscode` as publisher `x360aitech` (extension id `x360aitech.x360-rover`)
-- Open VSX: `npx ovsx publish packages/vscode/*.vsix -p $OVSX_PAT`
-- npm: `@x360ai/rover-core` and `@x360ai/rover` (binaries `x360-rover` and `x360`)
-- Docker: `x360ai/rover`
+Local runs never need a key. Commercial CI/CD needs `X360_LICENSE_KEY`.
 
 ## Monorepo
 

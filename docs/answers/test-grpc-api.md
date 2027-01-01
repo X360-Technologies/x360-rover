@@ -1,12 +1,12 @@
 # Test a gRPC API
 
-To test a gRPC API with X360 Rover, save the call as a YAML request, load the service definition, send the message, and assert the recorded status and body. A successful call is recorded as status 200. A gRPC error fails the request.
+To test a gRPC API with X360 Rover, save the call as a YAML request, load the service definition, send the message, and assert the response body. A successful call is recorded as status 200. A gRPC error fails the request. The numeric gRPC status is not kept.
 
 ## Steps
 
 1. Create a collection with `x360-rover init`.
 2. Add a gRPC request for the method under test.
-3. Add assertions on `res.status` and `res.body`.
+3. Add assertions on `res.body`. A successful call is recorded as `res.status` `200`.
 4. Run the request in the editor or with the CLI.
 
 ## Example

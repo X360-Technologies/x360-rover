@@ -1,6 +1,6 @@
 # gRPC testing in VS Code
 
-X360 Rover tests gRPC services in VS Code and Cursor. Choose the gRPC protocol, load methods from server reflection or a `.proto` file, send unary or streaming calls, and assert the recorded status and response body. The same YAML request runs from the CLI.
+X360 Rover tests gRPC services in VS Code and Cursor. Choose the gRPC protocol, load methods from server reflection or a `.proto` file, send unary or streaming calls, and assert the response body. The same YAML request runs from the CLI.
 
 ## Steps
 
@@ -9,7 +9,7 @@ X360 Rover tests gRPC services in VS Code and Cursor. Choose the gRPC protocol, 
 3. Set the URL to `grpc://` or `grpcs://`.
 4. Load the service from reflection or `echo.proto`.
 5. Choose the method, edit the JSON message, and send the call.
-6. Add a test such as `res.status === 200`.
+6. Add a body assertion. A successful call is recorded as `res.status` `200`. The numeric gRPC status is not kept.
 
 The editor shows the gRPC call log.
 

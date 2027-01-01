@@ -60,7 +60,7 @@ Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-v
 
 X360 Rover tests gRPC services from VS Code, Cursor, and the `x360-rover` CLI. Requests live in the same YAML collections as HTTP calls, so a gRPC test can run locally and in CI/CD.
 
-Supported: unary, server streaming, client streaming, and bidirectional streaming; server reflection or a `.proto` file; metadata auth; deadlines; TLS with `grpcs://` and mutual TLS with a client certificate and key; assertions on the recorded status and response body.
+Supported: unary, server streaming, client streaming, and bidirectional streaming; server reflection or a `.proto` file; metadata auth; deadlines; TLS with `grpcs://`; CLI mutual TLS with a PEM client certificate and key; assertions on the response body. A successful call is recorded as status `200`. The numeric gRPC status is not kept. The VS Code editor does not apply a client certificate to gRPC calls.
 
 Guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md
 

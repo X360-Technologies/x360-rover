@@ -1,13 +1,13 @@
 # gRPC metadata, auth, and TLS
 
-X360 Rover sends request headers as gRPC metadata, including a bearer token. Use grpcs:// for TLS. Pass a custom CA with --cacert. For mutual TLS, pass a client certificate and key with --cert and --key. Keep tokens in the environment, not in the YAML file.
+X360 Rover sends request headers as gRPC metadata, including a bearer token. Use grpcs:// for TLS. The CLI supports a custom CA with --cacert and mutual TLS with --cert and --key. The VS Code editor does not apply a client certificate to gRPC calls.
 
 ## Steps
 
 1. Add an `authorization` header that references an environment secret.
 2. Use `grpcs://` when the server requires TLS.
 3. Pass `--cacert` for a private CA.
-4. Pass `--cert` and `--key` for mutual TLS.
+4. For mutual TLS, run the CLI with `--cert` and `--key`. The VS Code editor does not apply a client certificate to gRPC calls.
 
 ## Example
 
