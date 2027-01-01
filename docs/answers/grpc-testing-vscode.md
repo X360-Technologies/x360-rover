@@ -15,7 +15,7 @@ The editor shows the gRPC call log.
 
 ![gRPC call log](../../packages/vscode/media/screenshots/grpc-editor.png)
 
-See [gRPC testing](../guides/grpc.md) and [Getting started](../getting-started.md).
+See [gRPC testing](../guides/grpc.md), [Getting started](../getting-started.md), and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
 
 ---
 

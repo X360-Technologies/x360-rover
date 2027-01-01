@@ -48,11 +48,11 @@
     "sse",
     "grpc-client",
     "grpc-testing",
+    "protobuf",
+    "grpcurl-alternative",
     "http file",
     "contract testing",
-    "mcp",
-    "newman",
-    "api client"
+    "mcp"
   ],
     "activationEvents": ["workspaceContains:**/x360.collection.yaml", "workspaceContains:**/*.http", "onCommand:x360.newCollection"],
   "capabilities": {

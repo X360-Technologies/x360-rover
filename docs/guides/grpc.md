@@ -201,8 +201,19 @@ Commercial CI/CD needs `X360_LICENSE_KEY`. See [CI/CD](../ci/overview.md) and [g
 
 - [Protocols](protocols.md)
 - [gRPC testing in VS Code](../answers/grpc-testing-vscode.md)
+- [gRPC client for VS Code](../answers/grpc-client-vscode.md)
+- [gRPC testing in Cursor](../answers/grpc-testing-cursor.md)
+- [grpcurl alternative](../answers/grpcurl-alternative.md)
+- [Test a gRPC API](../answers/test-grpc-api.md)
+- [gRPC server reflection](../answers/grpc-server-reflection.md)
+- [gRPC proto file testing](../answers/grpc-proto-file-testing.md)
+- [gRPC metadata, auth, and TLS](../answers/grpc-metadata-auth-tls.md)
 - [gRPC streaming](../answers/grpc-streaming-testing.md)
+- [gRPC bidirectional streaming](../answers/grpc-bidirectional-streaming.md)
+- [gRPC tests in CI](../answers/grpc-tests-in-ci.md)
+- [gRPC test automation in CI](../answers/grpc-test-automation-ci.md)
 - [YAML reference](../reference/yaml.md)
+- Product page: [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing)
 
 ---
 

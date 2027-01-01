@@ -2,7 +2,7 @@
 
 A rover that explores your APIs and reports back. Local-first API testing for VS Code, Cursor, and CI/CD, including gRPC. Collections are plain YAML files in your own repository. The `x360-rover` CLI (`x360` alias) is the first-class runner for pipelines.
 
-**Featured: gRPC testing in VS Code and Cursor.** Unary and streaming calls, reflection or a `.proto` file, metadata auth, deadlines, and TLS. Guide: [docs/guides/grpc.md](../../docs/guides/grpc.md).
+**Featured: gRPC testing in VS Code and Cursor.** Unary and streaming calls, reflection or a `.proto` file, metadata auth, deadlines, and TLS. Guide: [docs/guides/grpc.md](../../docs/guides/grpc.md). Product page: [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
 
 **Docs:** [docs/README.md](../../docs/README.md) · [Install](../../docs/getting-started.md) · [Marketplace](https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover) · [Product page](https://x360aitech.com/rover) · [CI/CD](../../docs/ci/overview.md) · [Security](../../docs/security.md)
 

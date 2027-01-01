@@ -54,7 +54,7 @@ tests:
     expression: res.body.text === "echo:hello"
 ```
 
-Guide: [gRPC testing](docs/guides/grpc.md).
+Guide: [gRPC testing](docs/guides/grpc.md). Product page: [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
 
 ## Documentation
 

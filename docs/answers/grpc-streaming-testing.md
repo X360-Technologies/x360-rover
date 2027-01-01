@@ -10,8 +10,8 @@ X360 Rover tests all four gRPC method types: unary, server streaming, client str
 4. For client or bidirectional streaming, send `grpc.messages` or a JSON array in `grpc.message`.
 5. Run the request in the editor or with `x360-rover run`.
 
-See [gRPC testing](../guides/grpc.md) for YAML examples of each streaming type.
+See [gRPC testing](../guides/grpc.md) for YAML examples of each streaming type, and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
 
 ---
 
-[Docs home](../README.md) · Previous: [gRPC tests in CI](grpc-tests-in-ci.md) · Next: [Security and compliance](../security.md)
+[Docs home](../README.md) · Previous: [gRPC tests in CI](grpc-tests-in-ci.md) · Next: [gRPC client for VS Code](grpc-client-vscode.md)
