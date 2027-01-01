@@ -1,6 +1,7 @@
 import http from "node:http";
 import https from "node:https";
 import fs from "node:fs";
+import { randomInt } from "node:crypto";
 import type { LoadedCollection } from "../types.js";
 
 export interface MockOptions {
@@ -77,7 +78,7 @@ export async function startMockServer(routes: MockRoute[], options: MockOptions 
       return;
     }
     const finish = () => {
-      if (options.errorRate && Math.random() < options.errorRate) {
+      if (options.errorRate && randomInt(0, 1_000_000) < options.errorRate * 1_000_000) {
         res.statusCode = 500;
         res.end(JSON.stringify({ error: "simulated" }));
         log.push({ method: req.method || "GET", url: url.pathname, status: 500 });

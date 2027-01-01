@@ -1,0 +1,8 @@
+name: X360 Rover
+
+# Protocol-mandated request signatures. NTLM, HTTP Digest, OAuth 1.0a, and Hawk
+# require MD5 or SHA-1 for interoperability. Those hashes are not password storage.
+paths-ignore:
+  - packages/core/src/http/protocol-crypto.ts
+  - packages/core/src/http/digest.ts
+  - packages/core/src/http/ntlm.ts

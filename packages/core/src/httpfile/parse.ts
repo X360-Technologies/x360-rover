@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import type { HttpMethod, RequestFile } from "../types.js";
 
 export interface HttpFileRequest {
@@ -142,7 +142,9 @@ export function dynamicHttpValue(name: string, dotenv: Record<string, string>, p
     const match = name.match(/\$randomInt\s+(\d+)\s+(\d+)/);
     const min = match ? Number(match[1]) : 0;
     const max = match ? Number(match[2]) : 1000;
-    return String(min + Math.floor(Math.random() * (max - min + 1)));
+    const low = Math.min(min, max);
+    const high = Math.max(min, max);
+    return String(randomInt(low, high + 1));
   }
   if (name.startsWith("$dotenv ")) return dotenv[name.slice(8).trim()];
   if (name.startsWith("$processEnv ")) return processEnv[name.slice(12).trim()];
