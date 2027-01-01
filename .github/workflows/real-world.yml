@@ -19,7 +19,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Check CI license secret
+        id: license
+        env:
+          X360_LICENSE_KEY: ${{ secrets.X360_LICENSE_KEY }}
+        shell: bash
+        run: |
+          if [ -z "${X360_LICENSE_KEY}" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping public collection runs because X360_LICENSE_KEY is unavailable. Forks and pull requests without repository secrets cannot run the CLI in CI mode."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Run public collections
+        if: steps.license.outputs.available == 'true'
+        env:
+          X360_LICENSE_KEY: ${{ secrets.X360_LICENSE_KEY }}
         run: |
           set -e
           for dir in examples/real-world/*/; do

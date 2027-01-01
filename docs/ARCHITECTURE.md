@@ -18,7 +18,7 @@ The core owns collection loading, variable resolution, request execution, assert
 
 ## Strategies and plugins
 
-Auth types, body types, importers, and reporters are separate strategies. `PluginRegistry` records importers, reporters, and protocols. HTTP is supported. WebSocket, SSE, and gRPC are registered as unsupported until v1.1.
+Auth types, body types, importers, and reporters are separate strategies. `PluginRegistry` records importers, reporters, and protocols. HTTP, WebSocket, Server-Sent Events, and gRPC are supported. gRPC covers unary, server streaming, client streaming, and bidirectional streaming, using a proto file or server reflection.
 
 ## Request pipeline
 

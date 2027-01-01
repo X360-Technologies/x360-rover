@@ -23,10 +23,16 @@ Recorded by running `x360-rover` against public services. External APIs can chan
 | OpenAPI import | Petstore Swagger 2.0 | 20 imported | PASS | Parsed |
 | OpenAPI import | GitHub REST description | 1307 imported | PASS | Parsed. Live calls need a token, so they were not run |
 | OpenAPI import | Stripe OpenAPI | 612 imported | PASS | Parsed. Live calls need a secret key, so they were not run |
+| WebSocket | echo.websocket.org | 1 | PASS | `examples/real-world/websocket` sends `hello-rover` and checks the echo |
+| Server-Sent Events | Local mock and the request editor | covered in unit tests | PASS | Public SSE hosts were not required for the v1.0.0 protocol work |
+| gRPC | Local mock with proto and reflection | unary, server, client, bidi | PASS | Covered by hermetic tests. No public gRPC echo was required for the compatibility run |
 
-## Not supported in v1
+## Supported in v1.0.0
 
-- WebSocket, Server-Sent Events, and gRPC. These are on the v1.1 roadmap.
+- HTTP, WebSocket, Server-Sent Events, and gRPC, including gRPC unary and the three streaming modes.
+
+## Not covered by the public compatibility run
+
 - A public OAuth2 client-credentials provider that needs no signup was not available. Client-credentials auth is covered by the local hermetic tests.
 - APIs that require a paid key or account signup were skipped.
 - The dataaccess.com number-conversion SOAP host closed the connection from this environment. The calculator SOAP service was used instead.

@@ -13,6 +13,7 @@ import {
   saveCollection,
   saveEnvironment,
   saveRequest,
+  redactText,
   toCurl,
   writeReports,
   type RequestFile,
@@ -35,7 +36,7 @@ function exit(code: number): never {
 program
   .name("x360-rover")
   .description("X360 Rover — a rover that explores your APIs and reports back. `x360` is a short alias.")
-  .version("1.0.0");
+  .version("1.0.1");
 
 program
   .command("run")
@@ -243,7 +244,7 @@ program
       console.error("Only curl snippets are supported in v1");
       exit(1);
     }
-    console.log(toCurl(data));
+    console.log(redactText(toCurl(data)));
   });
 
 program

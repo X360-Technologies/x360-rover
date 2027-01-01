@@ -7,7 +7,7 @@ export function parseYamlSafe<T>(text: string, filePath = "input"): T {
   if (Buffer.byteLength(text, "utf8") > MAX_YAML_BYTES) {
     throw new RoverError("X360_YAML_INVALID", `YAML in ${filePath} is larger than ${MAX_YAML_BYTES} bytes`, { filePath });
   }
-  if (/!!js\/|!<[^>\s]+>/.test(text)) {
+  if (hasDisallowedYamlTag(text)) {
     throw new RoverError("X360_YAML_INVALID", `Custom YAML tags are not allowed in ${filePath}`, { filePath });
   }
   try {
@@ -36,6 +36,23 @@ export function parseYamlSafe<T>(text: string, filePath = "input"): T {
       { filePath, line },
     );
   }
+}
+
+function hasDisallowedYamlTag(text: string): boolean {
+  if (text.includes("!!js/")) return true;
+  let from = 0;
+  while (from < text.length) {
+    const start = text.indexOf("!<", from);
+    if (start < 0) return false;
+    const end = text.indexOf(">", start + 2);
+    if (end < 0) return false;
+    const tag = text.slice(start + 2, end);
+    if (tag.length > 0 && !tag.includes(" ") && !tag.includes("\t") && !tag.includes("\n") && !tag.includes("\r")) {
+      return true;
+    }
+    from = start + 2;
+  }
+  return false;
 }
 
 function assertNoPollution(value: unknown, filePath: string): void {

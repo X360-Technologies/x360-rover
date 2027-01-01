@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- CI license wiring, secret-safe CLI output, Digest SHA-256 support, and dependency upgrades from the 1.0.1 patch.
+- Marketplace README image links resolve from `packages/vscode` on the public repository.
+
 ## 1.0.0
 
 - First public release of X360 Rover.
