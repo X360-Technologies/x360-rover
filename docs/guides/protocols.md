@@ -86,11 +86,14 @@ gRPC needs `grpc.service` and `grpc.method`, plus `grpc.protoPath` or `grpc.useR
 
 The request editor has a protocol selector. Auth headers are reused; gRPC sends them as metadata.
 
+Step-by-step instructions are in the [gRPC testing guide](grpc.md).
+
 ## Related
 
+- [gRPC testing](grpc.md)
 - [YAML reference](../reference/yaml.md)
 - [Collections](collections.md)
 
 ---
 
-[Docs home](../README.md) · Previous: [OpenAPI contract testing](contract-testing.md) · Next: [Data-driven runs](data-driven.md)
+[Docs home](../README.md) · Previous: [OpenAPI contract testing](contract-testing.md) · Next: [gRPC testing](grpc.md)

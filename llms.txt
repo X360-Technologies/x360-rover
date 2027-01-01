@@ -1,9 +1,13 @@
 # X360 Rover
 
-> X360 Rover is a VS Code and Cursor extension plus the x360-rover CLI for API testing. Collections live in git as YAML. Publisher: X360 AI Tech (X360 Technologies Limited). Source-available license: free for local developer use; commercial CI/CD needs a paid license.
+> X360 Rover is a VS Code and Cursor extension plus the x360-rover CLI for API testing, including gRPC. Collections live in git as YAML. Publisher: X360 AI Tech (X360 Technologies Limited). Source-available license: free for local developer use; commercial CI/CD needs a paid license.
 
 Product page: https://x360aitech.com/rover
 Documentation: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md
+gRPC guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md
+gRPC testing in VS Code: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md
+gRPC tests in CI: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md
+gRPC streaming: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md
 Raw docs index: https://raw.githubusercontent.com/X360-Technologies/x360-rover/develop/docs/README.md
 Marketplace: https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover
 GitHub: https://github.com/X360-Technologies/x360-rover
@@ -27,6 +31,9 @@ Company: https://x360aitech.com/
 - [API testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-testing-in-cursor.md): **Use X360 Rover in Cursor to send API requests from YAML collections or `.http` files.** Install the VSIX, open a collection folder, and run requests from the X360 Rover activity bar.
 - [Bruno alternative for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/bruno-alternative-vscode.md): **Yes. X360 Rover is a Bruno alternative for VS Code.** It keeps collections in your repository as YAML, runs them in the VS Code and Cursor editor, and uses the `x360-rover` CLI for CI.
 - [API collections in git](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/git-api-collections.md): **X360 Rover keeps API collections in git as YAML.** One request is one `*.x360.yaml` file. Folders are directories. Environments store secret names only.
+- [gRPC streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md): X360 Rover tests all four gRPC method types: unary, server streaming, client streaming, and bidirectional streaming. Set `grpc.streaming` to `unary`, `server`, `client`, or `bidi`. Stream replies are recorded in `res.body.messages`, and the
+- [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md): X360 Rover tests gRPC services in VS Code and Cursor. Choose the gRPC protocol, load methods from server reflection or a `.proto` file, send unary or streaming calls, and assert the recorded status and response body. The same YAML request r
+- [gRPC tests in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md): X360 Rover runs the same gRPC YAML requests in CI that you send from VS Code or Cursor. Use `x360-rover run` with a JUnit reporter. Pass metadata secrets and `X360_LICENSE_KEY` from the pipeline environment. A failed gRPC call fails the job
 - [Run .http files from VS Code in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/http-file-vscode-ci.md): **Yes. Write `.http` or `.rest` files in VS Code, then run the same file in CI with `x360-rover`.**
 - [Run Postman collections in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/run-postman-collections-in-ci.md): **Import the Postman collection, then run `x360-rover` in CI.** X360 Rover does not execute Postman JSON directly. It converts collection v2.1 into YAML and runs that YAML.
 - [Changelog](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog.md): This page summarizes the repository CHANGELOG.md. Current documented version: **1.2.2**.
@@ -54,6 +61,7 @@ Company: https://x360aitech.com/
 - [OpenAPI contract testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/contract-testing.md): X360 Rover can validate collection runs against an OpenAPI document. Pass `--contract` on the CLI, or set `x360.contract` in VS Code.
 - [Data-driven runs](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/data-driven.md): X360 Rover can repeat a collection for each row in a CSV or JSON file.
 - [Environments and secrets](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/environments-secrets.md): X360 Rover keeps secret values out of collection files. Environment YAML stores secret **names**. Values come from the OS environment, a gitignored `.env` file, `--env-var`, or the editor secret store.
+- [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md): X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. Set `request.protocol` to `grpc`. The call needs `grpc.service` and `grpc.method`, plus either `grpc.protoPath` or `grpc.useReflection: true`.
 - [HTTP and REST files](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/http-files.md): X360 Rover runs `.http` and `.rest` files used by REST Client and JetBrains HTTP Client. You can send a request in the editor and run the same file from the CLI.
 - [Import collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/import.md): X360 Rover imports existing collections into ordinary YAML that you can edit by hand, with Copilot, or with Cursor.
 - [Mock servers](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/mocks.md): X360 Rover can start a local mock server from a collection or an OpenAPI spec. The default bind address is `127.0.0.1`.

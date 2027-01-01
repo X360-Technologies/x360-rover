@@ -14,6 +14,7 @@ Bruno and X360 Rover both keep API collections as files in a repository. They ar
 - Bruno describes itself as a git-native API client. Collections are plain-text files. See [usebruno.com](https://www.usebruno.com/).
 - Bruno’s GitHub license file is MIT. See [usebruno/bruno license.md](https://github.com/usebruno/bruno/blob/main/license.md).
 - Bruno documents REST, GraphQL, gRPC, and WebSocket. See [Bruno API client](https://www.usebruno.com/product/api-client).
+- Bruno’s public API client page lists gRPC streaming and reflection. X360 Rover also tests gRPC, including unary and streaming calls, from VS Code, Cursor, and the CLI. See [gRPC testing](../guides/grpc.md).
 - The Bruno CLI installs with `npm install -g @usebruno/cli` and runs `bru run`. See [Bruno CLI](https://docs.usebruno.com/bru-cli/overview).
 
 ## Public facts about X360 Rover

@@ -49,4 +49,4 @@ Repository policy: [SECURITY.md](https://github.com/X360-Technologies/x360-rover
 
 ---
 
-[Docs home](README.md) · Previous: [Run .http files from VS Code in CI](answers/http-file-vscode-ci.md) · Next: [Troubleshooting](troubleshooting.md)
+[Docs home](README.md) · Previous: [gRPC streaming](answers/grpc-streaming-testing.md) · Next: [Troubleshooting](troubleshooting.md)

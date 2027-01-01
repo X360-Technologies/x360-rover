@@ -26,6 +26,7 @@ Publisher: X360 AI Tech, X360 Technologies Limited.
 - VS Code and Cursor extension
 - CLI and CI/CD runner with console, JSON, JUnit, and HTML reporters
 - HTTP/1.1, optional HTTP/2, WebSocket, SSE, gRPC, GraphQL, and SOAP
+- Featured: gRPC testing in VS Code and Cursor, including unary and streaming calls
 - `.http` and `.rest` files
 - Postman `pm.*` and Bruno `bru.*` scripts in a sandbox
 - Importers: Postman, Bruno, Insomnia, OpenAPI/Swagger, and curl
@@ -54,6 +55,17 @@ Local runs never need a key. CI detection requires `X360_LICENSE_KEY` unless eva
 
 **Where do secrets live?**  
 Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-var`, or editor SecretStorage. Environment YAML stores secret names only.
+
+## Featured: gRPC testing in VS Code and Cursor
+
+X360 Rover tests gRPC services from VS Code, Cursor, and the `x360-rover` CLI. Requests live in the same YAML collections as HTTP calls, so a gRPC test can run locally and in CI/CD.
+
+Supported: unary, server streaming, client streaming, and bidirectional streaming; server reflection or a `.proto` file; metadata auth; deadlines; TLS with `grpcs://` and mutual TLS with a client certificate and key; assertions on the recorded status and response body.
+
+Guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md
+
+**Can X360 Rover test gRPC in VS Code and Cursor?**  
+Yes. Set the request protocol to gRPC, load the service from reflection or a `.proto` file, and send the call from the editor or `x360-rover run`.
 
 ## JSON-LD
 
@@ -111,6 +123,14 @@ Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-v
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "The source is public under the X360 Rover Source-Available License v1.0. That is not an OSI open source license. Local developer use is free. Commercial CI/CD needs a paid license."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can X360 Rover test gRPC in VS Code and Cursor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. X360 Rover sends unary and streaming gRPC calls from YAML collections in VS Code, Cursor, and the x360-rover CLI."
           }
         },
         {

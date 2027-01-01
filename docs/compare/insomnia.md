@@ -12,6 +12,7 @@ Insomnia and X360 Rover both test APIs. Insomnia is a desktop client from Kong. 
 ## Public facts about Insomnia
 
 - Insomnia is an open-source API client for GraphQL, REST, WebSockets, SSE, and gRPC, with Local, Git, and Cloud storage. See [github.com/kong/insomnia](https://github.com/kong/insomnia).
+- Insomnia’s public repository lists gRPC among the protocols it debugs. X360 Rover tests gRPC from YAML collections in VS Code, Cursor, and CI. See [gRPC testing](../guides/grpc.md).
 - The desktop app is Apache License 2.0. Kong documents that the paid sync server is closed source. See [Insomnia accounts](https://developer.konghq.com/insomnia/accounts/).
 - Inso CLI runs collections and tests in the terminal and CI. See [Inso CLI](https://developer.konghq.com/inso-cli/).
 

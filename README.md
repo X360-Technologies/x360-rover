@@ -11,6 +11,51 @@ A rover that explores your APIs and reports back. Local-first API testing for VS
 
 **Install:** [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover) · [Getting started](docs/getting-started.md) · CLI package `@x360ai/rover` · Docker image `x360ai/rover`
 
+## Featured: gRPC testing in VS Code and Cursor
+
+X360 Rover tests gRPC services from the VS Code and Cursor editor and from the `x360-rover` CLI. A request is a YAML file in the collection, so the same call can run locally and in CI/CD.
+
+![gRPC call log](packages/vscode/media/screenshots/grpc-editor.png)
+
+Supported:
+
+- Unary, server streaming, client streaming, and bidirectional streaming
+- Service discovery from server reflection or a `.proto` file
+- Metadata auth, including bearer tokens sent as gRPC metadata
+- Deadlines from the request timeout
+- TLS with `grpcs://`, and mutual TLS with a client certificate and key
+- Assertions on the recorded status and response body. A successful call is recorded as status `200`. A gRPC error fails the request.
+- The same collection from `x360-rover run` in CI/CD, with JUnit and HTML reports
+
+This example validates against `packages/core/schemas/request.schema.json`:
+
+```yaml
+kind: request
+name: Say hello
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  headers:
+    - name: authorization
+      value: "Bearer {{process.env.GRPC_TOKEN}}"
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+    useReflection: false
+tests:
+  - name: call succeeded
+    expression: res.status === 200
+  - name: echo text
+    expression: res.body.text === "echo:hello"
+```
+
+Guide: [gRPC testing](docs/guides/grpc.md).
+
 ## Documentation
 
 Read the docs on GitHub, starting at [docs/README.md](docs/README.md).
@@ -20,6 +65,7 @@ Read the docs on GitHub, starting at [docs/README.md](docs/README.md).
 - [Environments and secrets](docs/guides/environments-secrets.md)
 - [HTTP files](docs/guides/http-files.md)
 - [Authentication](docs/guides/auth.md)
+- [gRPC testing](docs/guides/grpc.md)
 - [CI/CD](docs/ci/overview.md)
 - [CLI reference](docs/cli.md)
 - [YAML reference](docs/reference/yaml.md)
