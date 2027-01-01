@@ -25,6 +25,7 @@ scripts:
 - Postman `pm.*` scripts from imported collections run as-is in QuickJS.
 - Bruno `bru.*` scripts run as-is. `bru.setVar` can store objects and arrays. `expect(...).to.be.eql` works in imported Bruno tests.
 - `.http` response handlers run in the same sandbox.
+- gRPC scripts can read `res.grpc.status`, `grpc.status`, and `pm.response.grpc`. `pm.response.to.have.status("NOT_FOUND")` matches the status name. A successful gRPC call still has `res.status === 200`.
 
 ## Sandbox limits
 

@@ -12,9 +12,13 @@ export function renderConsole(summary: RunSummary): string {
   for (const result of summary.results) {
     const mark = result.passed ? "PASS" : "FAIL";
     const status = result.status != null ? String(result.status) : "ERR";
+    const grpc = result.response?.grpc ? `  gRPC ${result.response.grpc.status} (${result.response.grpc.code})` : "";
     lines.push(
-      `${mark}  ${result.method.padEnd(6)} ${status.padEnd(4)} ${result.timeMs}ms  ${result.name}`,
+      `${mark}  ${result.method.padEnd(6)} ${status.padEnd(4)} ${result.timeMs}ms  ${result.name}${grpc}`,
     );
+    if (result.response?.grpc?.message && result.response.grpc.code !== 0) {
+      lines.push(`      ${result.response.grpc.message}`);
+    }
     if (result.error) lines.push(`      ${result.error}`);
     for (const assertion of result.assertions) {
       const aMark = assertion.passed ? "  ✓" : "  ✗";
@@ -38,7 +42,8 @@ export function renderJUnit(summary: RunSummary): string {
     .map((result) => {
       const time = (result.timeMs / 1000).toFixed(3);
       const classname = escapeXml(summary.collection);
-      const name = escapeXml(result.name);
+      const grpc = result.response?.grpc ? ` [gRPC ${result.response.grpc.status} (${result.response.grpc.code})]` : "";
+      const name = escapeXml(`${result.name}${grpc}`);
       if (result.passed) {
         return `    <testcase classname="${classname}" name="${name}" time="${time}" />`;
       }
@@ -46,6 +51,10 @@ export function renderJUnit(summary: RunSummary): string {
       const detail = escapeXml(
         [
           result.error,
+          result.response?.grpc
+            ? `gRPC ${result.response.grpc.status} (${result.response.grpc.code}): ${result.response.grpc.message}`
+            : "",
+          result.response?.grpc ? `trailers: ${JSON.stringify(result.response.grpc.trailers)}` : "",
           ...result.assertions.filter((a) => !a.passed).map((a) => `${a.name}: ${a.error}`),
         ]
           .filter(Boolean)

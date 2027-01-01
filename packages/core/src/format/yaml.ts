@@ -175,7 +175,13 @@ function search(dir: string, found: string[], depth: number): void {
 }
 
 export function saveRequest(filePath: string, data: RequestFile): void {
-  writeYamlFile(filePath, { ...data, kind: "request" });
+  const request = { ...data.request };
+  if (request.tls && "passphrase" in request.tls) {
+    const tls = { ...request.tls };
+    delete tls.passphrase;
+    request.tls = tls;
+  }
+  writeYamlFile(filePath, { ...data, request, kind: "request" });
 }
 
 export function saveCollection(rootDir: string, data: CollectionFile): void {

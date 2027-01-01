@@ -45,11 +45,11 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 ## VS Code
 
 1. Build the extension: `npm run package:vsix`
-2. Install `packages/vscode/x360-rover-1.2.3.vsix` with **Extensions: Install from VSIX…**
+2. Install `packages/vscode/x360-rover-1.2.4.vsix` with **Extensions: Install from VSIX…**
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
-The request editor supports method, URL, params, headers, auth (bearer, basic, digest, API key, OAuth2), body (JSON, form, multipart, raw, GraphQL), scripts, tests, and extracts. Choose WebSocket, SSE, or gRPC in the protocol selector. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection. See [docs/file-format.md](docs/file-format.md).
+The request editor supports method, URL, params, headers, auth (bearer, basic, digest, API key, OAuth2), body (JSON, form, multipart, raw, GraphQL), scripts, tests, and extracts. Choose WebSocket, SSE, or gRPC in the protocol selector. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection. gRPC tests can assert a status name such as `NOT_FOUND` or a numeric code. The Auth tab can pick a client certificate, key, custom CA, and PFX for HTTP and gRPC. The passphrase stays in the editor secret store. See [docs/guides/grpc.md](docs/guides/grpc.md) and [docs/file-format.md](docs/file-format.md).
 
 Ask Copilot opens chat with a redacted prompt. In VS Code it uses `workbench.action.chat.open`. In Cursor it uses `cursor.startComposerPrompt` when that command exists. Otherwise it copies the prompt and opens chat, or copies the prompt if no chat command is available.
 

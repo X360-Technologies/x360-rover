@@ -40,9 +40,9 @@ Inheritance order is collection, then folder, then request. `inherit` uses the p
 | ASAP | Yes | YAML | |
 | Cookie/session | Yes | YAML | |
 | Custom headers and query | Yes | YAML | |
-| Client certificates and custom CA | PFX/P12 picker | `--cert`, `--key`, `--pfx`, `--cacert` | Passphrase in the prompt or `X360_CLIENT_CERT_PASSPHRASE` |
+| Client certificates and custom CA | Certificate, key, CA, and PFX pickers | `--cert`, `--key`, `--pfx`, `--cacert` | Passphrase in SecretStorage. It is not written to YAML. |
 
-WebSocket, SSE, and gRPC reuse the same auth headers. gRPC sends them as metadata.
+WebSocket, SSE, and gRPC reuse the same auth headers. gRPC sends them as metadata. The Auth tab TLS pickers apply to HTTP and gRPC in the editor. An untrusted CA, a certificate and key mismatch, and a wrong passphrase each produce a specific error.
 
 ## Import mapping
 

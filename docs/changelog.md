@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [1.2.4](#124)
 - [1.2.3](#123)
 - [1.2.2](#122)
 - [1.2.1](#121)
@@ -10,7 +11,13 @@
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.3**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.4**.
+
+## 1.2.4
+
+- gRPC responses store the real status code, status name, message, and trailers. A successful call stays at HTTP status 200.
+- YAML tests and `pm`/`bru` scripts can assert a gRPC status name or numeric code.
+- The editor can pick a client certificate, private key, custom CA, and PFX. The passphrase is stored as a secret.
 
 ## 1.2.3
 

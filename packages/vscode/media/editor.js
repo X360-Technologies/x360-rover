@@ -114,9 +114,13 @@ window.addEventListener("message", (event) => {
     lastResult = msg.result;
     renderResponse(lastResult);
   }
-  if (msg.type === "certPicked" && state) {
+  if ((msg.type === "tlsPicked" || msg.type === "certPicked") && state) {
     state.request.tls = state.request.tls || {};
-    state.request.tls.pfxFile = msg.path;
+    if (!msg.kind || msg.kind === "pfx") state.request.tls.pfxFile = msg.path;
+    if (msg.kind === "cert") state.request.tls.certFile = msg.path;
+    if (msg.kind === "key") state.request.tls.keyFile = msg.path;
+    if (msg.kind === "ca") state.request.tls.caFile = msg.path;
+    delete state.request.tls.passphrase;
     renderPanel();
   }
   if (msg.type === "tokenStatus") {
@@ -198,7 +202,7 @@ function applyProtocolChrome() {
     params: protocol === "http",
     headers: true,
     body: protocol === "http",
-    auth: protocol !== "grpc",
+    auth: true,
     scripts: true,
     tests: true,
     extract: true,
@@ -215,7 +219,9 @@ function applyProtocolChrome() {
 function renderResponse(result) {
   if (!result) return;
   const ok = result.passed;
-  statusEl.textContent = `${result.status ?? "No response"} \u00b7 ${result.timeMs} ms \u00b7 ${ok ? "Passed" : "Failed"}`;
+  const grpc = result.response?.grpc;
+  const grpcLabel = grpc ? ` \u00b7 gRPC ${grpc.status} (${grpc.code})` : "";
+  statusEl.textContent = `${result.status ?? "No response"}${grpcLabel} \u00b7 ${result.timeMs} ms \u00b7 ${ok ? "Passed" : "Failed"}`;
   statusEl.className = ok ? "ok" : "bad";
   const pretty = result.response?.bodyJson
     ? JSON.stringify(result.response.bodyJson, null, 2)
@@ -226,7 +232,10 @@ function renderResponse(result) {
   const help = result.help
     ? `${result.help.message}\nCause: ${result.help.cause}\nFix: ${result.help.fix}\nDocs: ${result.help.docs}\n\n`
     : "";
-  const text = `${help}${asserts ? asserts + "\n\n" : ""}${pretty}`;
+  const grpcText = grpc
+    ? `gRPC ${grpc.status} (${grpc.code})\n${grpc.message || ""}\nTrailers: ${JSON.stringify(grpc.trailers || {}, null, 2)}\n\n`
+    : "";
+  const text = `${help}${grpcText}${asserts ? asserts + "\n\n" : ""}${pretty}`;
   const query = (searchEl.value || "").toLowerCase();
   const protocol = state?.request?.protocol || "http";
   const logLines = protocolLog(protocol, result);
@@ -423,10 +432,17 @@ function authForm(auth) {
     <p class="help">${help[0]} <button type="button" class="link" id="authDocs" data-section="${help[1]}">Learn more</button></p>
     ${authFields(auth)}
     <p class="muted">Secret values should use {{variables}}. The runner resolves them from the environment, .env, or the editor secret store.</p>
-    <div class="field"><label for="certPath">Client certificate</label><input id="certPath" readonly value="${escapeAttr(state.request.tls?.pfxFile || "")}" placeholder="No PFX or P12 selected" /></div>
+    <div class="field"><label for="certPath">Client certificate</label><input id="certPath" readonly value="${escapeAttr(state.request.tls?.certFile || "")}" placeholder="No PEM certificate selected" /></div>
+    <button id="pickClientCert" type="button">Choose certificate</button>
+    <div class="field"><label for="keyPath">Client key</label><input id="keyPath" readonly value="${escapeAttr(state.request.tls?.keyFile || "")}" placeholder="No private key selected" /></div>
+    <button id="pickClientKey" type="button">Choose key</button>
+    <div class="field"><label for="caPath">Custom CA</label><input id="caPath" readonly value="${escapeAttr(state.request.tls?.caFile || "")}" placeholder="No CA selected" /></div>
+    <button id="pickCa" type="button">Choose CA</button>
+    <div class="field"><label for="pfxPath">PFX or P12</label><input id="pfxPath" readonly value="${escapeAttr(state.request.tls?.pfxFile || "")}" placeholder="No PFX or P12 selected" /></div>
     <button id="pickCert" type="button">Choose PFX or P12</button>
-    <p class="help">The certificate is sent on the TLS connection. <button type="button" class="link" id="certDocs" data-section="client-certificate">Learn more</button></p>
-    <p class="muted">The passphrase stays in the editor secret prompt or X360_CLIENT_CERT_PASSPHRASE. It is not saved in YAML.</p>`;
+    <button id="storePassphrase" type="button">Store passphrase</button>
+    <p class="help">The certificate is sent on the TLS connection for HTTP and gRPC. <button type="button" class="link" id="certDocs" data-section="client-certificate">Learn more</button></p>
+    <p class="muted">The passphrase is stored as a secret. It is not saved in YAML, and AI tools see the secret name only.</p>`;
 }
 
 function authFields(auth) {
@@ -597,7 +613,19 @@ function bindEditors() {
     vscode.postMessage({ type: "getToken", data: state });
   });
   document.getElementById("pickCert")?.addEventListener("click", () => {
-    vscode.postMessage({ type: "pickCert" });
+    vscode.postMessage({ type: "pickTls", kind: "pfx" });
+  });
+  document.getElementById("pickClientCert")?.addEventListener("click", () => {
+    vscode.postMessage({ type: "pickTls", kind: "cert" });
+  });
+  document.getElementById("pickClientKey")?.addEventListener("click", () => {
+    vscode.postMessage({ type: "pickTls", kind: "key" });
+  });
+  document.getElementById("pickCa")?.addEventListener("click", () => {
+    vscode.postMessage({ type: "pickTls", kind: "ca" });
+  });
+  document.getElementById("storePassphrase")?.addEventListener("click", () => {
+    vscode.postMessage({ type: "storePassphrase" });
   });
   const bind = (id, fn) => document.getElementById(id)?.addEventListener("change", fn);
   bind("bodyType", (e) => {

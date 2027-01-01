@@ -118,6 +118,8 @@ describe("1.2.2 gRPC transports", () => {
           clientTls,
         );
         expect(unary.bodyJson).toMatchObject({ text: "echo:hi" });
+        expect(unary.status).toBe(200);
+        expect(unary.grpc).toMatchObject({ code: 0, status: "OK" });
 
         const reflected = await runProtocol(
           { method: "POST", url, protocol: "grpc", grpc: { useReflection: true, service: "echo.Echo", method: "Say", message: '{"text":"ref"}' } },
@@ -168,41 +170,40 @@ describe("1.2.2 gRPC transports", () => {
         );
         expect((bidi.bodyJson as { messages: Array<{ text: string }> }).messages.map((item) => item.text)).toEqual(["chat:one", "chat:two"]);
 
-        await expect(
-          runProtocol(
-            { method: "POST", url, protocol: "grpc", grpc: { protoPath: proto, service: "echo.Echo", method: "Say", message: '{"text":"hi"}' } },
-            url,
-            {},
-            tls.dir,
-            undefined,
-            5000,
-            clientTls,
-          ),
-        ).rejects.toThrow(/missing metadata|UNAUTHENTICATED|unauthenticated/i);
+        const unauthenticated = await runProtocol(
+          { method: "POST", url, protocol: "grpc", grpc: { protoPath: proto, service: "echo.Echo", method: "Say", message: '{"text":"hi"}' } },
+          url,
+          {},
+          tls.dir,
+          undefined,
+          5000,
+          clientTls,
+        );
+        expect(unauthenticated.status).toBe(16);
+        expect(unauthenticated.grpc).toMatchObject({ code: 16, status: "UNAUTHENTICATED" });
 
-        await expect(
-          runProtocol(
-            { method: "POST", url, protocol: "grpc", grpc: { protoPath: proto, service: "echo.Echo", method: "Say", message: '{"text":"slow"}' } },
-            url,
-            headers,
-            tls.dir,
-            undefined,
-            200,
-            clientTls,
-          ),
-        ).rejects.toThrow(/deadline|Deadline|failed/i);
+        const deadline = await runProtocol(
+          { method: "POST", url, protocol: "grpc", grpc: { protoPath: proto, service: "echo.Echo", method: "Say", message: '{"text":"slow"}' } },
+          url,
+          headers,
+          tls.dir,
+          undefined,
+          200,
+          clientTls,
+        );
+        expect(deadline.grpc).toMatchObject({ code: 4, status: "DEADLINE_EXCEEDED" });
 
-        await expect(
-          runProtocol(
-            { method: "POST", url, protocol: "grpc", grpc: { protoPath: proto, service: "echo.Echo", method: "Say", message: '{"text":"boom"}' } },
-            url,
-            headers,
-            tls.dir,
-            undefined,
-            5000,
-            clientTls,
-          ),
-        ).rejects.toThrow(/boom/);
+        const boom = await runProtocol(
+          { method: "POST", url, protocol: "grpc", grpc: { protoPath: proto, service: "echo.Echo", method: "Say", message: '{"text":"boom"}' } },
+          url,
+          headers,
+          tls.dir,
+          undefined,
+          5000,
+          clientTls,
+        );
+        expect(boom.grpc?.status).toBe("INTERNAL");
+        expect(boom.grpc?.message).toMatch(/boom/);
 
         if (mode === "plain") {
           const catalog = await inspectGrpc({ target: url, useReflection: true, collectionDir: tls.dir });

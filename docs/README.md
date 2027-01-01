@@ -35,6 +35,7 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 - [Mock servers](guides/mocks.md)
 - [OpenAPI contract testing](guides/contract-testing.md)
 - [Protocols](guides/protocols.md)
+- [gRPC](guides/grpc.md)
 - [Data-driven runs](guides/data-driven.md)
 - [Reporters](guides/reporters.md)
 - [Import collections](guides/import.md)

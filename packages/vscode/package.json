@@ -2,7 +2,7 @@
   "name": "x360-rover",
   "displayName": "X360 Rover",
   "description": "API testing for VS Code and Cursor. Git YAML collections, CLI and CI/CD, Postman and Bruno import, .http files, mocks, and OpenAPI contracts.",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
@@ -204,6 +204,21 @@
           "default": "",
           "description": "Path to a PFX or P12 client certificate. The passphrase comes from SecretStorage or X360_CLIENT_CERT_PASSPHRASE."
         },
+        "x360.clientCertFile": {
+          "type": "string",
+          "default": "",
+          "description": "Path to a PEM client certificate used for HTTP and gRPC mTLS."
+        },
+        "x360.clientKeyFile": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the PEM private key for x360.clientCertFile."
+        },
+        "x360.caFile": {
+          "type": "string",
+          "default": "",
+          "description": "Path to a custom CA certificate used to trust the server."
+        },
         "x360.contract": {
           "type": "string",
           "default": "",
@@ -395,6 +410,6 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "@x360ai/rover-core": "1.2.3"
+    "@x360ai/rover-core": "1.2.4"
   }
 }

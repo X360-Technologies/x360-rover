@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.4
+
+- The request editor shows the gRPC status name, code, message, and trailers.
+- Auth and TLS settings can pick a client certificate, key, custom CA, and PFX. The passphrase is stored in SecretStorage.
+
 ## 1.2.3
 
 - The Marketplace README no longer includes internal naming notes, publishing instructions, license-review notes, or criticism of other tools.
