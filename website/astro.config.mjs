@@ -1,12 +1,17 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
-
-const site = "https://rover.x360aitech.com";
+import baseLinks from "./src/plugins/base-links.mjs";
+import { BASE, ORIGIN, SITE } from "./src/site.mjs";
 
 export default defineConfig({
-  site,
+  site: ORIGIN,
+  base: BASE,
+  outDir: "./static",
   trailingSlash: "always",
+  markdown: {
+    rehypePlugins: [baseLinks],
+  },
   integrations: [
     starlight({
       title: "X360 Rover",
@@ -32,15 +37,15 @@ export default defineConfig({
         themes: ["github-dark", "github-light"],
       },
       head: [
-        { tag: "meta", attrs: { property: "og:image", content: `${site}/og.jpg` } },
+        { tag: "meta", attrs: { property: "og:image", content: `${SITE}/og.jpg` } },
         { tag: "meta", attrs: { property: "og:image:type", content: "image/jpeg" } },
         { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
         { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
         { tag: "meta", attrs: { property: "og:image:alt", content: "X360 Rover API testing documentation" } },
         { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
-        { tag: "meta", attrs: { name: "twitter:image", content: `${site}/og.jpg` } },
+        { tag: "meta", attrs: { name: "twitter:image", content: `${SITE}/og.jpg` } },
         { tag: "meta", attrs: { name: "theme-color", content: "#0b1220" } },
-        { tag: "link", attrs: { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "llms.txt" } },
+        { tag: "link", attrs: { rel: "alternate", type: "text/plain", href: `${BASE}/llms.txt`, title: "llms.txt" } },
       ],
       components: {
         Head: "./src/components/Head.astro",

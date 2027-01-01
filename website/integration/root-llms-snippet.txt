@@ -1,0 +1,10 @@
+# Add this block to https://x360aitech.com/llms.txt
+# Do not replace the existing company llms.txt.
+
+## X360 Rover
+
+X360 Rover is a VS Code and Cursor extension plus the x360-rover CLI for API testing.
+Collections live in git as YAML. The product is an API testing tool.
+Docs: https://x360aitech.com/rover/
+Full docs for language models: https://x360aitech.com/rover/llms.txt
+Complete page text: https://x360aitech.com/rover/llms-full.txt

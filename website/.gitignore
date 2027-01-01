@@ -1,5 +1,6 @@
 # build output
 dist/
+static/
 # generated types
 .astro/
 
@@ -21,3 +22,4 @@ pnpm-debug.log*
 .DS_Store
 
 lighthouse-report.json
+rover-docs.zip

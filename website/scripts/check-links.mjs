@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { BASE } from "../src/site.mjs";
 
-const dist = path.resolve(import.meta.dirname, "../dist");
+const dist = path.resolve(import.meta.dirname, "../static");
 const htmlFiles = [];
 
 function walk(dir) {
@@ -26,8 +27,9 @@ for (const file of htmlFiles) {
 
 function existsUrl(urlPath) {
   const clean = urlPath.split("#")[0].split("?")[0];
-  if (!clean || clean === "/") return fs.existsSync(path.join(dist, "index.html"));
-  const rel = clean.replace(/^\//, "");
+  if (!clean.startsWith(BASE)) return false;
+  const rel = clean.slice(BASE.length).replace(/^\//, "");
+  if (!rel) return fs.existsSync(path.join(dist, "index.html"));
   const candidates = [
     path.join(dist, rel),
     path.join(dist, rel, "index.html"),
@@ -39,7 +41,9 @@ function existsUrl(urlPath) {
 for (const href of hrefs) {
   if (/^(https?:|mailto:|tel:|data:)/.test(href)) continue;
   if (href.startsWith("//")) continue;
-  if (href === "/404.md") continue;
+  if (href.startsWith("#")) continue;
+  if (href === `${BASE}/404.md`) continue;
+  if (!href.startsWith("/")) continue;
   if (!existsUrl(href)) missing.push(href);
 }
 

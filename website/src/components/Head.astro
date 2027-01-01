@@ -1,21 +1,23 @@
 ---
 import Default from "@astrojs/starlight/components/Head.astro";
+import { BASE, SITE } from "../site.mjs";
 
 const route = Astro.locals.starlightRoute;
 const entry = route.entry;
 const id = route.id;
-const site = "https://rover.x360aitech.com";
-const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
-const canonical = new URL(path, site).href;
+const rawPath = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const path = rawPath.startsWith(BASE) ? rawPath : `${BASE}${rawPath}`;
+const canonical = new URL(path, "https://x360aitech.com").href;
 const title = entry.data.title;
 const description = entry.data.description ?? "X360 Rover documentation";
-const isHome = path === "/";
+const isHome = path === `${BASE}/`;
 const crumbs = path
+  .slice(BASE.length)
   .split("/")
   .filter(Boolean)
   .map((part, index, all) => ({
     name: index === all.length - 1 ? title : part.replace(/-/g, " "),
-    item: `${site}/${all.slice(0, index + 1).join("/")}/`,
+    item: `${SITE}/${all.slice(0, index + 1).join("/")}/`,
   }));
 
 const organization = {
@@ -24,7 +26,7 @@ const organization = {
   name: "X360 AI Tech",
   legalName: "X360 Technologies Limited",
   url: "https://x360aitech.com/",
-  logo: `${site}/favicon.png`,
+  logo: `${SITE}/favicon.png`,
   sameAs: [
     "https://www.linkedin.com/company/x360aitech",
     "https://github.com/X360-Technologies/x360-rover",
@@ -33,12 +35,12 @@ const organization = {
 
 const software = {
   "@type": "SoftwareApplication",
-  "@id": `${site}/#software`,
+  "@id": `${SITE}/#software`,
   name: "X360 Rover",
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Windows, macOS, Linux",
   softwareVersion: "1.2.1",
-  url: site,
+  url: `${SITE}/`,
   downloadUrl: "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
   installUrl: "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
   license: "https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE",
@@ -51,7 +53,7 @@ const software = {
     priceCurrency: "USD",
     description:
       "Free for personal, educational, and local developer use. Commercial CI/CD and hosted use require a paid license.",
-    url: `${site}/licensing/`,
+    url: `${SITE}/licensing/`,
   },
 };
 
@@ -61,9 +63,9 @@ if (isHome) {
   graph.push(software);
   graph.push({
     "@type": "WebSite",
-    "@id": `${site}/#website`,
+    "@id": `${SITE}/#website`,
     name: "X360 Rover documentation",
-    url: site,
+    url: `${SITE}/`,
     publisher: { "@id": "https://x360aitech.com/#organization" },
   });
 } else {
@@ -75,12 +77,12 @@ if (isHome) {
     inLanguage: "en",
     author: { "@id": "https://x360aitech.com/#organization" },
     publisher: { "@id": "https://x360aitech.com/#organization" },
-    about: { "@id": `${site}/#software` },
+    about: { "@id": `${SITE}/#software` },
   });
   graph.push({
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "X360 Rover", item: `${site}/` },
+      { "@type": "ListItem", position: 1, name: "X360 Rover", item: `${SITE}/` },
       ...crumbs.map((crumb, index) => ({
         "@type": "ListItem",
         position: index + 2,
@@ -121,7 +123,7 @@ if (howto) {
 }
 
 const jsonLd = { "@context": "https://schema.org", "@graph": graph };
-const mdHref = isHome ? "/index.md" : `/${String(id).replace(/\/$/, "")}.md`;
+const mdHref = isHome ? `${BASE}/index.md` : `${BASE}/${String(id).replace(/\/$/, "")}.md`;
 ---
 
 <Default><slot /></Default>

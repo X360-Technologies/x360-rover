@@ -8,4 +8,4 @@ Email [support@x360aitech.com](mailto:support@x360aitech.com) with the subject `
 
 Private reports can also be filed at https://github.com/X360-Technologies/x360-rover/security/advisories/new
 
-Full product security notes: [docs/SECURITY.md](docs/SECURITY.md) and [https://rover.x360aitech.com/security/](https://rover.x360aitech.com/security/).
+Full product security notes: [docs/SECURITY.md](docs/SECURITY.md) and [https://x360aitech.com/rover/security/](https://x360aitech.com/rover/security/).

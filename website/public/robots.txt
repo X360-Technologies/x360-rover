@@ -25,4 +25,4 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
-Sitemap: https://rover.x360aitech.com/sitemap-index.xml
+Sitemap: https://x360aitech.com/rover/sitemap.xml

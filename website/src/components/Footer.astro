@@ -1,15 +1,16 @@
 ---
 import Default from "@astrojs/starlight/components/Footer.astro";
+import { BASE } from "../site.mjs";
 
 const id = Astro.locals.starlightRoute.id ?? "";
-const mdHref = !id || id === "index" ? "/index.md" : `/${id.replace(/\/$/, "")}.md`;
+const mdHref = !id || id === "index" ? `${BASE}/index.md` : `${BASE}/${id.replace(/\/$/, "")}.md`;
 ---
 
 <Default><slot /></Default>
 <p class="doc-meta">
   <a href={mdHref}>Markdown copy of this page</a>
   ·
-  <a href="/llms.txt">llms.txt</a>
+  <a href={`${BASE}/llms.txt`}>llms.txt</a>
   ·
   <a href="https://github.com/X360-Technologies/x360-rover">GitHub</a>
   ·

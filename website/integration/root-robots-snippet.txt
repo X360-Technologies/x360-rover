@@ -1,0 +1,25 @@
+# Add these lines to https://x360aitech.com/robots.txt
+# Keep the existing Sitemap line for the company site.
+
+User-agent: GPTBot
+Allow: /rover/
+
+User-agent: OAI-SearchBot
+Allow: /rover/
+
+User-agent: ChatGPT-User
+Allow: /rover/
+
+User-agent: PerplexityBot
+Allow: /rover/
+
+User-agent: ClaudeBot
+Allow: /rover/
+
+User-agent: Google-Extended
+Allow: /rover/
+
+User-agent: Bingbot
+Allow: /rover/
+
+Sitemap: https://x360aitech.com/rover/sitemap.xml

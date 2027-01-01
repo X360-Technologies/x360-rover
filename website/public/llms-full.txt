@@ -1,10 +1,10 @@
 # X360 Rover documentation (full text)
 
-Canonical site: https://rover.x360aitech.com/
+Canonical site: https://x360aitech.com/rover/
 
 ## X360 Rover documentation
 
-URL: https://rover.x360aitech.com/
+URL: https://x360aitech.com/rover/
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
@@ -14,9 +14,9 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 
 <div class="install-row">
   <a class="primary" href="https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover">Install for VS Code</a>
-  <a href="/getting-started/#cursor">Install for Cursor</a>
-  <a href="/getting-started/#cli">Install the CLI</a>
-  <a href="/ci/docker/">Run with Docker</a>
+  <a href="/rover/getting-started/#cursor">Install for Cursor</a>
+  <a href="/rover/getting-started/#cli">Install the CLI</a>
+  <a href="/rover/ci/docker/">Run with Docker</a>
 </div>
 
 ## What you can do
@@ -82,7 +82,7 @@ The source is public under the [X360 Rover Source-Available License v1.0](/licen
 
 ## API testing in Cursor
 
-URL: https://rover.x360aitech.com/answers/api-testing-in-cursor/
+URL: https://x360aitech.com/rover/answers/api-testing-in-cursor/
 
 **Use X360 Rover in Cursor to send API requests from YAML collections or `.http` files.** Install the VSIX, open a collection folder, and run requests from the X360 Rover activity bar.
 
@@ -111,7 +111,7 @@ See [Getting started](/getting-started/#cursor) and [Copilot, Cursor, and MCP](/
 
 ## Bruno alternative for VS Code
 
-URL: https://rover.x360aitech.com/answers/bruno-alternative-vscode/
+URL: https://x360aitech.com/rover/answers/bruno-alternative-vscode/
 
 **Yes. X360 Rover is a Bruno alternative for VS Code.** It keeps collections in your repository as YAML, runs them in the VS Code and Cursor editor, and uses the `x360-rover` CLI for CI.
 
@@ -136,7 +136,7 @@ Read [X360 Rover vs Bruno](/compare/bruno/) and [Migrate from Bruno](/migrate/br
 
 ## API collections in git
 
-URL: https://rover.x360aitech.com/answers/git-api-collections/
+URL: https://x360aitech.com/rover/answers/git-api-collections/
 
 **X360 Rover keeps API collections in git as YAML.** One request is one `*.x360.yaml` file. Folders are directories. Environments store secret names only.
 
@@ -157,7 +157,7 @@ See [Collections](/guides/collections/) and [Environments and secrets](/guides/e
 
 ## Run .http files from VS Code in CI
 
-URL: https://rover.x360aitech.com/answers/http-file-vscode-ci/
+URL: https://x360aitech.com/rover/answers/http-file-vscode-ci/
 
 **Yes. Write `.http` or `.rest` files in VS Code, then run the same file in CI with `x360-rover`.**
 
@@ -175,7 +175,7 @@ See [HTTP files](/guides/http-files/), [REST Client comparison](/compare/rest-cl
 
 ## Run Postman collections in CI
 
-URL: https://rover.x360aitech.com/answers/run-postman-collections-in-ci/
+URL: https://x360aitech.com/rover/answers/run-postman-collections-in-ci/
 
 **Import the Postman collection, then run `x360-rover` in CI.** X360 Rover does not execute Postman JSON directly. It converts collection v2.1 into YAML and runs that YAML.
 
@@ -202,7 +202,7 @@ Commercial CI/CD use of X360 Rover needs a license key. See [Licensing](/licensi
 
 ## Changelog
 
-URL: https://rover.x360aitech.com/changelog/
+URL: https://x360aitech.com/rover/changelog/
 
 This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.1**.
 
@@ -238,7 +238,7 @@ Read the full changelog in the repository for the complete list.
 
 ## Azure Pipelines
 
-URL: https://rover.x360aitech.com/ci/azure-pipelines/
+URL: https://x360aitech.com/rover/ci/azure-pipelines/
 
 ```yaml
 trigger:
@@ -269,7 +269,7 @@ Define `X360_LICENSE_KEY` and `API_TOKEN` as secret pipeline variables. See [CI/
 
 ## Bitbucket Pipelines
 
-URL: https://rover.x360aitech.com/ci/bitbucket/
+URL: https://x360aitech.com/rover/ci/bitbucket/
 
 ```yaml
 image: node:20
@@ -290,7 +290,7 @@ Add `X360_LICENSE_KEY` and `API_TOKEN` as secured repository variables. Bitbucke
 
 ## CircleCI
 
-URL: https://rover.x360aitech.com/ci/circleci/
+URL: https://x360aitech.com/rover/ci/circleci/
 
 ```yaml
 version: 2.1
@@ -319,7 +319,7 @@ Set `X360_LICENSE_KEY` and `API_TOKEN` as project environment variables. See [CI
 
 ## Docker
 
-URL: https://rover.x360aitech.com/ci/docker/
+URL: https://x360aitech.com/rover/ci/docker/
 
 The repository Dockerfile builds the `x360ai/rover` image. The entrypoint is the `x360-rover` CLI.
 
@@ -344,7 +344,7 @@ Until the image is published to a registry, build it from the repository.
 
 ## GitHub Actions
 
-URL: https://rover.x360aitech.com/ci/github-actions/
+URL: https://x360aitech.com/rover/ci/github-actions/
 
 Run an X360 Rover collection in GitHub Actions with Node 20 and secrets from the repository.
 
@@ -383,7 +383,7 @@ Fork pull requests do not receive repository secrets. Skip licensed CLI runs whe
 
 ## GitLab CI
 
-URL: https://rover.x360aitech.com/ci/gitlab-ci/
+URL: https://x360aitech.com/rover/ci/gitlab-ci/
 
 ```yaml
 api-tests:
@@ -407,7 +407,7 @@ Store `X360_LICENSE_KEY` and API secrets as masked CI/CD variables. See [CI/CD o
 
 ## Jenkins
 
-URL: https://rover.x360aitech.com/ci/jenkins/
+URL: https://x360aitech.com/rover/ci/jenkins/
 
 ```groovy
 pipeline {
@@ -446,7 +446,7 @@ See [CI/CD overview](/ci/overview/).
 
 ## CI/CD overview
 
-URL: https://rover.x360aitech.com/ci/overview/
+URL: https://x360aitech.com/rover/ci/overview/
 
 X360 Rover is built to run the same YAML collection locally and in CI. The CLI is the first-class runner. Secrets come from the pipeline environment, not from committed files.
 
@@ -493,7 +493,7 @@ Publish the JUnit file with your CI test reporter. See [Reporters](/guides/repor
 
 ## CLI reference
 
-URL: https://rover.x360aitech.com/cli/
+URL: https://x360aitech.com/rover/cli/
 
 The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.2.1 help output.
 
@@ -628,7 +628,7 @@ x360-rover snippet <requestFile> [--lang curl]
 
 ## Compare X360 Rover
 
-URL: https://rover.x360aitech.com/compare/
+URL: https://x360aitech.com/rover/compare/
 
 These pages compare X360 Rover with other API clients using public documentation. They do not invent pricing, customer names, or benchmarks. Check each vendor’s site for current plans.
 
@@ -653,7 +653,7 @@ Always call the product **X360 Rover**.
 
 ## X360 Rover vs Bruno
 
-URL: https://rover.x360aitech.com/compare/bruno/
+URL: https://x360aitech.com/rover/compare/bruno/
 
 Bruno and X360 Rover both keep API collections as files in a repository. They are different products with different licenses and editors.
 
@@ -683,7 +683,7 @@ See [Bruno alternative for VS Code](/answers/bruno-alternative-vscode/) and [Mig
 
 ## X360 Rover vs Insomnia
 
-URL: https://rover.x360aitech.com/compare/insomnia/
+URL: https://x360aitech.com/rover/compare/insomnia/
 
 Insomnia and X360 Rover both test APIs. Insomnia is a desktop client from Kong. X360 Rover lives in VS Code, Cursor, and the `x360-rover` CLI.
 
@@ -711,7 +711,7 @@ See [Migrate from Insomnia](/migrate/insomnia/).
 
 ## X360 Rover vs Postman
 
-URL: https://rover.x360aitech.com/compare/postman/
+URL: https://x360aitech.com/rover/compare/postman/
 
 X360 Rover and Postman both send API requests and run collections. They differ in where collections live and how CI is licensed.
 
@@ -741,7 +741,7 @@ Import path: [Migrate from Postman](/migrate/postman/).
 
 ## X360 Rover vs REST Client
 
-URL: https://rover.x360aitech.com/compare/rest-client/
+URL: https://x360aitech.com/rover/compare/rest-client/
 
 REST Client and X360 Rover can both send requests from `.http` files in VS Code. X360 Rover also provides YAML collections, a collection runner, and the `x360-rover` CLI.
 
@@ -769,7 +769,7 @@ See [HTTP files](/guides/http-files/) and [Run .http files in CI](/answers/http-
 
 ## X360 Rover vs Thunder Client
 
-URL: https://rover.x360aitech.com/compare/thunder-client/
+URL: https://x360aitech.com/rover/compare/thunder-client/
 
 Thunder Client and X360 Rover both run inside VS Code. They differ in file format, licensing, and CI runner.
 
@@ -797,7 +797,7 @@ See [Migrate from Thunder Client](/migrate/thunder-client/).
 
 ## FAQ
 
-URL: https://rover.x360aitech.com/faq/
+URL: https://x360aitech.com/rover/faq/
 
 ## What is X360 Rover?
 
@@ -831,7 +831,7 @@ Bugs: [GitHub issues](https://github.com/X360-Technologies/x360-rover/issues). S
 
 ## Getting started
 
-URL: https://rover.x360aitech.com/getting-started/
+URL: https://x360aitech.com/rover/getting-started/
 
 X360 Rover runs API collections from VS Code, Cursor, the `x360-rover` CLI, and CI. This page gets a first request running in about five minutes.
 
@@ -936,7 +936,7 @@ x360-rover run my-api --env local --dotenv .env --env-var API_TOKEN="$API_TOKEN"
 
 ## Copilot, Cursor, and MCP
 
-URL: https://rover.x360aitech.com/guides/assistants/
+URL: https://x360aitech.com/rover/guides/assistants/
 
 X360 Rover works with GitHub Copilot, Cursor, and MCP hosts. The assistant is a helper. It is not trusted with secrets, and it does not send traffic or write files without confirmation.
 
@@ -1003,7 +1003,7 @@ MCP and language-model runs enable the SSRF guard. Loopback stays available for 
 
 ## Authentication matrix
 
-URL: https://rover.x360aitech.com/guides/auth/
+URL: https://x360aitech.com/rover/guides/auth/
 
 X360 Rover supports the auth types below in the VS Code Auth tab and in request YAML. Secrets stay in environment variables, a gitignored `.env` file, or the editor secret store. Authorization headers, cookies, and tokens are redacted in results and history.
 
@@ -1064,7 +1064,7 @@ The repository source for this matrix is [docs/AUTH.md](https://github.com/X360-
 
 ## Collections
 
-URL: https://rover.x360aitech.com/guides/collections/
+URL: https://x360aitech.com/rover/guides/collections/
 
 An X360 Rover collection is a directory with `x360.collection.yaml`. Each request is a `*.x360.yaml` file so git diffs stay reviewable and editors can author files directly.
 
@@ -1157,7 +1157,7 @@ See the [YAML reference](/reference/yaml/).
 
 ## OpenAPI contract testing
 
-URL: https://rover.x360aitech.com/guides/contract-testing/
+URL: https://x360aitech.com/rover/guides/contract-testing/
 
 X360 Rover can validate collection runs against an OpenAPI document. Pass `--contract` on the CLI, or set `x360.contract` in VS Code.
 
@@ -1187,7 +1187,7 @@ Set **X360 Rover › Contract** to the OpenAPI file. Failures appear as diagnost
 
 ## Data-driven runs
 
-URL: https://rover.x360aitech.com/guides/data-driven/
+URL: https://x360aitech.com/rover/guides/data-driven/
 
 X360 Rover can repeat a collection for each row in a CSV or JSON file.
 
@@ -1221,7 +1221,7 @@ extract:
 
 ## Environments and secrets
 
-URL: https://rover.x360aitech.com/guides/environments-secrets/
+URL: https://x360aitech.com/rover/guides/environments-secrets/
 
 X360 Rover keeps secret values out of collection files. Environment YAML stores secret **names**. Values come from the OS environment, a gitignored `.env` file, `--env-var`, or the editor secret store.
 
@@ -1285,7 +1285,7 @@ x360-rover env show ./my-api staging
 
 ## HTTP and REST files
 
-URL: https://rover.x360aitech.com/guides/http-files/
+URL: https://x360aitech.com/rover/guides/http-files/
 
 X360 Rover runs `.http` and `.rest` files used by REST Client and JetBrains HTTP Client. You can send a request in the editor and run the same file from the CLI.
 
@@ -1331,7 +1331,7 @@ If the workspace is not trusted, X360 Rover does not run `.http` files.
 
 ## Import collections
 
-URL: https://rover.x360aitech.com/guides/import/
+URL: https://x360aitech.com/rover/guides/import/
 
 X360 Rover imports existing collections into ordinary YAML that you can edit by hand, with Copilot, or with Cursor.
 
@@ -1373,7 +1373,7 @@ x360-rover run ./x360-from-postman --env local
 
 ## Mock servers
 
-URL: https://rover.x360aitech.com/guides/mocks/
+URL: https://x360aitech.com/rover/guides/mocks/
 
 X360 Rover can start a local mock server from a collection or an OpenAPI spec. The default bind address is `127.0.0.1`.
 
@@ -1412,7 +1412,7 @@ Mocks stay on localhost unless you set `--host`. Restricted Mode blocks starting
 
 ## Protocols
 
-URL: https://rover.x360aitech.com/guides/protocols/
+URL: https://x360aitech.com/rover/guides/protocols/
 
 X360 Rover sends HTTP by default. Set `request.protocol` to `websocket`, `sse`, or `grpc`. GraphQL and SOAP use HTTP bodies.
 
@@ -1498,7 +1498,7 @@ The request editor has a protocol selector. Auth headers are reused; gRPC sends 
 
 ## Reporters
 
-URL: https://rover.x360aitech.com/guides/reporters/
+URL: https://x360aitech.com/rover/guides/reporters/
 
 X360 Rover can emit one or more reporters from a single run.
 
@@ -1530,7 +1530,7 @@ The repository includes `schemas/junit.xsd` for JUnit validation.
 
 ## Scripting with pm and bru
 
-URL: https://rover.x360aitech.com/guides/scripting/
+URL: https://x360aitech.com/rover/guides/scripting/
 
 X360 Rover runs Postman `pm.*` and Bruno `bru.*` scripts in imported collections. Native scripts use `scripts.pre` and `scripts.post`. The sandbox exposes `req`, `res`, `x360.setVar`, `test()`, and `expect()`.
 
@@ -1566,7 +1566,7 @@ A script failure reports `X360_SCRIPT`. See [Troubleshooting](/troubleshooting/)
 
 ## Licensing
 
-URL: https://rover.x360aitech.com/licensing/
+URL: https://x360aitech.com/rover/licensing/
 
 X360 Rover is **source-available**, not OSI open source. The license text is [LICENSE](https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE) in the repository. The repository notes that the license needs legal review.
 
@@ -1603,7 +1603,7 @@ A failed CI license check exits with code `2`.
 
 ## Migrate from Bruno
 
-URL: https://rover.x360aitech.com/migrate/bruno/
+URL: https://x360aitech.com/rover/migrate/bruno/
 
 Bruno stores collections as files in git. X360 Rover also stores collections as files, using `*.x360.yaml` instead of `.bru`.
 
@@ -1629,7 +1629,7 @@ Bruno’s own CLI is `bru` (`npm install -g @usebruno/cli`). See [Bruno CLI docs
 
 ## Migrate from Insomnia
 
-URL: https://rover.x360aitech.com/migrate/insomnia/
+URL: https://x360aitech.com/rover/migrate/insomnia/
 
 ```bash
 x360-rover import insomnia ./insomnia.json ./x360-from-insomnia
@@ -1649,7 +1649,7 @@ Insomnia is an Apache-2.0 desktop client from Kong, with the Inso CLI for CI. Se
 
 ## Migrate from Postman
 
-URL: https://rover.x360aitech.com/migrate/postman/
+URL: https://x360aitech.com/rover/migrate/postman/
 
 To move from Postman to X360 Rover, export the collection as JSON (v2.1), import it, then run the YAML collection in the editor or CI.
 
@@ -1684,7 +1684,7 @@ Newman and the Postman CLI run Postman collections from the command line. X360 R
 
 ## Migrate from REST Client
 
-URL: https://rover.x360aitech.com/migrate/rest-client/
+URL: https://x360aitech.com/rover/migrate/rest-client/
 
 You can keep existing `.http` and `.rest` files. X360 Rover highlights them, sends requests in the editor, and runs the same files from the CLI.
 
@@ -1705,7 +1705,7 @@ REST Client by Huachao Mao is the Marketplace extension `humao.rest-client`. See
 
 ## Migrate from Thunder Client
 
-URL: https://rover.x360aitech.com/migrate/thunder-client/
+URL: https://x360aitech.com/rover/migrate/thunder-client/
 
 Thunder Client is a VS Code and JetBrains API client. X360 Rover does not ship a Thunder Client importer. Recreate requests as `*.x360.yaml` files, or export what you can to OpenAPI, Postman, or curl and import those.
 
@@ -1732,7 +1732,7 @@ Thunder Client’s current plans and feature matrix are on [thunderclient.com/pr
 
 ## Editor and runtime config
 
-URL: https://rover.x360aitech.com/reference/config/
+URL: https://x360aitech.com/rover/reference/config/
 
 X360 Rover is configured with VS Code settings, environment variables, and files in the collection. There is no required cloud account.
 
@@ -1781,7 +1781,7 @@ Request secrets are ordinary environment variables referenced as `{{process.env.
 
 ## YAML and file format reference
 
-URL: https://rover.x360aitech.com/reference/yaml/
+URL: https://x360aitech.com/rover/reference/yaml/
 
 X360 Rover collections are YAML. This page follows the JSON schemas in `packages/core/schemas/` and [docs/file-format.md](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/file-format.md).
 
@@ -1854,7 +1854,7 @@ Required: `kind: environment`, `name`.
 
 ## Security and compliance
 
-URL: https://rover.x360aitech.com/security/
+URL: https://x360aitech.com/rover/security/
 
 X360 Rover is local-first. It does not require an account and does not send telemetry. X360 AI Tech does not receive requests, responses, collections, or secrets.
 
@@ -1899,7 +1899,7 @@ Repository policy: [SECURITY.md](https://github.com/X360-Technologies/x360-rover
 
 ## Troubleshooting
 
-URL: https://rover.x360aitech.com/troubleshooting/
+URL: https://x360aitech.com/rover/troubleshooting/
 
 Every X360 Rover error has a code, a plain-English cause, a fix, and this page. The CLI prints that summary after a failed run, including the request file and line.
 

@@ -22,4 +22,4 @@ These topics are suggestions for the public repository. They are not applied aut
 - contract-testing
 - http-file
 
-Documentation: https://rover.x360aitech.com/
+Documentation: https://x360aitech.com/rover/

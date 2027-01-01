@@ -7,7 +7,7 @@ authors:
     alias: X360 AI Tech
     website: https://x360aitech.com
 repository-code: https://github.com/X360-Technologies/x360-rover
-url: https://rover.x360aitech.com
+url: https://x360aitech.com/rover/
 license-url: https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE
 version: 1.2.1
 abstract: Local-first API testing for VS Code, Cursor, and CI/CD. Collections are YAML files in git.
