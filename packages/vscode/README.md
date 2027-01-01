@@ -23,7 +23,7 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 ## VS Code
 
 1. Build the extension: `npm run package:vsix`
-2. Install `packages/vscode/x360-rover-1.0.1.vsix` with **Extensions: Install from VSIX…**
+2. Install `packages/vscode/x360-rover-1.1.0.vsix` with **Extensions: Install from VSIX…**
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
@@ -40,6 +40,10 @@ The request editor supports HTTP plus WebSocket, SSE, and gRPC. WebSocket shows 
 ![SSE event stream](media/screenshots/sse-editor.png)
 
 ![gRPC call log](media/screenshots/grpc-editor.png)
+
+![Environment editor](media/screenshots/environment-editor.png)
+
+![Compare environments](media/screenshots/environment-compare.png)
 
 ## Cursor, Windsurf, and VSCodium
 

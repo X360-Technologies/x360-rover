@@ -14,7 +14,7 @@ flowchart LR
 
 ## Ports and adapters
 
-The core owns collection loading, variable resolution, request execution, assertions, and redaction. The CLI, MCP server, and editor call that engine. They do not reimplement HTTP or YAML rules.
+The core owns collection loading, environment files, variable resolution, request execution, assertions, and redaction. Variable precedence is runtime, request, folder, environment, collection, global, then `process.env`. The CLI, MCP server, and editor call that engine. They do not reimplement HTTP or YAML rules.
 
 ## Strategies and plugins
 

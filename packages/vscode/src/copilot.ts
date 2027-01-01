@@ -6,6 +6,10 @@ import {
   importOpenApi,
   importPostmanCollection,
   loadCollection,
+  listEnvironments,
+  createEnvironment,
+  setEnvironmentVariable,
+  publicEnvironmentView,
   readYamlFile,
   requestFromCurl,
   runCollection,
@@ -32,6 +36,9 @@ function registerLanguageModelTools(context: vscode.ExtensionContext): void {
     ["x360_run_request", runRequestTool()],
     ["x360_run_collection", runCollectionTool()],
     ["x360_import_collection", importCollectionTool()],
+    ["x360_list_environments", listEnvironmentsTool()],
+    ["x360_create_environment", createEnvironmentTool()],
+    ["x360_update_environment_variable", updateEnvironmentVariableTool()],
   ];
 
   for (const [name, tool] of tools) {
@@ -236,6 +243,43 @@ function importCollectionTool(): vscode.LanguageModelTool<ToolInput> {
       else if (format === "openapi") importOpenApi(source, dest);
       else throw new Error("format must be bruno, postman, or openapi");
       return textResult({ imported: format, dest, requests: loadCollection(dest).requests.length });
+    },
+  };
+}
+
+function listEnvironmentsTool(): vscode.LanguageModelTool<ToolInput> {
+  return {
+    async invoke(options) {
+      const collection = String(options.input.collection || workspaceCollections()[0] || "");
+      if (!collection) throw new Error("No collection found. Pass collection as an absolute path.");
+      return textResult(listEnvironments(collection).map((env) => publicEnvironmentView(env)));
+    },
+  };
+}
+
+function createEnvironmentTool(): vscode.LanguageModelTool<ToolInput> {
+  return {
+    async invoke(options) {
+      const collection = String(options.input.collection || "");
+      const name = String(options.input.name || "");
+      if (!collection || !name) throw new Error("collection and name are required");
+      return textResult(publicEnvironmentView(createEnvironment(collection, name)));
+    },
+  };
+}
+
+function updateEnvironmentVariableTool(): vscode.LanguageModelTool<ToolInput> {
+  return {
+    async invoke(options) {
+      const secret = Boolean(options.input.secret);
+      const env = setEnvironmentVariable(String(options.input.collection), String(options.input.environment), {
+        name: String(options.input.name),
+        value: secret ? undefined : String(options.input.value ?? ""),
+        secret,
+        description: options.input.description ? String(options.input.description) : "",
+        enabled: options.input.enabled === undefined ? true : Boolean(options.input.enabled),
+      });
+      return textResult(publicEnvironmentView(env));
     },
   };
 }

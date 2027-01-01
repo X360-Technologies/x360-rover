@@ -28,7 +28,30 @@ export {
   readYamlFile,
   writeYamlFile,
 } from "./format/yaml.js";
-export { interpolate, lookup, maskSecrets, collectSecretValues } from "./vars/resolve.js";
+export { interpolate, lookup, resolveVariable, maskSecrets, collectSecretValues } from "./vars/resolve.js";
+export {
+  GLOBALS_FILE,
+  VARIABLE_PRECEDENCE,
+  listEnvironments,
+  readEnvironment,
+  writeEnvironment,
+  createEnvironment,
+  duplicateEnvironment,
+  renameEnvironment,
+  deleteEnvironment,
+  setEnvironmentVariable,
+  unsetEnvironmentVariable,
+  compareEnvironments,
+  importDotenvIntoEnvironment,
+  exportEnvironmentExample,
+  parseBulkAssignments,
+  loadGlobals,
+  saveGlobals,
+  publicEnvironmentView,
+  normalizeEnvironment,
+  environmentFilePath,
+} from "./environments.js";
+export type { EnvironmentVariable, GlobalsFile } from "./types.js";
 export { parseDotenv, loadDotenvFiles } from "./vars/dotenv.js";
 export { getByJsonPath } from "./vars/jsonpath.js";
 export { runCollection } from "./runner/run.js";

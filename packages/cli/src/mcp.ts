@@ -78,6 +78,41 @@ const tools = [
     },
   },
   {
+    name: "list_environments",
+    description: "List environments and non-secret variables. Secret values are never returned.",
+    inputSchema: {
+      type: "object",
+      properties: { collection: { type: "string" } },
+      required: ["collection"],
+    },
+  },
+  {
+    name: "create_environment",
+    description: "Create an empty environment in a collection.",
+    inputSchema: {
+      type: "object",
+      properties: { collection: { type: "string" }, name: { type: "string" } },
+      required: ["collection", "name"],
+    },
+  },
+  {
+    name: "update_environment_variable",
+    description: "Create or update one environment variable. Secret values are not accepted or returned.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        collection: { type: "string" },
+        environment: { type: "string" },
+        name: { type: "string" },
+        value: { type: "string" },
+        secret: { type: "boolean" },
+        description: { type: "string" },
+        enabled: { type: "boolean" },
+      },
+      required: ["collection", "environment", "name"],
+    },
+  },
+  {
     name: "request_from_curl",
     description: "Convert a curl command into an X360 request object.",
     inputSchema: {
@@ -113,7 +148,7 @@ export async function handleMcpMessage(msg: JsonRpc): Promise<unknown> {
       return ok(msg.id, {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "x360-rover", version: "1.0.1" },
+        serverInfo: { name: "x360-rover", version: "1.1.0" },
       });
     }
     if (msg.method === "tools/list") {
@@ -192,6 +227,26 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
     else if (format === "openapi") importOpenApi(source, dest);
     else throw new Error(`Unknown format ${format}`);
     return `Imported ${format} into ${dest}`;
+  }
+  if (name === "list_environments") {
+    const { listEnvironments, publicEnvironmentView } = await import("@x360ai/rover-core");
+    return JSON.stringify(listEnvironments(path.resolve(String(args.collection))).map((env) => publicEnvironmentView(env)), null, 2);
+  }
+  if (name === "create_environment") {
+    const { createEnvironment, publicEnvironmentView } = await import("@x360ai/rover-core");
+    return JSON.stringify(publicEnvironmentView(createEnvironment(path.resolve(String(args.collection)), String(args.name))), null, 2);
+  }
+  if (name === "update_environment_variable") {
+    const { setEnvironmentVariable, publicEnvironmentView } = await import("@x360ai/rover-core");
+    const secret = Boolean(args.secret);
+    const env = setEnvironmentVariable(path.resolve(String(args.collection)), String(args.environment), {
+      name: String(args.name),
+      value: secret ? undefined : String(args.value ?? ""),
+      secret,
+      description: args.description ? String(args.description) : "",
+      enabled: args.enabled === undefined ? true : Boolean(args.enabled),
+    });
+    return JSON.stringify(publicEnvironmentView(env), null, 2);
   }
   if (name === "request_from_curl") {
     return JSON.stringify(requestFromCurl(String(args.curl), args.name ? String(args.name) : undefined), null, 2);

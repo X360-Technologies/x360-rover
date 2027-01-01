@@ -87,6 +87,15 @@ export function loadCollection(rootDir: string): LoadedCollection {
       const env = readYamlFile<EnvironmentFile>(path.join(envDir, name));
       env.kind = "environment";
       env.name = env.name || name.replace(/\.ya?ml$/, "");
+      if (env.entries) {
+        env.variables = {};
+        env.secrets = [];
+        for (const entry of env.entries) {
+          if (entry.enabled === false) continue;
+          if (entry.secret) env.secrets.push(entry.name);
+          else env.variables[entry.name] = entry.value ?? "";
+        }
+      }
       environments.push(env);
     }
   }

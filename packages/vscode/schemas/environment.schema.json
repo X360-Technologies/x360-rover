@@ -12,6 +12,20 @@
       "type": "array",
       "items": { "type": "string" },
       "description": "Secret names only. Values come from the OS environment or a gitignored .env file."
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "value": { "type": "string" },
+          "secret": { "type": "boolean" },
+          "description": { "type": "string" },
+          "enabled": { "type": "boolean" }
+        }
+      }
     }
   }
 }

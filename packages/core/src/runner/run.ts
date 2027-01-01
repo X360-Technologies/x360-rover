@@ -14,6 +14,9 @@ import type {
   SecretStore,
 } from "../types.js";
 import { loadCollection } from "../format/yaml.js";
+import { enabledValues, entriesFrom, loadGlobals } from "../environments.js";
+import type { VariableScope } from "../vars/resolve.js";
+import { resolveVariable } from "../vars/resolve.js";
 import { defaultDotenvPaths, loadDotenvFiles } from "../vars/dotenv.js";
 import {
   collectSecretValues,
@@ -50,15 +53,22 @@ export async function runCollection(options: RunOptions): Promise<RunSummary> {
     ...defaultDotenvPaths(collection.rootDir, cwd),
   ]);
 
-  const envFile = pickEnvironment(collection, options.envName);
-  const secrets = buildSecretStore(envFile, dotenv, process.env);
-  const vars: Record<string, string> = {
-    ...(collection.collection.variables || {}),
-    ...(envFile?.variables || {}),
-    ...(options.envVars || {}),
-  };
+  const envFile = pickEnvironment(collection, options.noEnvironment ? "" : options.envName, options.noEnvironment);
+  const secrets = buildSecretStore(envFile, dotenv, process.env, options.secretValues);
+  const globals = loadGlobals(collection.rootDir);
+  const runtime: Record<string, string> = { ...(options.envVars || {}) };
+  const vars = runtime;
+  const envEntries = envFile ? entriesFrom(envFile) : [];
+  const envEnabled = enabledValues(envEntries);
+  const globalEnabled = enabledValues(entriesFrom(globals));
+  const baseScopes: VariableScope[] = [
+    { scope: "runtime", values: runtime },
+    { scope: "environment", values: envEnabled.values, secrets: envEnabled.secrets },
+    { scope: "collection", values: { ...(collection.collection.variables || {}) } },
+    { scope: "global", values: globalEnabled.values, secrets: globalEnabled.secrets },
+  ];
 
-  const ctx: ResolveContext = { vars, secrets, processEnv: process.env, strictVars: options.strictVars };
+  const ctx: ResolveContext = { vars, secrets, processEnv: process.env, strictVars: options.strictVars, scopes: baseScopes };
   const secretValues = () => collectSecretValues({ ...ctx, vars });
   const iterations = options.iterationDataPath
     ? loadIterationData(options.iterationDataPath)
@@ -92,7 +102,11 @@ export async function runCollection(options: RunOptions): Promise<RunSummary> {
   for (let i = 0; i < iterations.length; i++) {
     const row = iterations[i];
     const iterCtx: ResolveContext = row
-      ? { ...ctx, vars: { ...ctx.vars, ...row, iteration: String(i + 1) } }
+      ? {
+          ...ctx,
+          vars: { ...ctx.vars, ...row, iteration: String(i + 1) },
+          scopes: [{ scope: "runtime", values: { ...ctx.vars, ...row, iteration: String(i + 1) } }, ...(ctx.scopes || []).filter((scope) => scope.scope !== "runtime")],
+        }
       : ctx;
     const label = row ? ` [iteration ${i + 1}]` : "";
     if (sequential) {
@@ -170,6 +184,7 @@ async function executeRequest(
 ): Promise<RequestRunResult> {
   const logs: string[] = [];
   const data = structuredClone(loaded.data);
+  ctx = requestContext(ctx, loaded, collection);
   const started = Date.now();
   const extracts: Record<string, string> = {};
   const assertions: AssertionResult[] = [];
@@ -363,14 +378,21 @@ function collectVariableSources(url: string, ctx: ResolveContext): VariableSourc
 }
 
 function scopeOf(name: string, ctx: ResolveContext): VariableSource["scope"] {
-  if (name === "iteration" || ctx.vars.iteration) {
-    if (name === "iteration") return "iteration";
-  }
-  if (name.startsWith("secret:") || name.startsWith("process.env.")) return "secret";
-  if (ctx.secrets.names.has(name)) return "secret";
-  if (Object.prototype.hasOwnProperty.call(ctx.vars, name)) return "environment";
-  if (ctx.processEnv[name] !== undefined) return "process";
-  return "missing";
+  if (name === "iteration") return "iteration";
+  return resolveVariable(name, ctx).scope;
+}
+
+function requestContext(ctx: ResolveContext, loaded: LoadedRequest, collection: LoadedCollection): ResolveContext {
+  const folders = folderChain(loaded.folderPath, collection.folders);
+  const folderValues: Record<string, string> = {};
+  for (const folder of folders) Object.assign(folderValues, folder.data.variables || {});
+  const scopes: VariableScope[] = [
+    { scope: "runtime", values: ctx.vars },
+    { scope: "request", values: { ...(loaded.data.variables || {}) } },
+    { scope: "folder", values: folderValues },
+    ...(ctx.scopes || []).filter((scope) => scope.scope !== "runtime"),
+  ];
+  return { ...ctx, scopes };
 }
 
 function extractValue(
@@ -425,7 +447,9 @@ function folderChain(folderPath: string, folders: LoadedFolder[]): LoadedFolder[
 function pickEnvironment(
   collection: LoadedCollection,
   envName?: string,
+  noEnvironment = false,
 ): EnvironmentFile | undefined {
+  if (noEnvironment || envName === "") return undefined;
   if (!envName) return collection.environments[0];
   const found = collection.environments.find((e) => e.name === envName);
   if (!found) {
@@ -440,12 +464,17 @@ function buildSecretStore(
   envFile: EnvironmentFile | undefined,
   dotenv: Record<string, string>,
   processEnv: NodeJS.ProcessEnv,
+  secretValues?: Record<string, string>,
 ): SecretStore {
   const names = new Set<string>(envFile?.secrets || []);
   const values: Record<string, string> = { ...dotenv };
   for (const name of names) {
     if (processEnv[name] !== undefined) values[name] = processEnv[name] as string;
     else if (dotenv[name] !== undefined) values[name] = dotenv[name];
+  }
+  for (const [name, value] of Object.entries(secretValues || {})) {
+    names.add(name);
+    values[name] = value;
   }
   for (const [k, v] of Object.entries(dotenv)) {
     names.add(k);

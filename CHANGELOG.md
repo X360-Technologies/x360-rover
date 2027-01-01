@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Environment manager in the Rover sidebar: create, duplicate, rename, delete, and set the active environment.
+- Environment editor with variable rows, search, bulk KEY=VALUE edits, `.env` import, and non-secret `.env.example` export.
+- Compare view shows each variable across environments and highlights missing values.
+- Secret values stay in editor SecretStorage. YAML keeps only the secret name. The CLI resolves secrets from environment variables, `.env`, and `--env-var`.
+- Variable hover shows the resolved value, masked when secret, and the scope it came from. Undefined variables offer a quick fix that creates them in the active environment.
+- `x360-rover env list|create|set|unset|show` and MCP tools list, create, and update environments without returning secret values.
+
 ## 1.0.1
 
 - CI workflows pass `X360_LICENSE_KEY` into CLI runs and skip those runs when the secret is unavailable, including fork pull requests.

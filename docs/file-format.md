@@ -94,7 +94,11 @@ secrets:
   - API_TOKEN
 ```
 
-Secret values come from the OS environment or a gitignored `.env` file. They are never written back to disk by the runner.
+Secret values come from the OS environment, a gitignored `.env` file, `--env-var`, or the editor secret store. The environment file stores the secret name only. Optional `entries` rows add description and enabled state. Secret values are never written to YAML.
+
+Variable precedence is runtime, then request, folder, environment, collection, global, then `process.env`. Global variables live in `x360.globals.yaml`.
+
+The Environments view can create, duplicate, rename, delete, and edit environments without opening the YAML. `x360-rover env list|create|set|unset|show` does the same from the command line. `env show` masks secrets.
 
 ## Scripts
 

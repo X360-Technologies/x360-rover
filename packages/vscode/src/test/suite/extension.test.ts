@@ -84,11 +84,31 @@ suite("X360 Rover extension", () => {
       "x360.configureMcp",
       "x360.openWalkthrough",
       "x360.storeSecret",
+      "x360.newEnvironment",
+      "x360.compareEnvironments",
+      "x360.debugEnvironment",
       "x360.debugTrust",
       "x360.debugChatRoute",
     ]) {
       assert.ok(commands.includes(command), `missing command ${command}`);
     }
+  });
+
+  test("creates, compares, and deletes environments without writing secret values", async () => {
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    await vscode.commands.executeCommand("x360.debugEnvironment", "create", root, "staging");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "duplicate", root, "staging", "preview");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "rename", root, "preview", "review");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "storeSecret", root, "staging", "API_TOKEN");
+    const yaml = fs.readFileSync(path.join(root, "environments", "staging.yaml"), "utf8");
+    assert.ok(!yaml.includes("stored-secret-value"), "secret values must not be written to YAML");
+    const key = String(await vscode.commands.executeCommand("x360.debugEnvironment", "secretKey", root, "staging", "API_TOKEN"));
+    assert.ok(key.includes("staging"));
+    assert.ok(key.includes("API_TOKEN"));
+    await vscode.commands.executeCommand("x360.compareEnvironments");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "delete", root, "review");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "delete", root, "staging");
+    assert.ok(!fs.existsSync(path.join(root, "environments", "staging.yaml")));
   });
 
   test("opens a request, copies curl, and reports workspace trust", async () => {

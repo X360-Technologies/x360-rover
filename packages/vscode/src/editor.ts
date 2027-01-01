@@ -21,6 +21,7 @@ export function openRequestEditor(
   context: vscode.ExtensionContext,
   filePath: string,
   getEnvName: () => string | undefined,
+  getRunExtras?: () => Promise<{ noEnvironment?: boolean; secretValues?: Record<string, string> }>,
 ): void {
   const existing = panels.get(filePath);
   if (existing) {
@@ -134,7 +135,8 @@ export function openRequestEditor(
       try {
         const summary = await runCollection({
           collectionDir,
-          envName: getEnvName(),
+          envName: getEnvName() || undefined,
+          ...(getRunExtras ? await getRunExtras() : {}),
           requestFilter: path.relative(collectionDir, filePath).replaceAll("\\", "/"),
           timeoutMs: vscode.workspace.getConfiguration("x360").get<number>("timeoutMs") || 30000,
           cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,

@@ -35,7 +35,7 @@ describe("CLI commands and UX", () => {
     expect(help.status).toBe(0);
     expect(help.stdout).toContain("x360-rover");
     const version = await run(["--version"]);
-    expect(version.stdout).toContain("1.0.1");
+    expect(version.stdout).toContain("1.1.0");
   });
 
   it("inits a collection, imports curl, and writes a snippet", async () => {
