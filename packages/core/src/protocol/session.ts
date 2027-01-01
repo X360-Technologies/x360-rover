@@ -1,4 +1,4 @@
-import type { HttpResponseData, RequestConfig, TimingBreakdown } from "../types.js";
+import type { GrpcResponseStatus, HttpResponseData, RequestConfig, TimingBreakdown } from "../types.js";
 import { runWebSocket } from "./websocket.js";
 import { runSse } from "./sse.js";
 import { runGrpc } from "./grpc.js";
@@ -26,12 +26,14 @@ export function protocolResponse(
   started: number,
   url: string,
   timings?: Partial<TimingBreakdown>,
+  grpc?: GrpcResponseStatus,
 ): HttpResponseData {
   const bodyText = typeof body === "string" ? body : JSON.stringify(body, null, 2);
   const totalMs = Date.now() - started;
   return {
     status,
-    statusText: status < 400 ? "OK" : "Error",
+    statusText: grpc ? grpc.statusText : status < 400 ? "OK" : "Error",
+    grpc,
     headers: { "content-type": "application/json" },
     bodyText,
     bodyJson: typeof body === "string" ? undefined : body,

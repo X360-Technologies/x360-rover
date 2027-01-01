@@ -2,7 +2,7 @@
 
 Local-first API testing for VS Code, Cursor, and CI/CD, including gRPC. Collections are plain YAML files in your own repository. The `x360-rover` CLI (`x360` alias) runs the same collections in pipelines.
 
-**Featured: gRPC testing in VS Code and Cursor.** Unary and streaming calls, reflection or a `.proto` file, metadata auth, deadlines, and TLS. On X360 Rover 1.2.4 or later, tests can assert real gRPC status codes and names such as `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`, and the editor UI can set a client certificate, client key, passphrase, and custom CA. Guide: [docs/guides/grpc.md](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md). Product page: [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+**Featured: gRPC testing in VS Code and Cursor.** Unary and streaming calls, reflection or a `.proto` file, metadata auth, deadlines, and TLS. Since 1.2.4, tests can assert real gRPC status codes and names such as `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`, and the Auth tab can set a client certificate, client key, PFX, passphrase, and custom CA. Guide: [docs/guides/grpc.md](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md). Product page: [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
 
 **Docs:** [Documentation](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · [Install](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/getting-started.md) · [Product page](https://x360aitech.com/rover) · [CI/CD](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/overview.md) · [Security](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/security.md)
 
@@ -14,7 +14,7 @@ Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.
 2. Open a folder that contains `x360.collection.yaml`
 3. Use the **X360 Rover** activity bar to open requests, switch environments, and run collections
 
-The request editor supports HTTP, WebSocket, SSE, and gRPC. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection.
+The request editor supports HTTP, WebSocket, SSE, and gRPC. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection. The response panel shows the gRPC status name, code, message, and trailers. The Auth tab can pick a client certificate, key, custom CA, and PFX. The passphrase is stored as a secret and is not written to YAML.
 
 ![Collections tree and request editor](media/screenshots/tree-and-editor.png)
 

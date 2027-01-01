@@ -11,7 +11,7 @@ X360 Rover tests a gRPC API from a .proto file. Set grpc.protoPath to that file,
 
 ## Example
 
-The status assertion in this example requires X360 Rover 1.2.4 or later.
+The status assertion in this example is available since 1.2.4. A successful call stays at HTTP status 200.
 
 
 ```yaml
@@ -30,7 +30,9 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 0
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
 ```
 
 ```bash

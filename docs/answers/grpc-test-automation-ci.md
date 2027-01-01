@@ -11,7 +11,7 @@ X360 Rover automates gRPC tests in CI with the same YAML collection used in the 
 
 ## Example
 
-The status assertion in this example requires X360 Rover 1.2.4 or later.
+The status assertion in this example is available since 1.2.4. A successful call stays at HTTP status 200.
 
 
 ```yaml
@@ -30,7 +30,9 @@ request:
     streaming: unary
 tests:
   - name: call succeeded
-    expression: res.status === 0
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
 ```
 
 ```bash

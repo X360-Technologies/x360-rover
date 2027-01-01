@@ -22,17 +22,12 @@ import {
 } from "@x360ai/rover-core";
 import { openAssistant } from "./chat.js";
 import { publishContractDiagnostics } from "./diagnostics.js";
+import { editorTlsOptions, pickTlsFile, storeClientCertPassphrase } from "./tls.js";
 
 let contractDiagnostics: vscode.DiagnosticCollection;
 
 export function setContractDiagnostics(collection: vscode.DiagnosticCollection): void {
   contractDiagnostics = collection;
-}
-
-function clientCertOptions(): { tls?: { pfxFile?: string; passphrase?: string } } {
-  const pfxFile = vscode.workspace.getConfiguration("x360").get<string>("clientCert");
-  if (!pfxFile) return {};
-  return { tls: { pfxFile, passphrase: process.env.X360_CLIENT_CERT_PASSPHRASE } };
 }
 
 const panels = new Map<string, vscode.WebviewPanel>();
@@ -109,18 +104,30 @@ export function openRequestEditor(
       });
       return;
     }
-    if (msg.type === "pickCert") {
-      const picked = await vscode.window.showOpenDialog({
-        canSelectMany: false,
-        filters: { Certificate: ["pfx", "p12", "pem"] },
-        openLabel: "Use certificate",
-      });
-      if (picked?.[0]) {
+    if (msg.type === "pickCert" || msg.type === "pickTls") {
+      const kind = (msg.kind || "pfx") as "cert" | "key" | "ca" | "pfx";
+      const picked = await pickTlsFile(kind);
+      if (picked) {
         const data = readYamlFile<RequestFile>(filePath);
-        data.request.tls = { ...(data.request.tls || {}), pfxFile: picked[0].fsPath };
+        const tls = { ...(data.request.tls || {}) };
+        if (kind === "pfx") tls.pfxFile = picked;
+        if (kind === "cert") tls.certFile = picked;
+        if (kind === "key") tls.keyFile = picked;
+        if (kind === "ca") tls.caFile = picked;
+        delete tls.passphrase;
+        data.request.tls = tls;
         saveRequest(filePath, data);
-        panel.webview.postMessage({ type: "certPicked", path: picked[0].fsPath });
+        panel.webview.postMessage({ type: "tlsPicked", kind, path: picked });
       }
+      return;
+    }
+    if (msg.type === "storePassphrase") {
+      const stored = await storeClientCertPassphrase(context);
+      panel.webview.postMessage({
+        type: "passphraseStatus",
+        ok: stored,
+        message: stored ? "Passphrase stored as a secret. It is not written to YAML." : "Passphrase was not changed.",
+      });
       return;
     }
     if (msg.type === "pickProto") {
@@ -196,7 +203,7 @@ export function openRequestEditor(
           scriptsEnabled: vscode.workspace.isTrusted,
           history: vscode.workspace.getConfiguration("x360").get<boolean>("history") !== false,
           contractPath: vscode.workspace.getConfiguration("x360").get<string>("contract") || undefined,
-          http: clientCertOptions(),
+          http: await editorTlsOptions(context),
         });
         lastResult = summary.results[0];
         if (lastResult?.filePath) publishContractDiagnostics(contractDiagnostics, lastResult.filePath, lastResult.assertions || []);

@@ -20,8 +20,7 @@ X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. Set `reque
 
 ![gRPC call log](../../packages/vscode/media/screenshots/grpc-editor.png)
 
-> [!NOTE]
-> On X360 Rover 1.2.4 or later, a gRPC call records the real status code and status name. Success is `OK` with code `0`. Other results include names such as `NOT_FOUND` and `UNAUTHENTICATED`, and tests can assert them.
+Since 1.2.4, a gRPC call records the real status code and status name. A successful call stays at HTTP status `200`, so collections that already test `res.status === 200` still pass. The gRPC result is stored separately: `grpc.code` is `0` for `OK`, and `grpc.status` is the name, such as `OK`, `NOT_FOUND`, or `UNAUTHENTICATED`.
 
 ## Before you start
 
@@ -71,10 +70,12 @@ request:
     useReflection: false
 tests:
   - name: call succeeded
-    expression: res.status === 0
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
 ```
 
-This request validates against `packages/core/schemas/request.schema.json`.
+This request validates against `packages/core/schemas/request.schema.json`. The status assertion is available since 1.2.4.
 
 ## Unary calls
 
@@ -155,13 +156,22 @@ Keep the token in the environment or a gitignored `.env` file. See [Environments
 
 ## TLS and mutual TLS
 
-Use `grpcs://` for TLS. From the CLI, pass a custom CA with `--cacert`. For mutual TLS, also pass the client certificate and key:
+Use `grpcs://` for TLS. From the CLI, pass a custom CA with `--cacert`. For mutual TLS, pass the client certificate and key, or a PFX:
 
 ```bash
 x360-rover run ./examples/protocols --cacert ca.pem --cert client.pem --key client-key.pem
+x360-rover run ./examples/protocols --cacert ca.pem --pfx client.pfx
 ```
 
-On X360 Rover 1.2.4 or later, the editor UI can set the client certificate, client key, passphrase, and custom CA for a gRPC call. Keep the passphrase out of the YAML file.
+Prefer `X360_CLIENT_CERT_PASSPHRASE` for the PFX passphrase. `--passphrase` also works, and a command-line value can remain in shell history.
+
+Since 1.2.4, the editor Auth tab can set the client certificate, client key, custom CA, or PFX for HTTP and gRPC. Store the passphrase with **Store passphrase**. It stays in SecretStorage and is not written to YAML. AI tools see the secret name only.
+
+| Problem | What X360 Rover reports |
+| --- | --- |
+| Server certificate is not trusted | Choose the CA that signed it. |
+| Certificate and key do not match | Choose the certificate and key that were issued together. |
+| Passphrase is wrong or missing | Store the passphrase as a secret and try again. |
 
 ## Deadlines
 
@@ -174,17 +184,48 @@ request:
 
 ## Assertions
 
-Assert the response body. On X360 Rover 1.2.4 or later, also assert the real gRPC status code and status name. Success is code `0` and name `OK`. A missing resource can be asserted as `NOT_FOUND`, and a rejected credential as `UNAUTHENTICATED`.
+Assert the response body. Since 1.2.4, also assert the real gRPC status code and status name.
+
+| Field | Meaning |
+| --- | --- |
+| `res.status` | HTTP-style status. A successful gRPC call stays at `200`. A failed call uses the numeric gRPC code. |
+| `grpc.code` | Numeric status. `0` is OK. |
+| `grpc.status` | Name, such as `OK`, `NOT_FOUND`, or `UNAUTHENTICATED`. |
+| `grpc.message` | Status message from the server. |
+| `grpc.details` | Status details. |
+| `grpc.trailers` | Trailing metadata. |
+
+The editor response panel, the CLI summary, and the JUnit test name show the gRPC status. A non-OK status fails the run unless a test asserts that status and passes.
 
 ```yaml
 tests:
   - name: call succeeded
-    expression: res.status === 0
-  - name: status name
-    expression: res.getStatusText() === "OK"
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
   - name: echo text
     expression: res.body.text === "echo:hello"
 ```
+
+A missing item can be asserted with the shipped status expressions:
+
+```yaml
+tests:
+  - name: Missing item
+    expression: grpc.status === "NOT_FOUND"
+  - name: Status code
+    expression: response.status === 5
+```
+
+Postman and Bruno scripts can use the same fields:
+
+```javascript
+pm.test("not found", () => pm.response.to.have.status("NOT_FOUND"));
+pm.test("code", () => pm.expect(pm.response.grpc.code).to.equal(5));
+test("bru status", () => expect(res.grpc.status).to.equal("NOT_FOUND"));
+```
+
+`pm.response.to.have.status` accepts `200` for a successful call, the numeric gRPC code, or the status name.
 
 For streams, assert `res.body.messages`.
 
@@ -202,6 +243,8 @@ Commercial CI/CD needs `X360_LICENSE_KEY`. See [CI/CD](../ci/overview.md) and [g
 ## Related
 
 - [Protocols](protocols.md)
+- [Authentication](auth.md)
+- [Scripting](scripting.md)
 - [gRPC testing in VS Code](../answers/grpc-testing-vscode.md)
 - [gRPC client for VS Code](../answers/grpc-client-vscode.md)
 - [gRPC testing in Cursor](../answers/grpc-testing-cursor.md)

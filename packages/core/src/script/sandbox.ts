@@ -24,6 +24,7 @@ export interface ScriptRuntime {
     body: unknown;
     headers: Record<string, string>;
     timeMs: number;
+    grpc?: import("../types.js").GrpcResponseStatus;
   };
   vars: Record<string, string>;
   logs: string[];
@@ -96,6 +97,7 @@ export function createResponseFacade(response: HttpResponseData): NonNullable<Sc
     body,
     headers: response.headers,
     timeMs: response.timeMs,
+    grpc: response.grpc,
   };
 }
 
@@ -211,6 +213,7 @@ function bindHost(vm: QuickJSContext, runtime: ScriptRuntime, handles: QuickJSHa
               body: runtime.res.body,
               bodyText: typeof runtime.res.body === "string" ? runtime.res.body : JSON.stringify(runtime.res.body ?? ""),
               timeMs: runtime.res.timeMs,
+              grpc: runtime.res.grpc,
             }
           : null,
       ),
@@ -255,6 +258,7 @@ const res = __res ? {
   bodyText: __res.bodyText,
   headers: __res.headers,
   timeMs: __res.timeMs,
+  grpc: __res.grpc,
   getStatus: () => __res.status,
   getStatusText: () => __res.statusText,
   getHeader: (name) => __res.headers[String(name).toLowerCase()] ?? __res.headers[name],
@@ -273,6 +277,15 @@ const x360 = {
   getEnvVar: (name) => __getVar(String(name)),
   interpolate: (value) => String(value),
 };
+const grpc = __res && __res.grpc ? __res.grpc : undefined;
+globalThis.response = res;
+function grpcStatusMatches(expected) {
+  if (!grpc) return false;
+  if (typeof expected === "number") return grpc.code === expected || res.status === expected;
+  const text = String(expected);
+  if (/^\\d+$/.test(text)) return grpc.code === Number(text) || res.status === Number(text);
+  return grpc.status === text.toUpperCase();
+}
 const bru = {
   setVar: (name, value) => x360.setVar(name, value),
   getVar: (name) => x360.getVar(name),
@@ -299,6 +312,19 @@ const pm = {
     json: () => (res ? res.body : undefined),
     text: () => (res ? res.bodyText : ""),
     get code() { return res ? res.status : 0; },
+    get status() { return res && res.grpc ? res.grpc.status : (res ? res.statusText : ""); },
+    get grpc() { return res ? res.grpc : undefined; },
+    to: {
+      have: {
+        status(expected) {
+          if (res && res.grpc && grpcStatusMatches(expected)) return;
+          const actual = res ? res.status : undefined;
+          if (actual !== expected && String(actual) !== String(expected)) {
+            throw new Error("expected status " + format(res && res.grpc ? res.grpc.status : actual) + " to equal " + format(expected));
+          }
+        },
+      },
+    },
     headers: { get: (name) => (res ? res.getHeader(name) : undefined) },
     get responseTime() { return res ? res.timeMs : 0; },
   },
@@ -377,8 +403,9 @@ function expect(actual) {
         if (arguments.length > 1 && actual[name] !== value) throw new Error("expected property " + name + " to equal " + format(value));
       },
       status(code) {
+        if (actual && typeof actual === "object" && actual.grpc && grpcStatusMatches(code)) return;
         const status = actual && typeof actual === "object" && "status" in actual ? actual.status : actual;
-        if (status !== code) throw new Error("expected status " + format(status) + " to equal " + code);
+        if (status !== code && String(status) !== String(code)) throw new Error("expected status " + format(status) + " to equal " + format(code));
       },
     },
   };

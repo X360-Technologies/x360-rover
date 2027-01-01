@@ -56,7 +56,7 @@ Required: `kind: request`, `name`, `request.method`, `request.url`.
 
 The Auth tab and runtime support more auth fields than the published request schema enum lists. See the [auth matrix](../guides/auth.md).
 
-WebSocket: `messages`, `waitMs`. SSE: `maxEvents`, `waitMs`. gRPC: `protoPath`, `service`, `method`, `message`, `messages`, `streaming`, `useReflection`.
+WebSocket: `messages`, `waitMs`. SSE: `maxEvents`, `waitMs`. gRPC: `protoPath`, `service`, `method`, `message`, `messages`, `streaming`, `useReflection`. A gRPC response keeps `status: 200` on success and stores `grpc.code`, `grpc.status`, `grpc.message`, and `grpc.trailers`. See [gRPC](../guides/grpc.md).
 
 Variables use `{{name}}`. Secrets use `{{process.env.API_TOKEN}}` or `{{secret:API_TOKEN}}`.
 

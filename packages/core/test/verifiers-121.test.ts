@@ -322,7 +322,7 @@ describe("1.2.1 signature verifiers", () => {
         { caFile: tls.caCert },
       );
       expect(ok.bodyJson).toMatchObject({ text: "echo:hi" });
-      await expect(runProtocol(
+      const deadline = await runProtocol(
         { method: "POST", url: `grpcs://127.0.0.1:${port}`, protocol: "grpc", grpc: { protoPath: proto, service: "echo.Echo", method: "Say", message: "{\"text\":\"slow\"}" } },
         `grpcs://127.0.0.1:${port}`,
         { authorization: "Bearer grpc-token" },
@@ -330,8 +330,9 @@ describe("1.2.1 signature verifiers", () => {
         undefined,
         200,
         { caFile: tls.caCert },
-      )).rejects.toThrow(/deadline|Deadline|failed/i);
-      await expect(runProtocol(
+      );
+      expect(deadline.grpc).toMatchObject({ code: 4, status: "DEADLINE_EXCEEDED" });
+      const boom = await runProtocol(
         { method: "POST", url: `grpcs://127.0.0.1:${port}`, protocol: "grpc", grpc: { protoPath: proto, service: "echo.Echo", method: "Say", message: "{\"text\":\"boom\"}" } },
         `grpcs://127.0.0.1:${port}`,
         { authorization: "Bearer grpc-token" },
@@ -339,7 +340,9 @@ describe("1.2.1 signature verifiers", () => {
         undefined,
         5000,
         { caFile: tls.caCert },
-      )).rejects.toThrow(/boom/);
+      );
+      expect(boom.grpc?.status).toBe("INTERNAL");
+      expect(String(boom.grpc?.message || boom.bodyText)).toMatch(/boom/);
     } finally {
       server.forceShutdown();
     }

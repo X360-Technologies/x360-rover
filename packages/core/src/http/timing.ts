@@ -35,18 +35,29 @@ export function createTimedConnect(tlsOptions: tls.ConnectionOptions = {}) {
           return;
         }
         const tlsStarted = Date.now();
-        const secure = tls.connect(
-          {
-            socket,
-            servername: options.servername || hostname,
-            ...tlsOptions,
-          },
-          () => {
-            if (marks) marks.tlsMs = Date.now() - tlsStarted;
-            callback(null, secure);
-          },
-        );
-        secure.on("error", (err) => callback(err, null));
+        let settled = false;
+        const finish = (err: Error | null, connected: net.Socket | null) => {
+          if (settled) return;
+          settled = true;
+          if (err) callback(err, null);
+          else callback(null, connected!);
+        };
+        try {
+          const secure = tls.connect(
+            {
+              socket,
+              servername: options.servername || hostname,
+              ...tlsOptions,
+            },
+            () => {
+              if (marks) marks.tlsMs = Date.now() - tlsStarted;
+              finish(null, secure);
+            },
+          );
+          secure.on("error", (err) => finish(err, null));
+        } catch (err) {
+          finish(err instanceof Error ? err : new Error(String(err)), null);
+        }
       });
       socket.on("error", (err) => callback(err, null));
     });

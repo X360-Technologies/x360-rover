@@ -60,7 +60,7 @@ Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-v
 
 X360 Rover tests gRPC services from VS Code, Cursor, and the `x360-rover` CLI. Requests live in the same YAML collections as HTTP calls, so a gRPC test can run locally and in CI/CD.
 
-Supported: unary, server streaming, client streaming, and bidirectional streaming; server reflection or a `.proto` file; metadata auth; deadlines; TLS with `grpcs://`; CLI mutual TLS with a client certificate and key. On X360 Rover 1.2.4 or later, tests can assert real gRPC status codes and names such as `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`, and the editor UI can set a client certificate, client key, passphrase, and custom CA.
+Supported: unary, server streaming, client streaming, and bidirectional streaming; server reflection or a `.proto` file; metadata auth; deadlines; TLS with `grpcs://`; CLI mutual TLS with a client certificate and key, or a PFX. Since 1.2.4, tests can assert real gRPC status codes and names such as `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`, and the editor Auth tab can set a client certificate, client key, PFX, passphrase, and custom CA. The passphrase stays in SecretStorage.
 
 Guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md
 
@@ -78,7 +78,7 @@ Yes. Set the request protocol to gRPC, load the service from reflection or a `.p
       "name": "X360 Rover",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "1.2.2",
+      "softwareVersion": "1.2.4",
       "url": "https://x360aitech.com/rover",
       "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
       "license": "https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE",

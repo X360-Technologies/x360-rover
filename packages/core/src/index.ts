@@ -94,4 +94,6 @@ export type { MockHandle, MockRoute } from "./mock/server.js";
 export { validateExchange, coverageReport } from "./contract/validate.js";
 export { signJwt, decodeJwtPayload } from "./http/jwt-sign.js";
 export { inspectGrpc } from "./protocol/grpc.js";
+export { GRPC_STATUS_NAMES, grpcStatusName, grpcStatusCode } from "./protocol/grpc-status.js";
+export { explainTlsError } from "./http/tls-error.js";
 export type { GrpcServiceInfo, GrpcMethodInfo, GrpcStreaming } from "./protocol/grpc.js";

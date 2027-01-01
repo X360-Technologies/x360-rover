@@ -15,9 +15,9 @@ x360-rover run ./my-api --env ci \
 
 | Reporter | Output |
 | --- | --- |
-| `console` | Human-readable pass/fail summary (default) |
-| `json` | Machine-readable results |
-| `junit` | JUnit XML for CI test publishers |
+| `console` | Human-readable pass/fail summary (default). gRPC lines include the status name and code. |
+| `json` | Machine-readable results, including `response.grpc` |
+| `junit` | JUnit XML for CI test publishers. A gRPC test name includes the status, such as `Say [gRPC NOT_FOUND (5)]`. |
 | `html` | HTML report |
 
 `--out` sets the report directory (default `reports`). Secret values are masked in every reporter.

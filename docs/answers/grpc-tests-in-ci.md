@@ -13,7 +13,7 @@ x360-rover run ./examples/protocols --reporter junit --out reports
 ```
 
 4. Publish `reports` with the CI test reporter.
-5. For TLS, pass `--cacert`. For mutual TLS, also pass `--cert` and `--key`.
+5. For TLS, pass `--cacert`. For mutual TLS, also pass `--cert` and `--key`, or `--pfx`. Prefer `X360_CLIENT_CERT_PASSPHRASE` for the PFX passphrase.
 
 Commercial CI/CD needs a license key. See [CI/CD overview](../ci/overview.md), [gRPC testing](../guides/grpc.md), and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
 
