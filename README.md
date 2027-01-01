@@ -92,7 +92,7 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 ## VS Code
 
 1. Build the extension: `npm run package:vsix`
-2. Install `packages/vscode/x360-rover-1.2.2.vsix` with **Extensions: Install from VSIX…**
+2. Install `packages/vscode/x360-rover-1.2.3.vsix` with **Extensions: Install from VSIX…**
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 

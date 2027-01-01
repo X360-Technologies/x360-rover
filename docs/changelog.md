@@ -2,13 +2,20 @@
 
 ## Contents
 
+- [1.2.3](#123)
+- [1.2.2](#122)
 - [1.2.1](#121)
 - [1.2.0](#120)
 - [1.1.0](#110)
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.2**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.3**.
+
+## 1.2.3
+
+- The root README and the Marketplace README no longer include internal notes or criticism of other tools.
+- Documentation lives in `docs/` and is read on GitHub.
 
 ## 1.2.2
 
