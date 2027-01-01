@@ -115,6 +115,12 @@ export async function runCollection(options: RunOptions): Promise<RunSummary> {
         if (options.delayMs) await sleep(options.delayMs);
         const result = await runOne(req, collection, iterCtx, options, secretValues);
         if (label) result.name = `${result.name}${label}`;
+        iterCtx.responses = iterCtx.responses || {};
+        iterCtx.responses[req.data.name] = {
+          status: result.status,
+          body: result.response?.bodyJson ?? result.response?.bodyText,
+          headers: result.response?.headers,
+        };
         results.push(result);
         if (options.bail && !result.passed) break;
       }
@@ -242,6 +248,22 @@ async function executeRequest(
     ].filter(Boolean) as string[];
     if (options.scriptsEnabled !== false) {
       for (const script of postScripts) await runScript(script, runtime);
+    }
+
+    if (options.contractPath && response) {
+      const { readYamlFile } = await import("../format/yaml.js");
+      const spec = options.contractPath.endsWith(".json")
+        ? JSON.parse((await import("node:fs")).readFileSync(options.contractPath, "utf8"))
+        : readYamlFile(options.contractPath);
+      const { validateExchange } = await import("../contract/validate.js");
+      const checked = validateExchange(spec, { method: data.request.method, url: prepared.url, headers: prepared.headers }, {
+        status: response.status,
+        headers: response.headers,
+        body: response.bodyJson ?? response.bodyText,
+      });
+      for (const issue of checked.issues) {
+        assertions.push({ name: `contract: ${issue.message}`, passed: issue.level !== "error", error: issue.level === "error" ? issue.message : undefined });
+      }
     }
 
     for (const test of data.tests || []) {

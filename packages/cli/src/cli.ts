@@ -47,12 +47,12 @@ function exit(code: number): never {
 program
   .name("x360-rover")
   .description("X360 Rover — a rover that explores your APIs and reports back. `x360` is a short alias.")
-  .version("1.1.0");
+  .version("1.2.0");
 
 program
   .command("run")
   .description("Run a collection, folder, or request")
-  .argument("<collection>", "Path to a collection directory containing x360.collection.yaml")
+  .argument("<collection>", "Collection directory, or a .http/.rest file")
   .option("--env <name>", "Environment name (file in environments/)")
   .option("--env-var <pair>", "Override a variable as KEY=VALUE", collect, [])
   .option("--folder <path>", "Run only requests under this folder")
@@ -82,6 +82,7 @@ program
   .option("--strict-vars", "Fail when a {{variable}} is missing", false)
   .option("--verbose", "Print request URLs, status codes, and timings", false)
   .option("--debug", "Print redacted request and response details", false)
+  .option("--contract <spec>", "Validate requests and responses against an OpenAPI spec")
   .option("--no-history", "Do not write .x360/history.jsonl")
   .option("--ssrf-guard", "Block private network addresses", false)
   .option("--allow-private", "Allow private addresses when the SSRF guard is on", false)
@@ -108,8 +109,18 @@ program
       : ["console"];
 
     try {
-      const summary = await runCollection({
-        collectionDir: path.resolve(collection),
+      const target = path.resolve(collection);
+      const summary = target.endsWith(".http") || target.endsWith(".rest")
+        ? await (await import("@x360ai/rover-core")).runHttpFile(target, {
+            envName: opts.env as string | undefined,
+            envVars,
+            contractPath: opts.contract as string | undefined,
+            dotenvPath: opts.dotenv as string | undefined,
+            cwd: process.cwd(),
+          })
+        : await runCollection({
+        collectionDir: target,
+        contractPath: opts.contract as string | undefined,
         envName: opts.env as string | undefined,
         envVars,
         folderFilter: opts.folder as string | undefined,
@@ -342,6 +353,25 @@ program
     const { runDoctor } = await import("./doctor.js");
     const code = await runDoctor(collection);
     exit(code);
+  });
+
+program
+  .command("mock")
+  .description("Start a local mock server from a collection or OpenAPI spec")
+  .argument("<source>", "Collection directory or OpenAPI file")
+  .option("--port <n>", "Port", (v) => Number(v), 4010)
+  .option("--host <host>", "Bind address", "127.0.0.1")
+  .option("--delay <ms>", "Artificial delay", (v) => Number(v), 0)
+  .option("--cors", "Send CORS headers", false)
+  .action(async (source: string, opts: { port: number; host: string; delay: number; cors?: boolean }) => {
+    const core = await import("@x360ai/rover-core");
+    const resolved = path.resolve(source);
+    const routes = fs.existsSync(path.join(resolved, "x360.collection.yaml"))
+      ? core.routesFromCollection(core.loadCollection(resolved))
+      : core.routesFromOpenApi(JSON.parse(fs.readFileSync(resolved, "utf8").trim().startsWith("{") ? fs.readFileSync(resolved, "utf8") : JSON.stringify(core.parseYaml(fs.readFileSync(resolved, "utf8")))));
+    const mock = await core.startMockServer(routes, { port: opts.port, host: opts.host, delayMs: opts.delay, cors: Boolean(opts.cors) });
+    console.log(`Mock listening on ${mock.url}`);
+    await new Promise(() => undefined);
   });
 
 program

@@ -14,7 +14,7 @@ export async function runProtocol(
   const protocol = request.protocol || "http";
   if (protocol === "websocket") return runWebSocket(request, url, headers, started, signal);
   if (protocol === "sse") return runSse(request, url, headers, started, signal);
-  if (protocol === "grpc") return runGrpc(request, url, collectionDir, started, signal);
+  if (protocol === "grpc") return runGrpc(request, url, collectionDir, started, signal, headers);
   throw new Error(`Unsupported protocol ${protocol}`);
 }
 

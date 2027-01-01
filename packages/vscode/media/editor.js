@@ -347,7 +347,8 @@ function kvTable(kind, rows) {
 
 function authForm(auth) {
   return `<div class="field"><label for="authType">Type</label>
-    <select id="authType">${["none", "inherit", "bearer", "basic", "digest", "apikey", "oauth2"].map((t) => `<option ${auth.type === t ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+    <select id="authType">${["none", "inherit", "bearer", "basic", "digest", "apikey", "oauth1", "oauth2", "aws", "azure", "azure-storage", "google", "hawk", "edgegrid", "ntlm", "negotiate", "jwt", "asap", "cookie", "custom"].map((t) => `<option ${auth.type === t ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+    <p class="muted">Secret values should use {{variables}}. The runner resolves them from the environment, .env, or the editor secret store.</p>
     <details>
       <summary>Credentials</summary>
       <div class="field"><label for="authToken">Token or key</label><input id="authToken" value="${escapeAttr(auth.token || auth.value || "")}" /></div>

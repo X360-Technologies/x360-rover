@@ -25,6 +25,7 @@ export async function runGrpc(
   collectionDir: string,
   started: number,
   signal?: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<HttpResponseData> {
   const grpcConfig = request.grpc;
   if (!grpcConfig?.service || !grpcConfig.method) {
@@ -37,18 +38,18 @@ export async function runGrpc(
 
   try {
     if (streaming === "server") {
-      const messages = await callServerStream(client, grpcConfig.method, payloads[0] ?? {}, signal);
+      const messages = await callServerStream(client, grpcConfig.method, payloads[0] ?? {}, signal, headers);
       return protocolResponse(200, { messages }, started, url);
     }
     if (streaming === "client") {
-      const message = await callClientStream(client, grpcConfig.method, payloads, signal);
+      const message = await callClientStream(client, grpcConfig.method, payloads, signal, headers);
       return protocolResponse(200, message, started, url);
     }
     if (streaming === "bidi") {
-      const messages = await callBidi(client, grpcConfig.method, payloads, signal);
+      const messages = await callBidi(client, grpcConfig.method, payloads, signal, headers);
       return protocolResponse(200, { messages }, started, url);
     }
-    const message = await callUnary(client, grpcConfig.method, payloads[0] ?? {}, signal);
+    const message = await callUnary(client, grpcConfig.method, payloads[0] ?? {}, signal, headers);
     return protocolResponse(200, message, started, url);
   } finally {
     client.close();
@@ -135,10 +136,11 @@ function callUnary(
   method: string,
   payload: unknown,
   signal?: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const call = invoke(client, method);
-    const rpc = call(payload, (err: grpc.ServiceError | null, response: unknown) => {
+    const rpc = call(payload, metadataOf(headers), (err: grpc.ServiceError | null, response: unknown) => {
       if (err) reject(new RoverError("X360_NETWORK", `gRPC ${method} failed: ${err.message}`));
       else resolve(response);
     });
@@ -151,9 +153,10 @@ function callServerStream(
   method: string,
   payload: unknown,
   signal?: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<unknown[]> {
   return new Promise((resolve, reject) => {
-    const stream = invoke(client, method)(payload) as grpc.ClientReadableStream<unknown>;
+    const stream = invoke(client, method)(payload, metadataOf(headers)) as grpc.ClientReadableStream<unknown>;
     const messages: unknown[] = [];
     signal?.addEventListener("abort", () => stream.cancel(), { once: true });
     stream.on("data", (message) => messages.push(message));
@@ -167,9 +170,10 @@ function callClientStream(
   method: string,
   payloads: unknown[],
   signal?: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    const stream = invoke(client, method)((err: grpc.ServiceError | null, response: unknown) => {
+    const stream = invoke(client, method)(metadataOf(headers), (err: grpc.ServiceError | null, response: unknown) => {
       if (err) reject(new RoverError("X360_NETWORK", `gRPC ${method} failed: ${err.message}`));
       else resolve(response);
     }) as grpc.ClientWritableStream<unknown>;
@@ -184,9 +188,10 @@ function callBidi(
   method: string,
   payloads: unknown[],
   signal?: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<unknown[]> {
   return new Promise((resolve, reject) => {
-    const stream = invoke(client, method)() as grpc.ClientDuplexStream<unknown, unknown>;
+    const stream = invoke(client, method)(metadataOf(headers)) as grpc.ClientDuplexStream<unknown, unknown>;
     const messages: unknown[] = [];
     signal?.addEventListener("abort", () => stream.cancel(), { once: true });
     stream.on("data", (message) => messages.push(message));
@@ -195,6 +200,12 @@ function callBidi(
     for (const payload of payloads) stream.write(payload);
     stream.end();
   });
+}
+
+function metadataOf(headers: Record<string, string>): grpc.Metadata {
+  const metadata = new grpc.Metadata();
+  for (const [key, value] of Object.entries(headers)) metadata.set(key, value);
+  return metadata;
 }
 
 function invoke(client: Record<string, Function>, method: string): Function {

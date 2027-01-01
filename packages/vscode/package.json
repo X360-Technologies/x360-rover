@@ -2,7 +2,7 @@
   "name": "x360-rover",
   "displayName": "X360 Rover",
   "description": "Create, edit, and run git-friendly API collections in VS Code, Cursor, and other VS Code forks.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
@@ -23,7 +23,7 @@
   },
   "categories": ["Testing", "Other"],
   "keywords": ["api", "rest", "testing", "x360", "bruno", "collections", "cursor"],
-  "activationEvents": ["workspaceContains:**/x360.collection.yaml", "onCommand:x360.newCollection"],
+    "activationEvents": ["workspaceContains:**/x360.collection.yaml", "workspaceContains:**/*.http", "onCommand:x360.newCollection"],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
@@ -32,7 +32,10 @@
   },
   "main": "./dist/extension.js",
   "icon": "media/icon.png",
-  "contributes": {
+    "contributes": {
+    "languages": [
+      { "id": "http", "extensions": [".http", ".rest"], "aliases": ["HTTP", "REST Client"] }
+    ],
     "viewsContainers": {
       "activitybar": [
         {
@@ -78,7 +81,9 @@
       { "command": "x360.setActiveEnvironment", "title": "Set Active Environment", "category": "X360 Rover" },
       { "command": "x360.compareEnvironments", "title": "Compare Environments", "category": "X360 Rover" },
       { "command": "x360.editCollectionVariables", "title": "Edit Collection Variables", "category": "X360 Rover" },
-      { "command": "x360.editGlobalVariables", "title": "Edit Global Variables", "category": "X360 Rover" }
+      { "command": "x360.editGlobalVariables", "title": "Edit Global Variables", "category": "X360 Rover" },
+      { "command": "x360.runHttpFile", "title": "Send HTTP File", "category": "X360 Rover" },
+      { "command": "x360.startMock", "title": "Start Mock Server", "category": "X360 Rover" }
     ],
     "menus": {
       "commandPalette": [
@@ -323,6 +328,6 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "@x360ai/rover-core": "1.1.0"
+    "@x360ai/rover-core": "1.2.0"
   }
 }

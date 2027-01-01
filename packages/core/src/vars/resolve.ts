@@ -18,6 +18,7 @@ export interface ResolveContext {
   strictVars?: boolean;
   /** Highest precedence first. When omitted, lookup uses the legacy vars map. */
   scopes?: VariableScope[];
+  responses?: Record<string, { status?: number; body?: unknown; headers?: Record<string, string> }>;
 }
 
 export interface ResolvedVariable {
@@ -92,6 +93,8 @@ export function resolveVariable(key: string, ctx: ResolveContext): ResolvedVaria
     const envKey = key.slice("secret:".length).trim();
     return { name: key, value: readSecretOrEnv(envKey, ctx), scope: "secret", secret: true };
   }
+  const chained = resolveResponseRef(key, ctx);
+  if (chained !== undefined) return { name: key, value: chained, scope: "runtime", secret: false };
   if (ctx.scopes?.length) {
     for (const scope of ctx.scopes) {
       if (scope.secrets?.has(key)) {
@@ -120,6 +123,34 @@ export function resolveVariable(key: string, ctx: ResolveContext): ResolvedVaria
     return { name: key, value: ctx.processEnv[key], scope: "process", secret: false };
   }
   return { name: key, scope: "missing", secret: false };
+}
+
+function resolveResponseRef(key: string, ctx: ResolveContext): string | undefined {
+  const marker = ".response.";
+  const at = key.indexOf(marker);
+  if (at < 0 || !ctx.responses) return undefined;
+  const name = key.slice(0, at);
+  const rest = key.slice(at + marker.length);
+  const response = ctx.responses[name];
+  if (!response) return undefined;
+  if (rest === "status" || rest === "code") return response.status === undefined ? undefined : String(response.status);
+  if (rest.startsWith("headers.")) return response.headers?.[rest.slice(8).toLowerCase()];
+  if (rest.startsWith("body.")) {
+    const path = rest.slice(5);
+    const value = getPath(response.body, path);
+    return value === undefined ? undefined : typeof value === "string" ? value : JSON.stringify(value);
+  }
+  return undefined;
+}
+
+function getPath(value: unknown, path: string): unknown {
+  const parts = path.replace(/^\$\.?/, "").split(".").filter(Boolean);
+  let current = value;
+  for (const part of parts) {
+    if (!current || typeof current !== "object") return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
 }
 
 function readSecretOrEnv(envKey: string, ctx: ResolveContext): string | undefined {

@@ -101,7 +101,7 @@
     "auth": {
       "type": "object",
       "properties": {
-        "type": { "enum": ["none", "inherit", "bearer", "basic", "digest", "apikey", "oauth2"] },
+        "type": { "enum": ["none", "inherit", "bearer", "basic", "digest", "apikey", "oauth1", "oauth2", "aws", "azure", "azure-storage", "google", "hawk", "edgegrid", "ntlm", "negotiate", "jwt", "asap", "cookie", "custom"] },
         "token": { "type": "string" },
         "username": { "type": "string" },
         "password": { "type": "string" },

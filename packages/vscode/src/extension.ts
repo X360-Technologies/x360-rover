@@ -16,6 +16,7 @@ import { CollectionTreeProvider, type RequestNode, type TreeNode } from "./tree.
 import { EnvironmentTreeProvider, type EnvNode } from "./env-tree.js";
 import { openCompareView, openEnvironmentEditor } from "./environment-editor.js";
 import { secretKey } from "./secrets.js";
+import { registerHttpSupport } from "./http-support.js";
 import {
   createEnvironment,
   deleteEnvironment,
@@ -45,6 +46,7 @@ export function activate(context: vscode.ExtensionContext): void {
   vscode.window.registerTreeDataProvider("x360.environments", envTree);
   registerCopilotIntegration(context);
   registerVariableDiagnostics(context, () => currentEnv);
+  registerHttpSupport(context);
   output = vscode.window.createOutputChannel("X360 Rover");
   context.subscriptions.push(output);
   output.appendLine("X360 Rover is ready.");

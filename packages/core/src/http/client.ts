@@ -6,6 +6,7 @@ import { CookieJar } from "./cookies.js";
 import { RoverError } from "../errors.js";
 import { assertPublicUrl } from "../security/ssrf.js";
 import { buildDigestHeader } from "./digest.js";
+import { ntlmChallenge, ntlmType3 } from "./ntlm.js";
 import { redactHeaders } from "../security/redact.js";
 import { createTimedConnect, timingStore } from "./timing.js";
 
@@ -52,6 +53,7 @@ async function sendPreparedTimed(
   let redirected = false;
   let hops = 0;
   let digestRetried = false;
+  let ntlmRetried = false;
   const redirects: RedirectHop[] = [];
   const origin = new URL(prepared.url).origin;
 
@@ -104,8 +106,26 @@ async function sendPreparedTimed(
           url,
           prepared.digest.username,
           prepared.digest.password,
+          typeof prepared.body === "string" ? prepared.body : "",
         );
         if (header) prepared.headers.Authorization = header;
+        continue;
+      }
+
+      if (
+        prepared.ntlm &&
+        !ntlmRetried &&
+        res.status === 401 &&
+        ntlmChallenge(responseHeaders["www-authenticate"] || "")
+      ) {
+        ntlmRetried = true;
+        prepared.headers.Authorization = `NTLM ${ntlmType3(
+          responseHeaders["www-authenticate"],
+          prepared.ntlm.username,
+          prepared.ntlm.password,
+          prepared.ntlm.domain,
+          prepared.ntlm.workstation,
+        )}`;
         continue;
       }
 

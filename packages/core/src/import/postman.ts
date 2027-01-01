@@ -36,6 +36,12 @@ interface PostmanAuth {
   bearer?: Array<{ key: string; value?: string }>;
   basic?: Array<{ key: string; value?: string }>;
   apikey?: Array<{ key: string; value?: string }>;
+  digest?: Array<{ key: string; value?: string }>;
+  oauth1?: Array<{ key: string; value?: string }>;
+  oauth2?: Array<{ key: string; value?: string }>;
+  awsv4?: Array<{ key: string; value?: string }>;
+  ntlm?: Array<{ key: string; value?: string }>;
+  hawk?: Array<{ key: string; value?: string }>;
 }
 
 interface PostmanEnvironment {
@@ -192,8 +198,32 @@ function convertAuth(auth?: PostmanAuth): AuthConfig | undefined {
       type: "apikey",
       key: a.key,
       value: a.value,
-      in: a.in === "query" ? "query" : "header",
+      in: a.in === "query" ? "query" : a.in === "cookie" ? "cookie" : "header",
     };
+  }
+  if (auth.type === "digest") {
+    const d = kv(auth.digest);
+    return { type: "digest", username: d.username, password: d.password };
+  }
+  if (auth.type === "oauth1") {
+    const o = kv(auth.oauth1);
+    return { type: "oauth1", oauth1: { consumerKey: o.consumerKey || "", consumerSecret: o.consumerSecret || "", token: o.token, tokenSecret: o.tokenSecret, signatureMethod: (o.signatureMethod as "HMAC-SHA1") || "HMAC-SHA1" } };
+  }
+  if (auth.type === "oauth2") {
+    const o = kv(auth.oauth2);
+    return { type: "oauth2", oauth2: { grantType: "client_credentials", accessTokenUrl: o.accessTokenUrl || "", clientId: o.clientId || "", clientSecret: o.clientSecret || "", scope: o.scope } };
+  }
+  if (auth.type === "awsv4") {
+    const a = kv(auth.awsv4);
+    return { type: "aws", aws: { accessKeyId: a.accessKey || "", secretAccessKey: a.secretKey || "", sessionToken: a.sessionToken, region: a.region || "us-east-1", service: a.service || "execute-api" } };
+  }
+  if (auth.type === "ntlm") {
+    const n = kv(auth.ntlm);
+    return { type: "ntlm", ntlm: { username: n.username || "", password: n.password || "", domain: n.domain } };
+  }
+  if (auth.type === "hawk") {
+    const h = kv(auth.hawk);
+    return { type: "hawk", hawk: { id: h.authId || "", key: h.authKey || "" } };
   }
   return { type: "none" };
 }

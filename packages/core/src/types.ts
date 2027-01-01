@@ -24,7 +24,20 @@ export type AuthType =
   | "basic"
   | "apikey"
   | "digest"
-  | "oauth2";
+  | "oauth1"
+  | "oauth2"
+  | "aws"
+  | "azure"
+  | "azure-storage"
+  | "google"
+  | "hawk"
+  | "edgegrid"
+  | "ntlm"
+  | "negotiate"
+  | "jwt"
+  | "asap"
+  | "cookie"
+  | "custom";
 
 export interface KeyValue {
   name: string;
@@ -48,21 +61,125 @@ export interface AuthConfig {
   password?: string;
   key?: string;
   value?: string;
-  in?: "header" | "query";
+  in?: "header" | "query" | "cookie";
+  oauth1?: {
+    consumerKey: string;
+    consumerSecret: string;
+    token?: string;
+    tokenSecret?: string;
+    signatureMethod?: "HMAC-SHA1" | "HMAC-SHA256" | "RSA-SHA1" | "RSA-SHA256" | "PLAINTEXT";
+    privateKey?: string;
+    realm?: string;
+    bodyHash?: boolean;
+  };
   oauth2?: {
-    grantType?: "client_credentials" | "password" | "authorization_code" | "refresh_token";
+    grantType?:
+      | "client_credentials"
+      | "password"
+      | "authorization_code"
+      | "refresh_token"
+      | "implicit"
+      | "device_code"
+      | "jwt_bearer"
+      | "token_exchange";
     accessTokenUrl: string;
     authorizationUrl?: string;
+    deviceAuthorizationUrl?: string;
+    discoveryUrl?: string;
     clientId: string;
     clientSecret: string;
     username?: string;
     password?: string;
     code?: string;
     codeVerifier?: string;
+    codeChallengeMethod?: "S256" | "plain";
     redirectUri?: string;
     refreshToken?: string;
     scope?: string;
-    clientAuthentication?: "body" | "header";
+    audience?: string;
+    resource?: string;
+    clientAuthentication?: "body" | "header" | "private_key_jwt" | "client_secret_jwt" | "mtls";
+    privateKey?: string;
+    assertion?: string;
+    subjectToken?: string;
+    subjectTokenType?: string;
+    actorToken?: string;
+    extraParams?: Record<string, string>;
+    cacheKey?: string;
+  };
+  aws?: {
+    accessKeyId: string;
+    secretAccessKey: string;
+    sessionToken?: string;
+    region: string;
+    service: string;
+    unsignedPayload?: boolean;
+  };
+  azure?: {
+    mode?: "client_credentials" | "authorization_code" | "device_code" | "managed_identity" | "azure_cli";
+    tenantId?: string;
+    clientId?: string;
+    clientSecret?: string;
+    scope?: string;
+    code?: string;
+    redirectUri?: string;
+  };
+  azureStorage?: {
+    account: string;
+    accountKey?: string;
+    sas?: string;
+  };
+  google?: {
+    mode?: "service_account" | "access_token" | "gcloud";
+    clientEmail?: string;
+    privateKey?: string;
+    tokenUri?: string;
+    scope?: string;
+    accessToken?: string;
+  };
+  hawk?: {
+    id: string;
+    key: string;
+    algorithm?: "sha256" | "sha1";
+  };
+  edgegrid?: {
+    clientToken: string;
+    clientSecret: string;
+    accessToken: string;
+  };
+  ntlm?: {
+    username: string;
+    password: string;
+    domain?: string;
+    workstation?: string;
+  };
+  negotiate?: {
+    token?: string;
+  };
+  jwt?: {
+    algorithm?: string;
+    secret?: string;
+    privateKey?: string;
+    claims?: Record<string, unknown>;
+    headerName?: string;
+    in?: "header" | "query";
+    prefix?: string;
+    expiresInSec?: number;
+  };
+  asap?: {
+    issuer: string;
+    audience: string;
+    keyId: string;
+    privateKey: string;
+    subject?: string;
+    expiresInSec?: number;
+  };
+  cookie?: {
+    cookie: string;
+  };
+  custom?: {
+    headers?: Record<string, string>;
+    query?: Record<string, string>;
   };
 }
 
@@ -359,6 +476,7 @@ export interface RunOptions {
   historyLimit?: number;
   signal?: AbortSignal;
   scriptsEnabled?: boolean;
+  contractPath?: string;
   redactionRules?: Array<{ name: string; pattern: string; flags?: string }>;
 }
 

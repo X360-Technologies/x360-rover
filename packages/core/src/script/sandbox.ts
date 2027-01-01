@@ -253,7 +253,50 @@ const x360 = {
   getEnvVar: (name) => __getVar(String(name)),
   interpolate: (value) => String(value),
 };
-const bru = x360;
+const bru = {
+  setVar: (name, value) => x360.setVar(name, value),
+  getVar: (name) => x360.getVar(name),
+  setEnvVar: (name, value) => x360.setEnvVar(name, value),
+  getEnvVar: (name) => x360.getEnvVar(name),
+  interpolate: (value) => String(value),
+};
+function variableBag() {
+  return {
+    get: (name) => x360.getVar(name),
+    set: (name, value) => x360.setVar(name, value),
+    unset: (name) => x360.setVar(name, ""),
+    has: (name) => x360.getVar(name) !== "",
+  };
+}
+const pm = {
+  environment: variableBag(),
+  collectionVariables: variableBag(),
+  variables: variableBag(),
+  globals: variableBag(),
+  iterationData: variableBag(),
+  request: req,
+  response: {
+    json: () => (res ? res.body : undefined),
+    text: () => (res ? res.bodyText : ""),
+    get code() { return res ? res.status : 0; },
+    headers: { get: (name) => (res ? res.getHeader(name) : undefined) },
+    get responseTime() { return res ? res.timeMs : 0; },
+  },
+  test: (name, fn) => test(name, fn),
+  expect: (actual) => expect(actual),
+  sendRequest: () => { console.warn("pm.sendRequest is not available: scripts cannot open the network."); },
+  info: { eventName: res ? "test" : "prerequest", requestName: "", iteration: 0, iterationCount: 1 },
+  cookies: { get: () => undefined, has: () => false },
+};
+const postman = {
+  setNextRequest: (name) => x360.setVar("$nextRequest", name == null ? "" : String(name)),
+};
+const client = {
+  test: (name, fn) => test(name, fn),
+  assert: (condition, message) => { if (!condition) throw new Error(message || "assertion failed"); },
+  global: variableBag(),
+};
+function unsupported(name) { console.warn(name + " is not supported in X360 Rover scripts."); }
 function format(value) { try { return JSON.stringify(value); } catch { return String(value); } }
 function expect(actual) {
   return {

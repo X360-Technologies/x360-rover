@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Send `.http` and `.rest` files from CodeLens.
+- Auth tab lists the 1.2 authentication types.
+- Mock server command points at `x360-rover mock`.
+
 ## 1.1.0
 
 - Environments view with New, Duplicate, Rename, Delete, and Set Active.
