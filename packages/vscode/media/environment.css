@@ -48,6 +48,7 @@ button.icon {
   height: 24px;
 }
 button.icon:hover { background: var(--vscode-toolbar-hoverBackground); }
+.env-head { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .table-wrap { overflow: auto; max-height: calc(100vh - 180px); border: 1px solid var(--vscode-panel-border); }
 table { width: 100%; border-collapse: collapse; }
 th, td { border-bottom: 1px solid var(--vscode-panel-border); padding: 4px 6px; text-align: left; vertical-align: middle; }

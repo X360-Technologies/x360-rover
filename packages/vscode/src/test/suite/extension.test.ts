@@ -160,6 +160,33 @@ suite("X360 Rover extension", () => {
     }
   });
 
+  test("webviews declare UTF-8 and the active separator round-trips", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    const root = ext!.extensionPath;
+    const templates = [
+      fs.readFileSync(path.join(root, "src", "environment-editor.ts"), "utf8"),
+      fs.readFileSync(path.join(root, "src", "editor.ts"), "utf8"),
+    ];
+    for (const source of templates) {
+      const heads = source.split("<head>").slice(1);
+      assert.ok(heads.length > 0, "each webview template has a head");
+      for (const head of heads) {
+        const first = head.replace(/^\s*/, "");
+        assert.ok(first.startsWith('<meta charset="UTF-8">'), "charset must be the first head element");
+      }
+    }
+    const compareJs = fs.readFileSync(path.join(root, "media", "environment.js"), "utf8");
+    const editorJs = fs.readFileSync(path.join(root, "media", "editor.js"), "utf8");
+    assert.ok(compareJs.includes("\\u00b7 Active"));
+    assert.ok(editorJs.includes("\\u00b7"));
+    const label = "local \u00b7 Active";
+    assert.strictEqual(Buffer.from(label, "utf8").toString("utf8"), "local · Active");
+    assert.ok(!label.includes("Â"));
+    assert.ok(compareJs.includes('title="Set active"'));
+    assert.ok(compareJs.includes('aria-label="Set ${escapeAttr(name)} active"'));
+    assert.ok(compareJs.includes('class="env-head"'));
+  });
+
   test("request editor includes protocol controls for WebSocket, SSE, and gRPC", async () => {
     const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
     const media = path.join(ext!.extensionPath, "media");

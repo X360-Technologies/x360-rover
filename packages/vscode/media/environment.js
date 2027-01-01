@@ -66,7 +66,7 @@ function editHtml() {
         <thead><tr><th>Name</th><th>Value</th><th>Secret</th><th>Description</th><th>Enabled</th><th></th></tr></thead>
         <tbody>${rows.map(({ entry, index }) => rowHtml(entry, index)).join("")}</tbody>
       </table></div>`;
-  return `<div class="header"><h1>${escapeHtml(state.title || "Environment")}${state.dirty ? " ●" : ""}</h1>
+  return `<div class="header"><h1>${escapeHtml(state.title || "Environment")}${state.dirty ? " \u25cf" : ""}</h1>
       <div class="actions">
         <button class="icon" id="save" title="Save (Ctrl+S)" aria-label="Save"><span class="codicon codicon-save"></span></button>
         <button id="add">Add variable</button>
@@ -106,8 +106,8 @@ function compareHtml() {
     return `<div class="empty"><p>This collection has no environments.</p><div class="toolbar"><button class="primary" id="createEnv">Create environment</button></div></div>`;
   }
   const heads = state.environments.map((name) => `<th>
-      <div>${escapeHtml(name)}${name === state.active ? " · Active" : ""}</div>
-      <div class="actions">
+      <div class="env-head">
+        <span>${escapeHtml(name)}${name === state.active ? " \u00b7 Active" : ""}</span>
         <button class="icon" data-active="${escapeAttr(name)}" title="Set active" aria-label="Set ${escapeAttr(name)} active"><span class="codicon codicon-check"></span></button>
         <button class="icon" data-duplicate="${escapeAttr(name)}" title="Duplicate" aria-label="Duplicate ${escapeAttr(name)}"><span class="codicon codicon-copy"></span></button>
       </div>
@@ -116,7 +116,7 @@ function compareHtml() {
     const cells = state.environments.map((name) => cellHtml(row, name)).join("");
     return `<tr><td>${escapeHtml(row.name)}${row.secret ? " (secret)" : ""}</td>${cells}</tr>`;
   }).join("");
-  return `<div class="header"><h1>Compare environments${state.dirty ? " ●" : ""}</h1></div>
+  return `<div class="header"><h1>Compare environments${state.dirty ? " \u25cf" : ""}</h1></div>
     <p class="muted">Click a cell to edit it. Missing values can be set in place.</p>
     <div class="table-wrap"><table><thead><tr><th>Variable</th>${heads}</tr></thead><tbody>${body}
       <tr><td><input class="field" id="newVar" placeholder="Add variable" aria-label="Add variable to all environments" /></td>

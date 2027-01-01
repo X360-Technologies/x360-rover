@@ -281,7 +281,7 @@ function renderHtml(webview: vscode.Webview, codicon: vscode.Uri, css: vscode.Ur
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+<meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src ${webview.cspSource}; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';" />
   <link rel="stylesheet" href="${codicon}" />
   <link rel="stylesheet" href="${css}" />
