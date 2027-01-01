@@ -29,3 +29,8 @@ await esbuild.build({
 
 fs.mkdirSync("dist", { recursive: true });
 fs.copyFileSync(wasmSource, path.join("dist", "emscripten-module.wasm"));
+const asyncWasm = path.join(
+  path.dirname(require.resolve("@jitl/quickjs-wasmfile-release-asyncify")),
+  "emscripten-module.wasm",
+);
+fs.copyFileSync(asyncWasm, path.join("dist", "emscripten-module-asyncify.wasm"));

@@ -31,6 +31,11 @@ jobs:
           else
             echo "available=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Live Petstore and Postman Echo
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          curl -fsS "https://petstore.swagger.io/v2/swagger.json" | head -c 40
+          curl -fsS "https://postman-echo.com/get?rover=1" | head -c 40
       - name: Run public collections
         if: steps.license.outputs.available == 'true'
         env:

@@ -4,8 +4,9 @@ import type { HttpClientOptions, HttpResponseData, RedirectHop, TimingBreakdown 
 import type { PreparedRequest } from "./execute.js";
 import { CookieJar } from "./cookies.js";
 import { RoverError } from "../errors.js";
-import { assertPublicUrl } from "../security/ssrf.js";
+import { assertHttpUrl, assertPublicUrl } from "../security/ssrf.js";
 import { buildDigestHeader } from "./digest.js";
+import { ntlmChallenge, ntlmType3 } from "./ntlm.js";
 import { redactHeaders } from "../security/redact.js";
 import { createTimedConnect, timingStore } from "./timing.js";
 
@@ -52,11 +53,13 @@ async function sendPreparedTimed(
   let redirected = false;
   let hops = 0;
   let digestRetried = false;
+  let ntlmRetried = false;
   const redirects: RedirectHop[] = [];
   const origin = new URL(prepared.url).origin;
 
   while (true) {
     if (options.signal?.aborted) throw new RoverError("X360_CANCELLED", "Request cancelled");
+    assertHttpUrl(url);
     if (options.ssrfGuard) await assertPublicUrl(url, Boolean(options.allowPrivateNetwork));
 
     const headers = { ...prepared.headers };
@@ -104,8 +107,26 @@ async function sendPreparedTimed(
           url,
           prepared.digest.username,
           prepared.digest.password,
+          typeof prepared.body === "string" ? prepared.body : "",
         );
         if (header) prepared.headers.Authorization = header;
+        continue;
+      }
+
+      if (
+        prepared.ntlm &&
+        !ntlmRetried &&
+        res.status === 401 &&
+        ntlmChallenge(responseHeaders["www-authenticate"] || "")
+      ) {
+        ntlmRetried = true;
+        prepared.headers.Authorization = `NTLM ${ntlmType3(
+          responseHeaders["www-authenticate"],
+          prepared.ntlm.username,
+          prepared.ntlm.password,
+          prepared.ntlm.domain,
+          prepared.ntlm.workstation,
+        )}`;
         continue;
       }
 
@@ -179,6 +200,12 @@ async function sendPreparedTimed(
   }
 }
 
+function selectTls(url: string, tls: NonNullable<HttpClientOptions["tls"]>): NonNullable<HttpClientOptions["tls"]> {
+  const host = new URL(url).hostname;
+  const match = tls.hosts?.[host];
+  return match ? { ...tls, ...match } : tls;
+}
+
 function stripAuth(headers: Record<string, string>): void {
   for (const key of Object.keys(headers)) {
     const lower = key.toLowerCase();
@@ -189,7 +216,7 @@ function stripAuth(headers: Record<string, string>): void {
 }
 
 function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
-  const tls = options.tls || {};
+  const tls = selectTls(url, options.tls || {});
   const proxy = resolveProxy(url, options);
   const key = JSON.stringify({
     proxy: proxy || "",
@@ -198,6 +225,8 @@ function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
     caFile: tls.caFile || "",
     certFile: tls.certFile || "",
     keyFile: tls.keyFile || "",
+    pfxFile: tls.pfxFile || "",
+    passphrase: tls.passphrase ? "set" : "",
   });
   const cached = dispatchers.get(key);
   if (cached) return cached;
@@ -208,6 +237,8 @@ function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
   if (tls.caFile) connect.ca = fs.readFileSync(tls.caFile);
   if (tls.certFile) connect.cert = fs.readFileSync(tls.certFile);
   if (tls.keyFile) connect.key = fs.readFileSync(tls.keyFile);
+  if (tls.pfxFile) connect.pfx = fs.readFileSync(tls.pfxFile);
+  if (tls.passphrase) connect.passphrase = tls.passphrase;
   if (!proxy) connect.connect = undefined;
 
   const dispatcher = proxy
@@ -222,6 +253,8 @@ function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
           ca: tls.caFile ? fs.readFileSync(tls.caFile) : undefined,
           cert: tls.certFile ? fs.readFileSync(tls.certFile) : undefined,
           key: tls.keyFile ? fs.readFileSync(tls.keyFile) : undefined,
+          pfx: tls.pfxFile ? fs.readFileSync(tls.pfxFile) : undefined,
+          passphrase: tls.passphrase,
         }),
         allowH2: Boolean(options.http2),
       });

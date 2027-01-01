@@ -49,6 +49,8 @@ export {
   saveGlobals,
   publicEnvironmentView,
   normalizeEnvironment,
+  entriesFrom,
+  enabledValues,
   environmentFilePath,
 } from "./environments.js";
 export type { EnvironmentVariable, GlobalsFile } from "./types.js";
@@ -66,6 +68,8 @@ export {
 export { importBruno, parseBru, bruToRequest } from "./import/bruno.js";
 export { importPostmanCollection, importPostmanEnvironment } from "./import/postman.js";
 export { importOpenApi } from "./import/openapi.js";
+export { importInsomnia } from "./import/insomnia.js";
+export { negotiateToken, setKerberosLoader, resetKerberosLoader } from "./http/negotiate.js";
 export { requestFromCurl } from "./import/curl.js";
 export { toCurl } from "./snippet/curl.js";
 export { loadIterationData, parseCsv } from "./data/iterations.js";
@@ -76,10 +80,18 @@ export { runScript, evaluateExpression, createRequestFacade, createResponseFacad
 export { RoverError, explainError, formatHelp, errorCatalog } from "./errors.js";
 export { redactText, redactHeaders, redactUnknown, luhnValid } from "./security/redact.js";
 export { safeJoin, safeMerge } from "./security/paths.js";
-export { assertPublicUrl, isPrivateAddress } from "./security/ssrf.js";
+export { assertHttpUrl, assertPublicUrl, isPrivateAddress } from "./security/ssrf.js";
+export { captureAuthorizationCode, isLocalRedirect } from "./http/oauth-callback.js";
+export { obtainOAuthToken } from "./http/auth.js";
 export { parseYamlSafe } from "./security/yaml-safe.js";
 export { writeFileAtomic } from "./security/atomic.js";
 export { createPkce } from "./http/pkce.js";
 export { runProtocol } from "./protocol/session.js";
+export { parseHttpFile, httpFileToRequests, requestsToHttpFile } from "./httpfile/parse.js";
+export { runHttpFile } from "./httpfile/run.js";
+export { startMockServer, routesFromCollection, routesFromOpenApi } from "./mock/server.js";
+export type { MockHandle, MockRoute } from "./mock/server.js";
+export { validateExchange, coverageReport } from "./contract/validate.js";
+export { signJwt, decodeJwtPayload } from "./http/jwt-sign.js";
 export { inspectGrpc } from "./protocol/grpc.js";
 export type { GrpcServiceInfo, GrpcMethodInfo, GrpcStreaming } from "./protocol/grpc.js";

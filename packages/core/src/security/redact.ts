@@ -51,6 +51,8 @@ export function redactText(
   let out = text;
   const sorted = [...secretValues].filter((s) => s && s.length >= 3).sort((a, b) => b.length - a.length);
   for (const secret of sorted) out = out.split(secret).join(REDACTED);
+  out = redactNamedSecrets(out);
+  out = redactPrefixed(out, "AccountKey=");
   for (const item of BUILTIN) {
     out = out.replace(item.re, (match, prefix?: string) => {
       if (item.name === "cvv-field" && typeof prefix === "string") return `${prefix}${REDACTED}`;
@@ -98,6 +100,79 @@ export function redactUnknown<T>(value: T, secretValues: string[] = [], rules: R
   } catch {
     return value;
   }
+}
+
+const NAMED_SECRETS = [
+  "access_token",
+  "refresh_token",
+  "id_token",
+  "client_secret",
+  "clientSecret",
+  "passphrase",
+  "secretAccessKey",
+  "aws_secret_access_key",
+  "AccountKey",
+];
+
+function redactNamedSecrets(text: string): string {
+  let out = text;
+  for (const name of NAMED_SECRETS) {
+    out = redactNamedSecret(out, name);
+  }
+  return out;
+}
+
+function redactNamedSecret(text: string, name: string): string {
+  let out = "";
+  let cursor = 0;
+  const lower = text.toLowerCase();
+  const needle = name.toLowerCase();
+  while (cursor < text.length) {
+    const at = lower.indexOf(needle, cursor);
+    if (at < 0) return out + text.slice(cursor);
+    const before = at === 0 ? "" : text[at - 1];
+    if (before && /[A-Za-z0-9_]/.test(before)) {
+      out += text.slice(cursor, at + needle.length);
+      cursor = at + needle.length;
+      continue;
+    }
+    let i = at + name.length;
+    while (i < text.length && (text[i] === '"' || text[i] === "'" || text[i] === " " || text[i] === "\t")) i += 1;
+    if (text[i] !== ":" && text[i] !== "=") {
+      out += text.slice(cursor, at + needle.length);
+      cursor = at + needle.length;
+      continue;
+    }
+    i += 1;
+    while (i < text.length && (text[i] === " " || text[i] === "\t")) i += 1;
+    const quote = text[i] === '"' || text[i] === "'" ? text[i] : "";
+    if (quote) i += 1;
+    const start = i;
+    while (i < text.length && text[i] !== quote && text[i] !== "," && text[i] !== "}" && text[i] !== "&" && text[i] !== "\n" && text[i] !== " ") i += 1;
+    if (i === start) {
+      out += text.slice(cursor, at + needle.length);
+      cursor = at + needle.length;
+      continue;
+    }
+    out += text.slice(cursor, start) + REDACTED;
+    cursor = i;
+  }
+  return out;
+}
+
+function redactPrefixed(text: string, prefix: string): string {
+  let out = "";
+  let cursor = 0;
+  while (cursor < text.length) {
+    const at = text.indexOf(prefix, cursor);
+    if (at < 0) return out + text.slice(cursor);
+    let i = at + prefix.length;
+    const start = i;
+    while (i < text.length && text[i] !== ";" && text[i] !== " " && text[i] !== "\n" && text[i] !== '"') i += 1;
+    out += text.slice(cursor, start) + (i > start ? REDACTED : "");
+    cursor = i;
+  }
+  return out;
 }
 
 export function isSensitiveHeader(name: string): boolean {

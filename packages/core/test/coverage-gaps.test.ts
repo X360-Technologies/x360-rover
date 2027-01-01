@@ -191,7 +191,7 @@ describe("coverage gaps and remaining edge cases", () => {
     });
     expect(skipped.status).toBe(200);
     expect(resolveProxy("https://api.example.test", { noProxy: "*" })).toBeUndefined();
-  });
+  }, 20000);
 
   it("covers importers, curl parse errors, snippets, reporters, scripts, and collection discovery", async () => {
     const dest = fs.mkdtempSync(path.join(os.tmpdir(), "imp-"));

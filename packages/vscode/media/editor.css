@@ -38,10 +38,19 @@ button.primary {
   background: var(--vscode-button-background);
   color: var(--vscode-button-foreground);
 }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .tabs button:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: 1px;
 }
+.help { color: var(--vscode-descriptionForeground); margin: 0 0 10px; }
+button.link {
+  background: transparent;
+  color: var(--vscode-textLink-foreground, var(--vscode-focusBorder));
+  padding: 0;
+  text-decoration: underline;
+}
+.field { align-items: start; }
+.field label { padding-top: 6px; }
 .tabs { display: flex; gap: 2px; padding: 6px 12px 0; border-bottom: 1px solid var(--vscode-panel-border); }
 .tabs button { background: transparent; color: var(--vscode-foreground); border-bottom: 2px solid transparent; }
 .tabs button.active { border-bottom-color: var(--vscode-focusBorder); }

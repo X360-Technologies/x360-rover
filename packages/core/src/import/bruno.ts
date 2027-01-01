@@ -142,6 +142,21 @@ export function bruToRequest(text: string, fallbackName: string): RequestFile {
   } else if (blocks.find((b) => b.name === "auth:basic")) {
     const d = dictFromBlock(blocks.find((b) => b.name === "auth:basic")!.body);
     auth = { type: "basic", username: d.username, password: d.password };
+  } else if (blocks.find((b) => b.name === "auth:digest")) {
+    const d = dictFromBlock(blocks.find((b) => b.name === "auth:digest")!.body);
+    auth = { type: "digest", username: d.username, password: d.password };
+  } else if (blocks.find((b) => b.name === "auth:apikey")) {
+    const d = dictFromBlock(blocks.find((b) => b.name === "auth:apikey")!.body);
+    auth = { type: "apikey", key: d.key, value: d.value, in: d.placement === "queryparams" ? "query" : "header" };
+  } else if (blocks.find((b) => b.name === "auth:oauth2")) {
+    const d = dictFromBlock(blocks.find((b) => b.name === "auth:oauth2")!.body);
+    auth = { type: "oauth2", oauth2: { grantType: "client_credentials", accessTokenUrl: d.access_token_url || d.accessTokenUrl || "", clientId: d.client_id || d.clientId || "", clientSecret: d.client_secret || d.clientSecret || "", scope: d.scope } };
+  } else if (blocks.find((b) => b.name === "auth:awsv4")) {
+    const d = dictFromBlock(blocks.find((b) => b.name === "auth:awsv4")!.body);
+    auth = { type: "aws", aws: { accessKeyId: d.accessKeyId || "", secretAccessKey: d.secretAccessKey || "", region: d.region || "us-east-1", service: d.service || "execute-api", sessionToken: d.sessionToken } };
+  } else if (blocks.find((b) => b.name === "auth:ntlm")) {
+    const d = dictFromBlock(blocks.find((b) => b.name === "auth:ntlm")!.body);
+    auth = { type: "ntlm", ntlm: { username: d.username || "", password: d.password || "", domain: d.domain } };
   }
 
   const bodyType = (methodDict.body || "none") as BodyType | "none";

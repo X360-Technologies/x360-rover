@@ -1,0 +1,22 @@
+{
+  "GET request": {
+    "prefix": "get",
+    "body": ["GET {{baseUrl}}/${1:path}", "Accept: application/json", "", "$0"],
+    "description": "Send a GET request"
+  },
+  "POST JSON": {
+    "prefix": "post",
+    "body": ["POST {{baseUrl}}/${1:path}", "Content-Type: application/json", "", "{", "  \"$2\": \"$3\"", "}", "$0"],
+    "description": "Send a JSON POST request"
+  },
+  "Named request": {
+    "prefix": "named",
+    "body": ["### ${1:Login}", "# @name ${2:login}", "${3:POST} {{baseUrl}}/${4:login}", "Content-Type: application/json", "", "{", "  \"user\": \"{{user}}\"", "}", "$0"],
+    "description": "Name a request so a later request can read its response"
+  },
+  "Response handler": {
+    "prefix": "handler",
+    "body": ["> {%", "client.test(\"${1:status is 200}\", function () {", "  client.assert(response.status === 200, \"expected 200\");", "});", "%}", "$0"],
+    "description": "Add a response handler script"
+  }
+}

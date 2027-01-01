@@ -10,28 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
       - name: Use company bot identity
         run: |
           git config user.name "X360 Rover Bot"
           git config user.email "x360-rover-bot@x360aitech.com"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@ebcb37d84df9ac7f6d8499870d7b519060d3c7f1
         with:
           node-version: 20
           cache: npm
-      - run: npm install
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run build
       - run: npm run package:vsix
+      - name: CycloneDX SBOM
+        run: npx --yes @cyclonedx/cyclonedx-npm --output-file sbom.cdx.json
       - name: Publish npm packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          npm config set //registry.npmjs.org/:_authToken "$NODE_AUTH_TOKEN"
-          npm publish -w @x360ai/rover-core --access public
-          npm publish -w @x360ai/rover --access public
+          npm publish -w @x360ai/rover-core --access public --provenance
+          npm publish -w @x360ai/rover --access public --provenance
       - name: Publish VS Code Marketplace
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
@@ -43,5 +46,7 @@ jobs:
       - name: GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: packages/vscode/*.vsix
+          files: |
+            packages/vscode/*.vsix
+            sbom.cdx.json
           generate_release_notes: true

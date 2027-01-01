@@ -23,18 +23,36 @@ for (const m of methods) {
   opt.textContent = m;
   methodEl.appendChild(opt);
 }
+for (const button of document.querySelectorAll(".tabs button")) {
+  button.tabIndex = button.classList.contains("active") ? 0 : -1;
+}
 
 document.getElementById("tabs").addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
-  tab = btn.dataset.tab;
+  selectTab(btn.dataset.tab);
+});
+document.getElementById("tabs").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
+  const buttons = [...document.querySelectorAll(".tabs button")].filter((button) => !button.hidden);
+  const index = buttons.indexOf(document.activeElement);
+  if (index < 0) return;
+  e.preventDefault();
+  const next = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1 : (index + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+  buttons[next].focus();
+  selectTab(buttons[next].dataset.tab);
+});
+
+function selectTab(next) {
+  tab = next;
   for (const b of document.querySelectorAll(".tabs button")) {
-    const active = b === btn;
+    const active = b.dataset.tab === tab;
     b.classList.toggle("active", active);
     b.setAttribute("aria-selected", active ? "true" : "false");
+    b.tabIndex = active ? 0 : -1;
   }
   renderPanel();
-});
+}
 
 document.getElementById("save").addEventListener("click", () => {
   collect();
@@ -96,6 +114,18 @@ window.addEventListener("message", (event) => {
     lastResult = msg.result;
     renderResponse(lastResult);
   }
+  if (msg.type === "certPicked" && state) {
+    state.request.tls = state.request.tls || {};
+    state.request.tls.pfxFile = msg.path;
+    renderPanel();
+  }
+  if (msg.type === "tokenStatus") {
+    const status = document.getElementById("tokenStatus");
+    if (status) {
+      status.textContent = msg.message || "";
+      status.className = msg.ok ? "ok" : "bad";
+    }
+  }
   if (msg.type === "protoPicked" && state) {
     state.request.grpc = state.request.grpc || { service: "", method: "" };
     state.request.grpc.protoPath = msg.path;
@@ -124,6 +154,8 @@ function collect() {
   state.request.protocol = protocolEl.value || "http";
   state.request.method = methodEl.value;
   state.request.url = urlEl.value;
+  collectAuth();
+  collectBody();
   if (state.request.protocol === "websocket") {
     const text = document.getElementById("wsMessages")?.value || "";
     state.request.websocket = {
@@ -281,7 +313,7 @@ function renderPanel() {
       <div class="field"><label for="grpcService">Service</label><select id="grpcService"><option value="${escapeAttr(grpc.service || "")}">${escapeHtml(grpc.service || "Load a proto or reflection")}</option></select></div>
       <div class="field"><label for="grpcMethod">Method</label><select id="grpcMethod"><option value="${escapeAttr(grpc.method || "")}">${escapeHtml(grpc.method || "Select a method")}</option></select></div>
       <div class="field"><label for="grpcStream">Call type</label>
-        <select id="grpcStream">${["unary", "server", "client", "bidi"].map((item) => `<option value="${item}" ${grpc.streaming === item ? "selected" : ""}>${item}</option>`).join("")}</select>
+        <select id="grpcStream">${[["unary", "Unary"], ["server", "Server streaming"], ["client", "Client streaming"], ["bidi", "Bidirectional"]].map(([value, label]) => `<option value="${value}" ${grpc.streaming === value ? "selected" : ""}>${label}</option>`).join("")}</select>
       </div>
       <div class="field"><label for="grpcMessage">Message JSON</label></div>
       <textarea id="grpcMessage" aria-label="gRPC message JSON">${escapeHtml(grpc.message || "{\n}\n")}</textarea>
@@ -314,8 +346,9 @@ function renderPanel() {
   } else if (tab === "tests") {
     const tests = state.tests || [];
     panelEl.innerHTML = tests.map((t, i) =>
-      `<div class="field"><label>Test ${i + 1}</label><input data-test-name="${i}" value="${escapeAttr(t.name || "")}" /></div>
-       <textarea data-test-expr="${i}" aria-label="Test expression">${escapeHtml(t.expression || t.script || "")}</textarea>`).join("")
+      `<div class="field"><label for="testName${i}">Test ${i + 1}</label><input id="testName${i}" data-test-name="${i}" value="${escapeAttr(t.name || "")}" /></div>
+       <label class="sr" for="testExpr${i}">Test ${i + 1} expression</label>
+       <textarea id="testExpr${i}" data-test-expr="${i}">${escapeHtml(t.expression || t.script || "")}</textarea>`).join("")
       + `<button id="addTest">Add test</button>`;
     document.getElementById("addTest")?.addEventListener("click", () => {
       state.tests = state.tests || [];
@@ -325,8 +358,8 @@ function renderPanel() {
   } else if (tab === "extract") {
     const rules = state.extract || [];
     panelEl.innerHTML = rules.map((r, i) =>
-      `<div class="field"><label>Variable</label><input data-ex-name="${i}" value="${escapeAttr(r.name || "")}" /></div>
-       <div class="field"><label>JSON path</label><input data-ex-path="${i}" value="${escapeAttr(r.path || "")}" /></div>`).join("")
+      `<div class="field"><label for="exName${i}">Variable</label><input id="exName${i}" data-ex-name="${i}" value="${escapeAttr(r.name || "")}" /></div>
+       <div class="field"><label for="exPath${i}">JSON path</label><input id="exPath${i}" data-ex-path="${i}" value="${escapeAttr(r.path || "")}" /></div>`).join("")
       + `<button id="addExtract">Add extract</button>`;
     document.getElementById("addExtract")?.addEventListener("click", () => {
       state.extract = state.extract || [];
@@ -339,33 +372,184 @@ function renderPanel() {
 
 function kvTable(kind, rows) {
   const body = (rows.length ? rows : [{ name: "", value: "" }]).map((r, i) =>
-    `<tr><td><input aria-label="${kind} name" data-kv="${kind}" data-i="${i}" data-f="name" value="${escapeAttr(r.name || "")}" /></td>
-     <td><input aria-label="${kind} value" data-kv="${kind}" data-i="${i}" data-f="value" value="${escapeAttr(r.value || "")}" /></td></tr>`).join("");
+    `<tr><td><label class="sr" for="${kind}Name${i}">${kind} name ${i + 1}</label><input id="${kind}Name${i}" data-kv="${kind}" data-i="${i}" data-f="name" value="${escapeAttr(r.name || "")}" /></td>
+     <td><label class="sr" for="${kind}Value${i}">${kind} value ${i + 1}</label><input id="${kind}Value${i}" data-kv="${kind}" data-i="${i}" data-f="value" value="${escapeAttr(r.value || "")}" /></td></tr>`).join("");
   return `<table class="kv"><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody>${body}</tbody></table>
     <button data-add="${kind}">Add row</button>`;
 }
 
+const AUTH_GROUPS = [
+  ["Common", [["none", "No auth"], ["inherit", "Inherit from parent"], ["bearer", "Bearer token"], ["basic", "Basic"], ["apikey", "API key"]]],
+  ["OAuth", [["oauth2", "OAuth 2.0"], ["oauth1", "OAuth 1.0a"]]],
+  ["Cloud", [["aws", "AWS Signature v4"], ["azure", "Microsoft Entra ID / Azure"], ["azure-storage", "Azure Storage (SharedKey/SAS)"], ["google", "Google Cloud"]]],
+  ["Enterprise", [["ntlm", "NTLM"], ["negotiate", "Kerberos / Negotiate"], ["digest", "Digest"]]],
+  ["Other", [["jwt", "JWT"], ["hawk", "Hawk"], ["edgegrid", "Akamai EdgeGrid"], ["asap", "Atlassian ASAP"], ["cookie", "Cookie session"], ["custom", "Custom script"]]],
+];
+
+const AUTH_HELP = {
+  none: ["This request sends no authentication.", "none"],
+  inherit: ["Uses the auth set on the folder or collection.", "inherit"],
+  bearer: ["Sends the token as Authorization: Bearer.", "bearer-token"],
+  basic: ["Sends the username and password with the request.", "basic"],
+  apikey: ["Sends the key in a header, the query string, or a cookie.", "api-key"],
+  oauth2: ["Choose a grant, fill in the client, then Get token to check it.", "oauth-20"],
+  oauth1: ["Signs the request with the consumer key and secret.", "oauth-10a"],
+  aws: ["Signs the request with AWS Signature Version 4.", "aws-signature-v4"],
+  azure: ["Gets a Microsoft Entra ID token for this request.", "microsoft-entra-id"],
+  "azure-storage": ["Signs with a storage account key or a SAS token.", "azure-storage"],
+  google: ["Uses a service account, an access token, or gcloud.", "google-cloud"],
+  ntlm: ["Answers the server NTLM challenge.", "ntlm"],
+  negotiate: ["Uses a Kerberos ticket, or the token you supply.", "kerberos-negotiate"],
+  digest: ["Answers the server Digest challenge.", "digest"],
+  jwt: ["Signs a JWT and sends it with the request.", "jwt"],
+  hawk: ["Signs the request with the Hawk id and key.", "hawk"],
+  edgegrid: ["Signs the request with Akamai EdgeGrid credentials.", "akamai-edgegrid"],
+  asap: ["Signs an Atlassian ASAP token.", "atlassian-asap"],
+  cookie: ["Sends the cookie string with the request.", "cookie-session"],
+  custom: ["Adds the headers and query values below.", "custom-script"],
+};
+
+function field(id, label, value, placeholder, type) {
+  return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type || "text"}" placeholder="${escapeAttr(placeholder || "")}" value="${escapeAttr(value || "")}" /></div>`;
+}
+
 function authForm(auth) {
-  return `<div class="field"><label for="authType">Type</label>
-    <select id="authType">${["none", "inherit", "bearer", "basic", "digest", "apikey", "oauth2"].map((t) => `<option ${auth.type === t ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-    <details>
-      <summary>Credentials</summary>
-      <div class="field"><label for="authToken">Token or key</label><input id="authToken" value="${escapeAttr(auth.token || auth.value || "")}" /></div>
-      <div class="field"><label for="authUser">Username or client id</label><input id="authUser" value="${escapeAttr(auth.username || auth.oauth2?.clientId || "")}" /></div>
-      <div class="field"><label for="authPass">Password or secret</label><input id="authPass" type="password" value="${escapeAttr(auth.password || auth.oauth2?.clientSecret || "")}" /></div>
-      <div class="field"><label for="authKey">API key name</label><input id="authKey" value="${escapeAttr(auth.key || "")}" /></div>
-      <div class="field"><label for="authUrl">Token URL</label><input id="authUrl" value="${escapeAttr(auth.oauth2?.accessTokenUrl || "")}" /></div>
-    </details>`;
+  const type = auth.type || "none";
+  const options = AUTH_GROUPS.map(([group, items]) =>
+    `<optgroup label="${group}">${items.map(([value, label]) => `<option value="${value}" ${type === value ? "selected" : ""}>${label}</option>`).join("")}</optgroup>`,
+  ).join("");
+  const help = AUTH_HELP[type] || AUTH_HELP.none;
+  return `<div class="field"><label for="authType">Type</label><select id="authType">${options}</select></div>
+    <p class="help">${help[0]} <button type="button" class="link" id="authDocs" data-section="${help[1]}">Learn more</button></p>
+    ${authFields(auth)}
+    <p class="muted">Secret values should use {{variables}}. The runner resolves them from the environment, .env, or the editor secret store.</p>
+    <div class="field"><label for="certPath">Client certificate</label><input id="certPath" readonly value="${escapeAttr(state.request.tls?.pfxFile || "")}" placeholder="No PFX or P12 selected" /></div>
+    <button id="pickCert" type="button">Choose PFX or P12</button>
+    <p class="help">The certificate is sent on the TLS connection. <button type="button" class="link" id="certDocs" data-section="client-certificate">Learn more</button></p>
+    <p class="muted">The passphrase stays in the editor secret prompt or X360_CLIENT_CERT_PASSPHRASE. It is not saved in YAML.</p>`;
+}
+
+function authFields(auth) {
+  const type = auth.type || "none";
+  if (type === "none" || type === "inherit") return "";
+  if (type === "bearer") return field("authToken", "Token", auth.token, "{{token}}", "password");
+  if (type === "basic" || type === "digest") {
+    return field("authUser", "Username", auth.username, "{{username}}") + field("authPass", "Password", auth.password, "{{password}}", "password");
+  }
+  if (type === "apikey") {
+    const where = auth.in || "header";
+    return field("authKey", "Key name", auth.key, "X-API-Key")
+      + field("authToken", "Key value", auth.value, "{{apiKey}}", "password")
+      + `<div class="field"><label for="authIn">Add to</label><select id="authIn">${[["header", "Header"], ["query", "Query"], ["cookie", "Cookie"]].map(([value, label]) => `<option value="${value}" ${where === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
+  }
+  if (type === "oauth2") {
+    const oauth = auth.oauth2 || {};
+    const grant = oauth.grantType || "client_credentials";
+    const grants = [["client_credentials", "Client credentials"], ["password", "Password"], ["authorization_code", "Authorization code"], ["refresh_token", "Refresh token"], ["device_code", "Device code"], ["jwt_bearer", "JWT bearer"], ["token_exchange", "Token exchange"], ["implicit", "Implicit"]];
+    let html = `<div class="field"><label for="grantType">Grant type</label><select id="grantType">${grants.map(([value, label]) => `<option value="${value}" ${grant === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>`;
+    html += field("authUrl", "Token URL", oauth.accessTokenUrl, "https://login.example/oauth/token");
+    html += field("authUser", "Client id", oauth.clientId, "{{clientId}}");
+    html += field("authPass", "Client secret", oauth.clientSecret, "{{clientSecret}}", "password");
+    html += field("authScope", "Scope", oauth.scope, "openid profile");
+    if (grant === "password") html += field("oauthUser", "Username", oauth.username, "{{username}}") + field("oauthPass", "Password", oauth.password, "{{password}}", "password");
+    if (grant === "authorization_code") html += field("authzUrl", "Authorization URL", oauth.authorizationUrl, "https://login.example/authorize") + field("redirectUri", "Redirect URI", oauth.redirectUri, "http://127.0.0.1/callback");
+    if (grant === "refresh_token") html += field("refreshToken", "Refresh token", oauth.refreshToken, "{{refreshToken}}", "password");
+    if (grant === "device_code") html += field("deviceUrl", "Device authorization URL", oauth.deviceAuthorizationUrl, "https://login.example/devicecode");
+    html += `<div class="row"><button id="getToken" type="button" class="primary">Get token</button><span id="tokenStatus" class="muted" role="status">No token requested yet.</span></div>`;
+    return html;
+  }
+  if (type === "oauth1") {
+    const oauth = auth.oauth1 || {};
+    return field("oauth1Key", "Consumer key", oauth.consumerKey, "{{consumerKey}}")
+      + field("oauth1Secret", "Consumer secret", oauth.consumerSecret, "{{consumerSecret}}", "password")
+      + field("oauth1Token", "Token", oauth.token, "Optional")
+      + field("oauth1TokenSecret", "Token secret", oauth.tokenSecret, "Optional", "password");
+  }
+  if (type === "aws") {
+    const aws = auth.aws || {};
+    return field("awsKey", "Access key id", aws.accessKeyId, "{{awsKey}}")
+      + field("awsSecret", "Secret access key", aws.secretAccessKey, "{{awsSecret}}", "password")
+      + field("awsRegion", "Region", aws.region, "us-east-1")
+      + field("awsService", "Service", aws.service, "execute-api")
+      + field("awsSession", "Session token", aws.sessionToken, "Optional", "password");
+  }
+  if (type === "azure") {
+    const azure = auth.azure || {};
+    const mode = azure.mode || "client_credentials";
+    return `<div class="field"><label for="azureMode">Mode</label><select id="azureMode">${[["client_credentials", "Client credentials"], ["authorization_code", "Authorization code"], ["device_code", "Device code"], ["managed_identity", "Managed identity"], ["azure_cli", "Azure CLI"]].map(([value, label]) => `<option value="${value}" ${mode === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>`
+      + field("azureTenant", "Tenant id", azure.tenantId, "{{tenantId}}")
+      + field("azureClient", "Client id", azure.clientId, "{{clientId}}")
+      + field("azureSecret", "Client secret", azure.clientSecret, "{{clientSecret}}", "password")
+      + field("azureScope", "Scope", azure.scope, "https://management.azure.com/.default");
+  }
+  if (type === "azure-storage") {
+    const storage = auth.azureStorage || {};
+    return field("storageAccount", "Account", storage.account, "mystorage")
+      + field("storageKey", "Account key", storage.accountKey, "{{accountKey}}", "password")
+      + field("storageSas", "SAS token", storage.sas, "Optional", "password");
+  }
+  if (type === "google") {
+    const google = auth.google || {};
+    const mode = google.mode || "service_account";
+    return `<div class="field"><label for="googleMode">Mode</label><select id="googleMode">${[["service_account", "Service account"], ["access_token", "Access token"], ["gcloud", "gcloud"]].map(([value, label]) => `<option value="${value}" ${mode === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>`
+      + field("googleEmail", "Client email", google.clientEmail, "svc@project.iam.gserviceaccount.com")
+      + field("googleKey", "Private key", google.privateKey, "{{privateKey}}", "password")
+      + field("googleToken", "Access token", google.accessToken, "{{googleToken}}", "password");
+  }
+  if (type === "ntlm") {
+    const ntlm = auth.ntlm || {};
+    return field("authUser", "Username", ntlm.username || auth.username, "{{username}}")
+      + field("authPass", "Password", ntlm.password || auth.password, "{{password}}", "password")
+      + field("ntlmDomain", "Domain", ntlm.domain, "Optional");
+  }
+  if (type === "negotiate") {
+    const negotiate = auth.negotiate || {};
+    return field("negotiateService", "Service", negotiate.service, "HTTP@api.example")
+      + field("authToken", "Token", negotiate.token || auth.token, "Optional. Leave blank to use Kerberos.", "password");
+  }
+  if (type === "jwt") {
+    const jwt = auth.jwt || {};
+    return field("jwtAlg", "Algorithm", jwt.algorithm || "HS256", "HS256")
+      + field("jwtSecret", "Secret or private key", jwt.secret || jwt.privateKey, "{{jwtSecret}}", "password");
+  }
+  if (type === "hawk") {
+    const hawk = auth.hawk || {};
+    return field("hawkId", "Hawk id", hawk.id, "{{hawkId}}") + field("hawkKey", "Hawk key", hawk.key, "{{hawkKey}}", "password");
+  }
+  if (type === "edgegrid") {
+    const edge = auth.edgegrid || {};
+    return field("edgeClient", "Client token", edge.clientToken, "{{clientToken}}")
+      + field("edgeSecret", "Client secret", edge.clientSecret, "{{clientSecret}}", "password")
+      + field("edgeAccess", "Access token", edge.accessToken, "{{accessToken}}", "password");
+  }
+  if (type === "asap") {
+    const asap = auth.asap || {};
+    return field("asapIssuer", "Issuer", asap.issuer, "issuer")
+      + field("asapAudience", "Audience", asap.audience, "audience")
+      + field("asapKid", "Key id", asap.keyId, "key-1")
+      + field("asapKey", "Private key", asap.privateKey, "{{privateKey}}", "password");
+  }
+  if (type === "cookie") return field("authToken", "Cookie", auth.cookie?.cookie || auth.value, "session={{session}}");
+  if (type === "custom") {
+    const headers = Object.entries(auth.custom?.headers || {}).map(([name, value]) => `${name}: ${value}`).join("\n");
+    return `<div class="field"><label for="customHeaders">Headers</label></div><textarea id="customHeaders" placeholder="X-Custom: {{value}}">${escapeHtml(headers)}</textarea>`;
+  }
+  return "";
 }
 
 function bodyForm(body) {
+  const labels = [["none", "None"], ["json", "JSON"], ["form", "Form URL-encoded"], ["multipart", "Multipart form"], ["raw", "Raw text"], ["graphql", "GraphQL"]];
+  const type = body.type || "none";
+  const text = type === "graphql" ? body.graphql?.query || "" : type === "raw" ? body.raw || "" : type === "form" ? formText(body.form) : type === "multipart" ? formText(body.multipart) : body.json || "";
+  const editor = type === "none" ? `<p class="muted">This request sends no body.</p>` : `<label class="sr" for="bodyText">Request body</label><textarea id="bodyText" placeholder="${type === "json" ? "{ }" : type === "graphql" ? "query { }" : "Request body"}">${escapeHtml(text)}</textarea>`;
+  const vars = type === "graphql" ? `<div class="field"><label for="gqlVars">GraphQL variables</label></div><textarea id="gqlVars" placeholder="{ }">${escapeHtml(body.graphql?.variables || "")}</textarea>` : "";
   return `<div class="field"><label for="bodyType">Body type</label>
-    <select id="bodyType">${["none", "json", "form", "multipart", "raw", "graphql"].map((t) => `<option ${body.type === t ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-    <textarea id="bodyText" aria-label="Request body">${escapeHtml(body.json || body.raw || body.graphql?.query || "")}</textarea>
-    <details>
-      <summary>GraphQL variables</summary>
-      <textarea id="gqlVars" aria-label="GraphQL variables">${escapeHtml(body.graphql?.variables || "")}</textarea>
-    </details>`;
+    <select id="bodyType">${labels.map(([value, label]) => `<option value="${value}" ${type === value ? "selected" : ""}>${label}</option>`).join("")}</select></div>
+    ${editor}${vars}`;
+}
+
+function formText(rows) {
+  return (rows || []).map((row) => `${row.name || ""}=${row.value || row.src || ""}`).join("\n");
 }
 
 function bindEditors() {
@@ -386,39 +570,41 @@ function bindEditors() {
     renderPanel();
   });
   document.getElementById("authType")?.addEventListener("change", (e) => {
+    collectAuth();
     state.request.auth = state.request.auth || {};
     state.request.auth.type = e.target.value;
+    renderPanel();
+    document.getElementById("authType")?.focus();
+  });
+  document.getElementById("authDocs")?.addEventListener("click", (e) => {
+    vscode.postMessage({ type: "openAuthDocs", section: e.target.dataset.section });
+  });
+  document.getElementById("certDocs")?.addEventListener("click", (e) => {
+    vscode.postMessage({ type: "openAuthDocs", section: e.target.dataset.section });
+  });
+  document.getElementById("grantType")?.addEventListener("change", () => {
+    collectAuth();
+    renderPanel();
+    document.getElementById("grantType")?.focus();
+  });
+  document.getElementById("getToken")?.addEventListener("click", () => {
+    collect();
+    const status = document.getElementById("tokenStatus");
+    if (status) {
+      status.textContent = "Getting token…";
+      status.className = "muted";
+    }
+    vscode.postMessage({ type: "getToken", data: state });
+  });
+  document.getElementById("pickCert")?.addEventListener("click", () => {
+    vscode.postMessage({ type: "pickCert" });
   });
   const bind = (id, fn) => document.getElementById(id)?.addEventListener("change", fn);
-  bind("authToken", (e) => {
-    state.request.auth = state.request.auth || { type: "bearer" };
-    if (state.request.auth.type === "apikey") state.request.auth.value = e.target.value;
-    else state.request.auth.token = e.target.value;
-  });
-  bind("authUser", (e) => {
-    state.request.auth = state.request.auth || { type: "basic" };
-    if (state.request.auth.type === "oauth2") {
-      state.request.auth.oauth2 = state.request.auth.oauth2 || { accessTokenUrl: "", clientId: "", clientSecret: "" };
-      state.request.auth.oauth2.clientId = e.target.value;
-    } else state.request.auth.username = e.target.value;
-  });
-  bind("authPass", (e) => {
-    state.request.auth = state.request.auth || { type: "basic" };
-    if (state.request.auth.type === "oauth2") {
-      state.request.auth.oauth2 = state.request.auth.oauth2 || { accessTokenUrl: "", clientId: "", clientSecret: "" };
-      state.request.auth.oauth2.clientSecret = e.target.value;
-    } else state.request.auth.password = e.target.value;
-  });
-  bind("authKey", (e) => {
-    state.request.auth = state.request.auth || { type: "apikey" };
-    state.request.auth.key = e.target.value;
-  });
-  bind("authUrl", (e) => {
-    state.request.auth = { type: "oauth2", oauth2: { ...(state.request.auth?.oauth2 || {}), accessTokenUrl: e.target.value, clientId: state.request.auth?.oauth2?.clientId || "", clientSecret: state.request.auth?.oauth2?.clientSecret || "", grantType: "client_credentials" } };
-  });
   bind("bodyType", (e) => {
     state.request.body = state.request.body || {};
     state.request.body.type = e.target.value;
+    renderPanel();
+    document.getElementById("bodyType")?.focus();
   });
   bind("bodyText", (e) => {
     state.request.body = state.request.body || { type: "json" };
@@ -426,6 +612,8 @@ function bindEditors() {
       state.request.body.graphql = state.request.body.graphql || { query: "" };
       state.request.body.graphql.query = e.target.value;
     } else if (state.request.body.type === "raw") state.request.body.raw = e.target.value;
+    else if (state.request.body.type === "form") state.request.body.form = parseForm(e.target.value);
+    else if (state.request.body.type === "multipart") state.request.body.multipart = parseForm(e.target.value).map((row) => ({ name: row.name, value: row.value, type: "text" }));
     else state.request.body.json = e.target.value;
   });
   bind("gqlVars", (e) => {
@@ -478,6 +666,95 @@ function applyGrpcMethod() {
   if (messageEl && (!messageEl.value.trim() || messageEl.value.trim() === "{}")) {
     messageEl.value = method.streaming === "client" || method.streaming === "bidi" ? `[\n${method.template}\n]` : method.template;
   }
+}
+
+function collectBody() {
+  const typeEl = document.getElementById("bodyType");
+  const textEl = document.getElementById("bodyText");
+  if (!state || !typeEl) return;
+  state.request.body = state.request.body || { type: "none" };
+  state.request.body.type = typeEl.value;
+  if (!textEl) return;
+  if (typeEl.value === "graphql") {
+    state.request.body.graphql = state.request.body.graphql || { query: "" };
+    state.request.body.graphql.query = textEl.value;
+    const vars = document.getElementById("gqlVars");
+    if (vars) state.request.body.graphql.variables = vars.value;
+  } else if (typeEl.value === "raw") state.request.body.raw = textEl.value;
+  else if (typeEl.value === "form") state.request.body.form = parseForm(textEl.value);
+  else if (typeEl.value === "multipart") state.request.body.multipart = parseForm(textEl.value).map((row) => ({ name: row.name, value: row.value, type: "text" }));
+  else if (typeEl.value === "json") state.request.body.json = textEl.value;
+}
+
+function parseForm(text) {
+  return String(text || "").split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
+    const split = line.indexOf("=");
+    return split < 0 ? { name: line, value: "", enabled: true } : { name: line.slice(0, split), value: line.slice(split + 1), enabled: true };
+  });
+}
+
+function collectAuth() {
+  if (!state || !document.getElementById("authType")) return;
+  const type = document.getElementById("authType").value;
+  const auth = { ...(state.request.auth || {}), type };
+  const value = (id) => document.getElementById(id)?.value || "";
+  if (type === "bearer") auth.token = value("authToken");
+  if (type === "basic" || type === "digest") {
+    auth.username = value("authUser");
+    auth.password = value("authPass");
+  }
+  if (type === "apikey") {
+    auth.key = value("authKey");
+    auth.value = value("authToken");
+    auth.in = value("authIn") || "header";
+  }
+  if (type === "oauth2") {
+    auth.oauth2 = {
+      ...(auth.oauth2 || {}),
+      grantType: value("grantType") || "client_credentials",
+      accessTokenUrl: value("authUrl"),
+      clientId: value("authUser"),
+      clientSecret: value("authPass"),
+      scope: value("authScope"),
+      username: value("oauthUser") || auth.oauth2?.username,
+      password: value("oauthPass") || auth.oauth2?.password,
+      authorizationUrl: value("authzUrl") || auth.oauth2?.authorizationUrl,
+      redirectUri: value("redirectUri") || auth.oauth2?.redirectUri,
+      refreshToken: value("refreshToken") || auth.oauth2?.refreshToken,
+      deviceAuthorizationUrl: value("deviceUrl") || auth.oauth2?.deviceAuthorizationUrl,
+    };
+  }
+  if (type === "oauth1") {
+    auth.oauth1 = { ...(auth.oauth1 || {}), consumerKey: value("oauth1Key"), consumerSecret: value("oauth1Secret"), token: value("oauth1Token"), tokenSecret: value("oauth1TokenSecret") };
+  }
+  if (type === "aws") {
+    auth.aws = { ...(auth.aws || {}), accessKeyId: value("awsKey"), secretAccessKey: value("awsSecret"), region: value("awsRegion"), service: value("awsService"), sessionToken: value("awsSession") };
+  }
+  if (type === "azure") {
+    auth.azure = { ...(auth.azure || {}), mode: value("azureMode") || "client_credentials", tenantId: value("azureTenant"), clientId: value("azureClient"), clientSecret: value("azureSecret"), scope: value("azureScope") };
+  }
+  if (type === "azure-storage") {
+    auth.azureStorage = { account: value("storageAccount"), accountKey: value("storageKey"), sas: value("storageSas") };
+  }
+  if (type === "google") {
+    auth.google = { ...(auth.google || {}), mode: value("googleMode") || "service_account", clientEmail: value("googleEmail"), privateKey: value("googleKey"), accessToken: value("googleToken") };
+  }
+  if (type === "ntlm") auth.ntlm = { username: value("authUser"), password: value("authPass"), domain: value("ntlmDomain") };
+  if (type === "negotiate") auth.negotiate = { service: value("negotiateService"), token: value("authToken") };
+  if (type === "jwt") auth.jwt = { ...(auth.jwt || {}), algorithm: value("jwtAlg") || "HS256", secret: value("jwtSecret") };
+  if (type === "hawk") auth.hawk = { ...(auth.hawk || {}), id: value("hawkId"), key: value("hawkKey") };
+  if (type === "edgegrid") auth.edgegrid = { clientToken: value("edgeClient"), clientSecret: value("edgeSecret"), accessToken: value("edgeAccess") };
+  if (type === "asap") auth.asap = { issuer: value("asapIssuer"), audience: value("asapAudience"), keyId: value("asapKid"), privateKey: value("asapKey") };
+  if (type === "cookie") auth.cookie = { cookie: value("authToken") };
+  if (type === "custom") {
+    const headers = {};
+    for (const line of value("customHeaders").split("\n")) {
+      const split = line.indexOf(":");
+      if (split > 0) headers[line.slice(0, split).trim()] = line.slice(split + 1).trim();
+    }
+    auth.custom = { ...(auth.custom || {}), headers };
+  }
+  state.request.auth = auth;
 }
 
 function escapeHtml(value) {

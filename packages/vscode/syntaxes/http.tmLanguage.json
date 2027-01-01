@@ -1,0 +1,71 @@
+{
+  "name": "HTTP",
+  "scopeName": "source.http",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#separator" },
+    { "include": "#declaration" },
+    { "include": "#handler" },
+    { "include": "#requestLine" },
+    { "include": "#header" },
+    { "include": "#variable" },
+    { "include": "#json" }
+  ],
+  "repository": {
+    "comment": {
+      "patterns": [
+        { "name": "comment.line.number-sign.http", "match": "^\\s*#(?!\\s*@name).*$" },
+        { "name": "comment.line.double-slash.http", "match": "^\\s*//.*$" }
+      ]
+    },
+    "separator": {
+      "name": "meta.separator.http",
+      "match": "^###.*$"
+    },
+    "declaration": {
+      "name": "meta.declaration.http",
+      "match": "^\\s*@([A-Za-z0-9_.-]+)\\s*=\\s*(.*)$",
+      "captures": {
+        "1": { "name": "variable.other.http" },
+        "2": { "patterns": [{ "include": "#variable" }] }
+      }
+    },
+    "handler": {
+      "name": "meta.handler.http",
+      "begin": "^\\s*(>\\s*\\{%|<\\s*\\{%|<%)",
+      "end": "(%\\}|%>)\\s*$",
+      "beginCaptures": { "1": { "name": "punctuation.definition.handler.http" } },
+      "endCaptures": { "1": { "name": "punctuation.definition.handler.http" } },
+      "patterns": [{ "include": "source.js" }]
+    },
+    "requestLine": {
+      "name": "meta.request.http",
+      "match": "^\\s*(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\\s+(\\S+)(?:\\s+(HTTP/[0-9.]+))?\\s*$",
+      "captures": {
+        "1": { "name": "keyword.other.method.http" },
+        "2": { "name": "string.unquoted.url.http", "patterns": [{ "include": "#variable" }] },
+        "3": { "name": "keyword.other.http-version.http" }
+      }
+    },
+    "header": {
+      "name": "meta.header.http",
+      "match": "^\\s*([A-Za-z0-9!#$%&'*+.^_`|~-]+)\\s*:\\s*(.*)$",
+      "captures": {
+        "1": { "name": "entity.name.tag.header.http" },
+        "2": { "name": "string.unquoted.header.http", "patterns": [{ "include": "#variable" }] }
+      }
+    },
+    "variable": {
+      "name": "variable.other.http",
+      "match": "\\{\\{[^}]+\\}\\}"
+    },
+    "json": {
+      "patterns": [
+        { "name": "string.quoted.double.json.http", "match": "\"(?:\\\\.|[^\"\\\\])*\"" },
+        { "name": "constant.numeric.json.http", "match": "-?\\b[0-9]+(?:\\.[0-9]+)?\\b" },
+        { "name": "constant.language.json.http", "match": "\\b(?:true|false|null)\\b" },
+        { "name": "punctuation.definition.json.http", "match": "[\\{\\}\\[\\],:]" }
+      ]
+    }
+  }
+}

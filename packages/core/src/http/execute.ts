@@ -13,6 +13,7 @@ export interface PreparedRequest {
   body?: BodyInit | Buffer;
   timeoutMs: number;
   digest?: { username: string; password: string };
+  ntlm?: { username: string; password: string; domain?: string; workstation?: string };
 }
 
 function enabledPairs(items: KeyValue[] | undefined): KeyValue[] {
@@ -50,15 +51,31 @@ export async function prepareRequest(
 
   const auth =
     !request.auth || request.auth.type === "inherit" ? inherited.auth : request.auth;
-  await applyAuth(auth, headers, url, ctx);
 
   const body = buildBody(request, ctx, headers, collectionDir);
+  await applyAuth(auth, headers, url, ctx, {
+    method: request.method || "GET",
+    body: typeof body === "string" ? body : "",
+  });
+  if (auth?.type === "ntlm" && !headers.Authorization) {
+    const { ntlmAuthorization } = await import("./auth.js");
+    headers.Authorization = ntlmAuthorization();
+  }
 
   const digest =
     auth?.type === "digest"
       ? {
           username: interpolate(auth.username || "", ctx),
           password: interpolate(auth.password || "", ctx),
+        }
+      : undefined;
+  const ntlm =
+    auth?.type === "ntlm"
+      ? {
+          username: interpolate(auth.ntlm?.username || auth.username || "", ctx),
+          password: interpolate(auth.ntlm?.password || auth.password || "", ctx),
+          domain: auth.ntlm?.domain ? interpolate(auth.ntlm.domain, ctx) : undefined,
+          workstation: auth.ntlm?.workstation ? interpolate(auth.ntlm.workstation, ctx) : undefined,
         }
       : undefined;
 
@@ -69,6 +86,7 @@ export async function prepareRequest(
     body,
     timeoutMs: request.timeoutMs || timeoutMs || 30000,
     digest,
+    ntlm,
   };
 }
 

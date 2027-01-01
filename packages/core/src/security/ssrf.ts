@@ -4,17 +4,22 @@ import { RoverError } from "../errors.js";
 
 const BLOCKED_HOSTS = new Set(["metadata.google.internal", "metadata", "localhost"]);
 
-export async function assertPublicUrl(rawUrl: string, allowPrivate = false): Promise<void> {
-  if (allowPrivate) return;
+export function assertHttpUrl(rawUrl: string): URL {
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
   } catch {
-    throw new RoverError("X360_SSRF", `SSRF guard rejected an invalid URL: ${rawUrl}`);
+    throw new RoverError("X360_SSRF", `SSRF guard rejected an invalid URL: ${rawUrl}. Fix: use an http or https URL.`);
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new RoverError("X360_SSRF", `SSRF guard allows only http and https URLs`);
+    throw new RoverError("X360_SSRF", "SSRF guard: only http and https URLs can be requested. Fix: do not follow file, data, or other schemes.");
   }
+  return parsed;
+}
+
+export async function assertPublicUrl(rawUrl: string, allowPrivate = false): Promise<void> {
+  const parsed = assertHttpUrl(rawUrl);
+  if (allowPrivate) return;
   const host = parsed.hostname.replace(/^\[|\]$/g, "").toLowerCase();
   if (BLOCKED_HOSTS.has(host) || host.endsWith(".localhost") || host.endsWith(".internal")) {
     throw new RoverError("X360_SSRF", `SSRF guard blocked host ${host}`);

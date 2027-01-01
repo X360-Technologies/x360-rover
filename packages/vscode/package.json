@@ -2,7 +2,7 @@
   "name": "x360-rover",
   "displayName": "X360 Rover",
   "description": "Create, edit, and run git-friendly API collections in VS Code, Cursor, and other VS Code forks.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
@@ -23,16 +23,34 @@
   },
   "categories": ["Testing", "Other"],
   "keywords": ["api", "rest", "testing", "x360", "bruno", "collections", "cursor"],
-  "activationEvents": ["workspaceContains:**/x360.collection.yaml", "onCommand:x360.newCollection"],
+    "activationEvents": ["workspaceContains:**/x360.collection.yaml", "workspaceContains:**/*.http", "onCommand:x360.newCollection"],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "Sending requests and running scripts is disabled until you trust the workspace."
+      "description": "Sending requests, running scripts, .http files, and mock servers stay disabled until you trust the workspace."
     }
   },
   "main": "./dist/extension.js",
   "icon": "media/icon.png",
-  "contributes": {
+    "contributes": {
+    "languages": [
+      {
+        "id": "http",
+        "extensions": [".http", ".rest"],
+        "aliases": ["HTTP", "REST Client"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "http",
+        "scopeName": "source.http",
+        "path": "./syntaxes/http.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      { "language": "http", "path": "./snippets/http.json" }
+    ],
     "viewsContainers": {
       "activitybar": [
         {
@@ -51,6 +69,10 @@
         {
           "id": "x360.environments",
           "name": "Environments"
+        },
+        {
+          "id": "x360.mocks",
+          "name": "Mocks"
         }
       ]
     },
@@ -78,7 +100,12 @@
       { "command": "x360.setActiveEnvironment", "title": "Set Active Environment", "category": "X360 Rover" },
       { "command": "x360.compareEnvironments", "title": "Compare Environments", "category": "X360 Rover" },
       { "command": "x360.editCollectionVariables", "title": "Edit Collection Variables", "category": "X360 Rover" },
-      { "command": "x360.editGlobalVariables", "title": "Edit Global Variables", "category": "X360 Rover" }
+      { "command": "x360.editGlobalVariables", "title": "Edit Global Variables", "category": "X360 Rover" },
+      { "command": "x360.runHttpFile", "title": "Send HTTP File", "category": "X360 Rover" },
+      { "command": "x360.startMock", "title": "Start Mock Server", "category": "X360 Rover", "icon": "$(play)" },
+      { "command": "x360.stopMock", "title": "Stop Mock Server", "category": "X360 Rover", "icon": "$(debug-stop)" },
+      { "command": "x360.showMockLog", "title": "Show Mock Request Log", "category": "X360 Rover" },
+      { "command": "x360.pickClientCert", "title": "Choose Client Certificate", "category": "X360 Rover" }
     ],
     "menus": {
       "commandPalette": [
@@ -91,7 +118,8 @@
         { "command": "x360.refresh", "when": "view == x360.collections", "group": "navigation" },
         { "command": "x360.newCollection", "when": "view == x360.collections", "group": "navigation" },
         { "command": "x360.newEnvironment", "when": "view == x360.environments", "group": "navigation" },
-        { "command": "x360.compareEnvironments", "when": "view == x360.environments", "group": "navigation" }
+        { "command": "x360.compareEnvironments", "when": "view == x360.environments", "group": "navigation" },
+        { "command": "x360.startMock", "when": "view == x360.mocks", "group": "navigation" }
       ],
       "view/item/context": [
         { "command": "x360.runCollection", "when": "view == x360.collections && viewItem == collection", "group": "inline" },
@@ -101,7 +129,10 @@
         { "command": "x360.setActiveEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "inline" },
         { "command": "x360.duplicateEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" },
         { "command": "x360.renameEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" },
-        { "command": "x360.deleteEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" }
+        { "command": "x360.deleteEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" },
+        { "command": "x360.startMock", "when": "view == x360.mocks && viewItem == mock-stopped", "group": "inline" },
+        { "command": "x360.stopMock", "when": "view == x360.mocks && viewItem == mock-running", "group": "inline" },
+        { "command": "x360.showMockLog", "when": "view == x360.mocks && viewItem == mock-running", "group": "inline" }
       ],
       "editor/title": [
         { "command": "x360.runRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "navigation" },
@@ -137,6 +168,16 @@
     "configuration": {
       "title": "X360 Rover",
       "properties": {
+        "x360.clientCert": {
+          "type": "string",
+          "default": "",
+          "description": "Path to a PFX or P12 client certificate. The passphrase comes from SecretStorage or X360_CLIENT_CERT_PASSPHRASE."
+        },
+        "x360.contract": {
+          "type": "string",
+          "default": "",
+          "description": "OpenAPI file used to validate responses. Leave empty to skip contract checks."
+        },
         "x360.timeoutMs": {
           "type": "number",
           "default": 30000,
@@ -211,7 +252,7 @@
         "displayName": "Run X360 request",
         "toolReferenceName": "x360RunRequest",
         "canBeReferencedInPrompt": true,
-        "modelDescription": "Runs a single X360 request and returns status, assertions, and pass/fail. collection and filePath must be absolute paths.",
+        "modelDescription": "Runs a single X360 request after the user confirms. Sends a network request. Returns status, assertions, and pass/fail. Secret values are never returned. Response bodies are omitted. collection and filePath must be absolute paths.",
         "inputSchema": {
           "type": "object",
           "required": ["collection", "filePath"],
@@ -227,7 +268,7 @@
         "displayName": "Run X360 collection",
         "toolReferenceName": "x360RunCollection",
         "canBeReferencedInPrompt": true,
-        "modelDescription": "Runs an X360 collection or folder and returns a results summary. collection must be an absolute path.",
+        "modelDescription": "Runs an X360 collection or folder after the user confirms. Sends network requests. Returns a redacted results summary without response bodies. collection must be an absolute path.",
         "inputSchema": {
           "type": "object",
           "required": ["collection"],
@@ -243,7 +284,7 @@
         "displayName": "Import API collection",
         "toolReferenceName": "x360Import",
         "canBeReferencedInPrompt": true,
-        "modelDescription": "Imports a Bruno directory, Postman collection v2.1 JSON file, or OpenAPI/Swagger 2.0 or 3.x file into an X360 collection directory.",
+        "modelDescription": "Imports a Bruno directory, Postman collection, or OpenAPI file after the user confirms. This writes files. Do not include secret values.",
         "inputSchema": {
           "type": "object",
           "required": ["format", "source", "dest"],
@@ -270,7 +311,7 @@
         "displayName": "Create X360 environment",
         "toolReferenceName": "x360CreateEnvironment",
         "canBeReferencedInPrompt": true,
-        "modelDescription": "Creates an empty environment in an X360 collection.",
+        "modelDescription": "Creates an empty environment after the user confirms. This writes a file. Secret values are never returned.",
         "inputSchema": {
           "type": "object",
           "required": ["collection", "name"],
@@ -323,6 +364,6 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "@x360ai/rover-core": "1.1.0"
+    "@x360ai/rover-core": "1.2.0"
   }
 }
