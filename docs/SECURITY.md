@@ -12,7 +12,7 @@ Private reports can also be filed at https://github.com/X360-Technologies/x360-r
 ## Controls
 
 - TLS verification is on by default. `--insecure` prints a warning.
-- Scripts run in QuickJS, not Node `vm`. Filesystem, process, and raw network access are not exposed. `pm.sendRequest` is blocked. Scripts have a time limit, a memory limit, and a stack limit.
+- Scripts run in QuickJS, not Node `vm`. Filesystem, process, and raw network access are not exposed. `pm.sendRequest` uses the same TLS, redirect, SSRF, timeout, and redaction rules as a normal request, is logged, and is limited to 10 calls per script. Scripts have a time limit, a memory limit, and a stack limit.
 - Secrets stay in the OS environment, a gitignored `.env` file, CLI arguments, or editor SecretStorage. They are not written to YAML, `.http` files, history, logs, reports, or snapshots.
 - `http-client.private.env.json` values are treated as secrets and are not copied into temporary YAML.
 - Secrets are redacted in logs, reports, history, snapshots, errors, script console output, and assistant context. Authorization, Cookie, OAuth tokens, JWTs, AWS keys, Azure storage keys, and client-certificate passphrases are masked.

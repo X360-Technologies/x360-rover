@@ -47,7 +47,7 @@ See [AI_ASSISTANTS.md](AI_ASSISTANTS.md).
 
 ## Access control
 
-Restricted Mode blocks sending requests, running scripts, running `.http` files, and starting mock servers. Scripts run in QuickJS with no filesystem, process, or raw network access.
+Restricted Mode blocks sending requests, running scripts, running `.http` files, and starting mock servers. Scripts run in QuickJS with no filesystem or process access. `pm.sendRequest` is the only script network path, and it uses the same request policy as a normal run.
 
 ## Supply chain
 

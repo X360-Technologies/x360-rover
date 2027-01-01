@@ -45,7 +45,7 @@ Do not paste secrets into a prompt. Rover will not ask the assistant for a secre
 
 ## Scripts
 
-Postman `pm.*`, Bruno `bru.*`, and `.http` response handlers run in QuickJS. They cannot read files, start a process, or open a raw network connection. `pm.sendRequest` is blocked and logged. Script console output is redacted before it is shown or stored.
+Postman `pm.*`, Bruno `bru.*`, and `.http` response handlers run in QuickJS. They cannot read files, start a process, or open a raw network connection. `pm.sendRequest` goes through the same request policy as the runner, is logged, and is capped at 10 calls. Script console output is redacted before it is shown or stored.
 
 ## Defaults
 

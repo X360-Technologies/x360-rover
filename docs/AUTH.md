@@ -38,4 +38,4 @@ Postman import maps bearer, basic, digest, API key, OAuth 1, OAuth 2, AWS v4, NT
 - Negotiate loads the optional `kerberos` npm package when it is installed (`npm install kerberos`) and the host has a Kerberos ticket. If the package is missing, Rover sends `negotiate.token`. NTLM does not need that package.
 - Azure CLI and gcloud modes shell out to `az` and `gcloud` and fail if those tools are missing.
 - Managed identity calls the instance metadata endpoint, or `IDENTITY_ENDPOINT` in CI.
-- `pm.sendRequest` is rejected because scripts cannot open the network.
+- `pm.sendRequest` sends through the same request policy as the runner: TLS, redirects, SSRF, timeout, and redaction. Each call is logged, and a script can make at most 10 calls.

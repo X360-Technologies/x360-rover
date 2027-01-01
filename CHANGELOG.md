@@ -3,7 +3,7 @@
 ## 1.2.0
 
 - Run REST Client and JetBrains `.http` / `.rest` files, including variables, request names, response handlers, and request chaining.
-- Postman `pm.*` and Bruno `bru.*` scripts run in the QuickJS sandbox. `pm.sendRequest` is blocked and reported.
+- Postman `pm.*` and Bruno `bru.*` scripts run in the QuickJS sandbox.
 - Local mock servers can start from a collection or an OpenAPI spec. The default bind address is 127.0.0.1.
 - `--contract` validates responses against an OpenAPI spec and reports undocumented fields.
 - Auth adds OAuth 1.0a, expanded OAuth 2.0 grants, AWS SigV4, Azure, Google, Hawk, EdgeGrid, NTLM, JWT, ASAP, cookie, and custom auth. See `docs/AUTH.md`.

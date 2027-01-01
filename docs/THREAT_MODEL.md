@@ -11,7 +11,7 @@ Scope: the CLI, the shared engine, the editor extension, `.http` files, mock ser
 | Information disclosure | Secrets in logs, history, reports, or chat context | Redaction of stored secrets, token patterns, cookies, passphrases, and payment card numbers |
 | Information disclosure | A private `.http` environment is copied into YAML | Private values are passed as secrets and the temporary collection is deleted |
 | Denial of service | A script loops or a YAML alias bomb | QuickJS time and memory limits, alias limits, file size limits |
-| Elevation of privilege | A request script reads the disk or calls the network | Scripts run in QuickJS. `pm.sendRequest`, `fetch`, `require`, and `process` are unavailable |
+| Elevation of privilege | A request script reads the disk or calls the network | Scripts run in QuickJS. `fetch`, `require`, and `process` are unavailable. `pm.sendRequest` uses the same TLS, redirect, SSRF, timeout, and redaction rules, and is limited to 10 calls |
 | Elevation of privilege | An assistant tool sends a request or writes a file without the user | Confirmation prompts, workspace trust, SSRF guard, and redacted tool output |
 | Elevation of privilege | A mock server is reachable from the network | Default bind address is `127.0.0.1` |
 
