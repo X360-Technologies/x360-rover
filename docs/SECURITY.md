@@ -6,6 +6,9 @@ X360 Rover is local-first. It does not require an account and does not send tele
 
 Email support@x360aitech.com with the subject `X360 Rover security`. Include the version, the impact, and a redacted reproduction. Do not open a public issue for an unfixed vulnerability. We will acknowledge the report and coordinate a fix before public disclosure.
 
+Repository: https://github.com/X360-Technologies/x360-rover
+Private reports can also be filed at https://github.com/X360-Technologies/x360-rover/security/advisories/new
+
 ## Controls
 
 - TLS verification is on by default. `--insecure` prints a warning.

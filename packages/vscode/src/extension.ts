@@ -169,7 +169,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("x360.reportIssue", async () => {
       const body = redactText(`X360 Rover issue\nApp: ${vscode.env.appName}\nVersion: ${vscode.version}\nEnvironment: ${currentEnv || "none"}`);
       await vscode.env.clipboard.writeText(body);
-      await vscode.env.openExternal(vscode.Uri.parse("https://github.com/X360-Technologies/x360-ai-api-tester/issues/new"));
+      await vscode.env.openExternal(vscode.Uri.parse("https://github.com/X360-Technologies/x360-rover/issues/new"));
     }),
     vscode.commands.registerCommand("x360.configureMcp", () => configureMcp()),
     vscode.commands.registerCommand("x360.openWalkthrough", () =>

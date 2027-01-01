@@ -2,16 +2,21 @@
   "name": "x360-rover",
   "displayName": "X360 Rover",
   "description": "Create, edit, and run git-friendly API collections in VS Code, Cursor, and other VS Code forks.",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
     "name": "X360 AI Tech",
     "url": "https://x360aitech.com"
   },
+  "homepage": "https://x360aitech.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/X360-Technologies/x360-ai-api-tester.git"
+    "url": "https://github.com/X360-Technologies/x360-rover.git",
+    "directory": "packages/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/X360-Technologies/x360-rover/issues"
   },
   "engines": {
     "vscode": "^1.96.0"
@@ -249,6 +254,6 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "@x360ai/rover-core": "0.1.0"
+    "@x360ai/rover-core": "1.0.0"
   }
 }
