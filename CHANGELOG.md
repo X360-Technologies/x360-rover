@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.3
+
+- The root README and the Marketplace README no longer include internal naming notes, publishing instructions, license-review notes, or criticism of other tools.
+- Documentation lives in `docs/` and is read on GitHub. The product page is https://x360aitech.com/rover.
+
 ## 1.2.2
 
 - AWS SigV4 signs a canonical query string, so keys are sorted and spaces are encoded as `%20`.

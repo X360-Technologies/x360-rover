@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- The Marketplace README no longer includes internal naming notes, publishing instructions, license-review notes, or criticism of other tools.
+
 ## 1.2.2
 
 - The extension test suite also runs on VS Code Insiders.
