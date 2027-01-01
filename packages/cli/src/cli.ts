@@ -75,7 +75,7 @@ program
   .option("--cert <path>", "Client certificate for mTLS")
   .option("--key <path>", "Client private key for mTLS")
   .option("--pfx <path>", "Client certificate PFX or P12 file")
-  .option("--passphrase <value>", "PFX passphrase, or set X360_CLIENT_CERT_PASSPHRASE")
+  .option("--passphrase <value>", "PFX passphrase. Prefer X360_CLIENT_CERT_PASSPHRASE; a command-line value can remain in shell history.")
   .option("--proxy <url>", "HTTP(S) proxy URL")
   .option("--noproxy <list>", "Comma-separated NO_PROXY hosts")
   .option("--no-redirect", "Do not follow redirects", false)

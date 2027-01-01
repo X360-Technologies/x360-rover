@@ -34,8 +34,22 @@ describe("CLI commands and UX", () => {
     const help = await run(["--help"]);
     expect(help.status).toBe(0);
     expect(help.stdout).toContain("x360-rover");
+    const runHelp = await run(["run", "--help"]);
+    expect(runHelp.stdout).toContain("Prefer X360_CLIENT_CERT_PASSPHRASE");
+    expect(runHelp.stdout).toContain("shell history");
     const version = await run(["--version"]);
     expect(version.stdout).toContain("1.2.4");
+  });
+
+  it("does not print a client certificate passphrase", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "x360-pass-"));
+    fs.writeFileSync(path.join(dir, "x360.collection.yaml"), "kind: collection\nname: pass\nversion: 1\nbaseUrl: http://127.0.0.1:9\n");
+    fs.writeFileSync(path.join(dir, "one.x360.yaml"), "kind: request\nname: One\nrequest:\n  method: GET\n  url: /\n");
+    const secret = "cli-passphrase-secret";
+    const result = await run(["run", dir, "--passphrase", secret, "--verbose", "--debug", "--reporter", "json", "--reporter", "console", "--out", path.join(dir, "reports"), "--no-history", "--timeout", "1000"]);
+    expect(`${result.stdout}\n${result.stderr}`).not.toContain(secret);
+    const report = fs.readFileSync(path.join(dir, "reports", "x360-report.json"), "utf8");
+    expect(report).not.toContain(secret);
   });
 
   it("inits a collection, imports curl, and writes a snippet", async () => {

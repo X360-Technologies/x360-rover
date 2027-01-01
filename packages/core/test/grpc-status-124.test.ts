@@ -9,6 +9,7 @@ import { runProtocol } from "../src/protocol/session.js";
 import { sendPrepared } from "../src/http/client.js";
 import { renderConsole, renderJUnit } from "../src/reporters/index.js";
 import { GRPC_STATUS_NAMES } from "../src/protocol/grpc-status.js";
+import { execFileSync } from "node:child_process";
 import { generateTlsBundle } from "./helpers/certs.js";
 import { saveCollection, saveRequest } from "../src/format/yaml.js";
 
@@ -274,6 +275,51 @@ describe("1.2.4 gRPC status and editor TLS", () => {
       server.closeIdleConnections?.();
     }
   }, 20000);
+
+  it("loads a PFX client certificate in process and never puts the passphrase on a command line", async () => {
+    const source = fs.readFileSync(new URL("../src/protocol/grpc.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/openssl|execFileSync|spawn\(/);
+    const started = await startServer("mtls");
+    const passphrase = "pfx-secret-value";
+    const pfx = path.join(started.tls.dir, "client.pfx");
+    execFileSync("openssl", [
+      "pkcs12",
+      "-export",
+      "-out",
+      pfx,
+      "-inkey",
+      started.tls.clientKey,
+      "-in",
+      started.tls.clientCert,
+      "-passout",
+      `pass:${passphrase}`,
+    ]);
+    try {
+      const ok = await runProtocol(
+        { method: "POST", url: started.url, protocol: "grpc", grpc: { protoPath: started.proto, service: "echo.Echo", method: "Say", message: '{"text":"hi"}' } },
+        started.url,
+        {},
+        started.tls.dir,
+        undefined,
+        5000,
+        { caFile: started.tls.caCert, pfxFile: pfx, passphrase },
+      );
+      expect(ok.grpc?.status).toBe("OK");
+      await expect(
+        runProtocol(
+          { method: "POST", url: started.url, protocol: "grpc", grpc: { protoPath: started.proto, service: "echo.Echo", method: "Say", message: '{"text":"hi"}' } },
+          started.url,
+          {},
+          started.tls.dir,
+          undefined,
+          5000,
+          { caFile: started.tls.caCert, pfxFile: pfx, passphrase: "wrong-passphrase" },
+        ),
+      ).rejects.toThrow(/passphrase/i);
+    } finally {
+      started.server.forceShutdown();
+    }
+  });
 
   it("rejects an mTLS gRPC call that omits the client certificate", async () => {
     const started = await startServer("mtls");

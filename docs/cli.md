@@ -65,7 +65,7 @@ x360-rover run [options] <collection>
 | `--cert <path>` | Client certificate for mTLS |
 | `--key <path>` | Client private key for mTLS |
 | `--pfx <path>` | Client certificate PFX or P12 file |
-| `--passphrase <value>` | PFX passphrase, or `X360_CLIENT_CERT_PASSPHRASE` |
+| `--passphrase <value>` | PFX passphrase. Prefer `X360_CLIENT_CERT_PASSPHRASE`; a command-line value can remain in shell history. |
 | `--proxy <url>` | HTTP(S) proxy URL |
 | `--noproxy <list>` | Comma-separated NO_PROXY hosts |
 | `--no-redirect` | Do not follow redirects |

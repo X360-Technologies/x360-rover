@@ -277,10 +277,14 @@ export function activate(context: vscode.ExtensionContext): void {
       });
       return summary.results[0];
     }),
-    vscode.commands.registerCommand("x360.debugStoreCertPassphrase", async (value: string) => {
-      await context.secrets.store(CLIENT_CERT_PASSPHRASE_SECRET, value);
-      return true;
-    }),
+    ...(context.extensionMode === vscode.ExtensionMode.Test
+      ? [
+          vscode.commands.registerCommand("x360.debugStoreCertPassphrase", async (value: string) => {
+            await context.secrets.store(CLIENT_CERT_PASSPHRASE_SECRET, value);
+            return true;
+          }),
+        ]
+      : []),
     vscode.commands.registerCommand("x360.debugTrust", () => ({
       trusted: vscode.workspace.isTrusted,
       scriptsEnabled: vscode.workspace.isTrusted,

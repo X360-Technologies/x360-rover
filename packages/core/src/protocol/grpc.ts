@@ -2,8 +2,9 @@ import path from "node:path";
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
 import crypto from "node:crypto";
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import tls from "node:tls";
+import forge from "node-forge";
 import type { GrpcResponseStatus, HttpResponseData, RequestConfig, TlsOptions } from "../types.js";
 import { RoverError } from "../errors.js";
 import { safeJoin } from "../security/paths.js";
@@ -176,16 +177,21 @@ function decryptPrivateKey(keyFile: string, passphrase?: string): Buffer {
 }
 
 function pemFromPfx(pfxFile: string, passphrase?: string): { key: Buffer; cert: Buffer } {
+  const pfx = fs.readFileSync(pfxFile);
   try {
-    const pem = execFileSync(
-      "openssl",
-      ["pkcs12", "-in", pfxFile, "-nodes", "-passin", `pass:${passphrase || ""}`],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-    );
-    const cert = pem.match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/)?.[0];
-    const key = pem.match(/-----BEGIN (?:RSA |EC )?PRIVATE KEY-----[\s\S]+?-----END (?:RSA |EC )?PRIVATE KEY-----/)?.[0];
+    tls.createSecureContext({ pfx, passphrase });
+    const asn1 = forge.asn1.fromDer(pfx.toString("binary"));
+    const p12 = forge.pkcs12.pkcs12FromAsn1(asn1, passphrase || "");
+    const certBags = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] || [];
+    const shrouded = p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] || [];
+    const plain = p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] || [];
+    const cert = certBags.find((bag) => bag.cert)?.cert;
+    const key = shrouded.find((bag) => bag.key)?.key || plain.find((bag) => bag.key)?.key;
     if (!cert || !key) throw new Error("PFX file did not contain a certificate and private key");
-    return { cert: Buffer.from(cert), key: Buffer.from(key) };
+    return {
+      cert: Buffer.from(forge.pki.certificateToPem(cert)),
+      key: Buffer.from(forge.pki.privateKeyToPem(key)),
+    };
   } catch (err) {
     throw explainTlsError(err);
   }

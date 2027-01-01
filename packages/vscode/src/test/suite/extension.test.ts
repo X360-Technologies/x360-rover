@@ -299,7 +299,12 @@ suite("X360 Rover extension", () => {
     run(["x509", "-req", "-in", "client.csr", "-CA", "ca.crt", "-CAkey", "ca.key", "-CAcreateserial", "-out", "client.crt", "-days", "1"]);
     const passphrase = "editor-mtls-pass";
     run(["pkey", "-in", "client.key", "-aes-256-cbc", "-passout", `pass:${passphrase}`, "-out", "client.enc.key"]);
-    await vscode.commands.executeCommand("x360.debugStoreCertPassphrase", passphrase);
+    const commands = await vscode.commands.getCommands(true);
+    if (commands.includes("x360.debugStoreCertPassphrase")) {
+      await vscode.commands.executeCommand("x360.debugStoreCertPassphrase", passphrase);
+    } else {
+      process.env.X360_CLIENT_CERT_PASSPHRASE = passphrase;
+    }
 
     const proto = path.join(dir, "echo.proto");
     fs.writeFileSync(proto, 'syntax = "proto3"; package echo; service Echo { rpc Say (Msg) returns (Msg); } message Msg { string text = 1; }\n');
@@ -352,6 +357,15 @@ suite("X360 Rover extension", () => {
       server.forceShutdown();
       httpsServer.close();
     }
+  });
+
+  test("does not contribute a command that stores an arbitrary certificate passphrase", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    const contributed = (ext!.packageJSON.contributes.commands as Array<{ command: string }>).map((item) => item.command);
+    assert.ok(!contributed.includes("x360.debugStoreCertPassphrase"));
+    const source = fs.readFileSync(path.join(ext!.extensionPath, "src", "extension.ts"), "utf8");
+    assert.ok(source.includes("ExtensionMode.Test"));
+    assert.ok(source.includes("x360.debugStoreCertPassphrase"));
   });
 
   test("import command is registered and can be cancelled cleanly", async () => {
