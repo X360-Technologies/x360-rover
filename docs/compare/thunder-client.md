@@ -13,6 +13,7 @@ Thunder Client and X360 Rover both run inside VS Code. They differ in file forma
 
 - Thunder Client is a REST API client for VS Code and JetBrains. Marketplace id `rangav.vscode-thunder-client`. See the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=rangav.vscode-thunder-client).
 - The [pricing page](https://www.thunderclient.com/pricing) lists Free, Starter, Business, and Enterprise plans. The Free plan lists the extension, CLI and CI/CD, WebSocket/SSE/gRPC, and a collection runner limit of 50 per user per month, with no CI/CD collection-run limit. Starter adds scripting, request chaining, data-driven testing, and Git Sync.
+- Thunder Client’s public pricing page lists gRPC on the Free plan. X360 Rover tests gRPC from YAML files that the CLI can run in CI. See [gRPC testing](../guides/grpc.md).
 - Thunder Client’s v3.0.0 note says a free account is required for the Free plan. See [Improved Free Plan](https://github.com/thunderclient/thunder-client-support/discussions/1772).
 
 ## Public facts about X360 Rover

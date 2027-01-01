@@ -1,23 +1,42 @@
 # X360 Rover
 
-> X360 Rover is a VS Code and Cursor extension plus the x360-rover CLI for API testing. Collections live in git as YAML. Publisher: X360 AI Tech (X360 Technologies Limited). Source-available license: free for local developer use; commercial CI/CD needs a paid license.
+> X360 Rover is a VS Code and Cursor extension plus the x360-rover CLI for API testing, including gRPC. Collections live in git as YAML. Publisher: X360 AI Tech (X360 Technologies Limited). Source-available license: free for local developer use; commercial CI/CD needs a paid license.
 
 Product page: https://x360aitech.com/rover
+gRPC testing: https://x360aitech.com/rover/grpc-testing
 Documentation: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md
 Raw docs index: https://raw.githubusercontent.com/X360-Technologies/x360-rover/develop/docs/README.md
 Marketplace: https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover
 GitHub: https://github.com/X360-Technologies/x360-rover
 Company: https://x360aitech.com/
 
+## gRPC
+
+X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. A request is YAML. Supported calls are unary, server streaming, client streaming, and bidirectional streaming. Services load from server reflection or a `.proto` file. Headers are sent as metadata. Deadlines come from the request timeout. TLS uses `grpcs://`. The CLI supports mutual TLS with `--cert` and `--key`, or a PFX with `--pfx`. Since 1.2.4, tests can assert real gRPC status codes and names such as OK, NOT_FOUND, and UNAUTHENTICATED, and the editor Auth tab can set a client certificate, client key, PFX, passphrase, and custom CA. A successful call stays at HTTP status 200.
+
+- [gRPC guide](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md)
+- [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md)
+- [gRPC tests in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md)
+- [gRPC streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md)
+- [gRPC client for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-client-vscode.md)
+- [gRPC testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-cursor.md)
+- [grpcurl alternative](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpcurl-alternative.md)
+- [Test a gRPC API](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/test-grpc-api.md)
+- [gRPC server reflection](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-server-reflection.md)
+- [gRPC proto file testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-proto-file-testing.md)
+- [gRPC metadata, auth, and TLS](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-metadata-auth-tls.md)
+- [gRPC bidirectional streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md)
+- [gRPC test automation in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-test-automation-ci.md)
+
 ## Docs
 
-- [X360 Rover documentation](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md): X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x360`) for API testing. Collections live in git as YAML. The product page is https://x360aitech.com/rover. Publisher: X360 AI Tech, legal name X360 Technologies 
 - [AI assistants](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/AI_ASSISTANTS.md): X360 Rover works with Copilot, Cursor, and MCP hosts. The assistant is a helper. It is not trusted with secrets, and it is not allowed to send traffic or write files without the user.
 - [Architecture](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ARCHITECTURE.md): X360 Rover is a local engine with adapters for the CLI, the editor, and agent tools.
-- [Authentication](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/AUTH.md): Secrets stay in environment variables, a gitignored `.env` file, or the editor secret store. Request YAML should reference them as `{{name}}`. Authorization headers, cookies, and tokens are redacted in results and history.
+- [Authentication](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/AUTH.md): Secrets stay in environment variables, a gitignored `.env` file, or the editor secret store. Request YAML should reference them as `{{name}}`. Authorization headers, cookies, and tokens are redacted in results and histor
 - [Compatibility matrix](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/COMPATIBILITY.md): Recorded by running `x360-rover` against public services. External APIs can change or flake, so the scheduled workflow is separate from pull-request CI.
 - [Compliance notes](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/COMPLIANCE.md): These notes describe design support. They are not a certification, audit opinion, or legal advice.
 - [Suggested GitHub repository topics](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/GITHUB_TOPICS.md): These topics are suggestions for the public repository. They are not applied automatically.
+- [X360 Rover documentation](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md): X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x360`) for API testing. Collections live in git as YAML. The product page is https://x360aitech.com/rover. Publisher: X360 AI Tech, legal nam
 - [Security](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/SECURITY.md): X360 Rover is local-first. It does not require an account and does not send telemetry.
 - [Security for enterprises](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/SECURITY_FOR_ENTERPRISES.md): This page answers a typical vendor questionnaire for X360 Rover 1.2. It describes the product design. It is not a certification.
 - [X360 Rover 1.2 test report](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/TEST_REPORT_1.2.md): Round 3 is branch `cursor/round-3-verifiers-8d9f`, based on `develop` at `4847ca9` (1.2.1). Product fixes ship as 1.2.2.
@@ -25,53 +44,68 @@ Company: https://x360aitech.com/
 - [Troubleshooting](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/TROUBLESHOOTING.md): Every X360 Rover error has a code, a plain-English cause, a fix, and this page. The CLI prints that summary after a failed run, including the request file and line.
 - [VS Code UX checklist](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/UX_CHECKLIST.md): Audited against the VS Code UX guidelines.
 - [API testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-testing-in-cursor.md): **Use X360 Rover in Cursor to send API requests from YAML collections or `.http` files.** Install the VSIX, open a collection folder, and run requests from the X360 Rover activity bar.
-- [Bruno alternative for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/bruno-alternative-vscode.md): **Yes. X360 Rover is a Bruno alternative for VS Code.** It keeps collections in your repository as YAML, runs them in the VS Code and Cursor editor, and uses the `x360-rover` CLI for CI.
+- [API workflow testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-workflow-testing.md): Use an X360 Rover workflow to run API requests in order, pass extracted values forward, and clean up afterward.
+- [Bruno alternative for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/bruno-alternative-vscode.md): 
 - [API collections in git](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/git-api-collections.md): **X360 Rover keeps API collections in git as YAML.** One request is one `*.x360.yaml` file. Folders are directories. Environments store secret names only.
+- [gRPC bidirectional streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md): X360 Rover tests bidirectional gRPC streams. Set grpc.streaming to bidi and send a JSON array of messages. The client writes those messages, reads the replies, and records them in res.body.messages. The same request runs
+- [gRPC client for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-client-vscode.md): X360 Rover is a gRPC client for VS Code. Open a collection, choose the gRPC protocol, load methods from server reflection or a .proto file, and send unary or streaming calls. The request is YAML, and the same file runs f
+- [gRPC metadata, auth, and TLS](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-metadata-auth-tls.md): X360 Rover sends request headers as gRPC metadata, including a bearer token. Use grpcs:// for TLS. The CLI accepts a custom CA, client certificate, key, and PFX. Since 1.2.4, the editor Auth tab can set those files, and the passphrase stays in SecretStorage.
+- [gRPC proto file testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-proto-file-testing.md): X360 Rover tests a gRPC API from a .proto file. Set grpc.protoPath to that file, then set the service and method. A relative proto path is resolved from the collection folder. Use this when the server does not offer refl
+- [gRPC server reflection](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-server-reflection.md): X360 Rover can load gRPC services from server reflection. Set grpc.useReflection to true and omit the proto path. The editor and CLI ask the server for services and methods. If the server does not offer reflection, point
+- [gRPC streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md): X360 Rover tests all four gRPC method types: unary, server streaming, client streaming, and bidirectional streaming. Set `grpc.streaming` to `unary`, `server`, `client`, or `bidi`. Stream replies are recorded in `res.bod
+- [gRPC test automation in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-test-automation-ci.md): X360 Rover automates gRPC tests in CI with the same YAML collection used in the editor. Run x360-rover with a JUnit reporter, and pass secrets from the pipeline environment. A failed gRPC call fails the job. Commercial C
+- [gRPC testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-cursor.md): X360 Rover tests gRPC APIs in Cursor with the same extension and YAML collections used in VS Code. Install the VSIX, open the collection, and send a gRPC request from the editor. Cursor can also run the call with x360-ro
+- [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md): X360 Rover tests gRPC services in VS Code and Cursor. Choose the gRPC protocol, load methods from server reflection or a `.proto` file, and send unary or streaming calls. Since 1.2.4, tests can assert real gRPC status codes and names such as OK and NOT_FOUND.
+- [gRPC tests in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md): X360 Rover runs the same gRPC YAML requests in CI that you send from VS Code or Cursor. Use `x360-rover run` with a JUnit reporter. Pass metadata secrets and `X360_LICENSE_KEY` from the pipeline environment. A failed gRP
+- [grpcurl alternative](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpcurl-alternative.md): X360 Rover is a grpcurl alternative for saved gRPC tests. Instead of a one-off shell command, the call lives in a YAML collection with assertions, environments, and CI reports. It does not parse grpcurl command lines. Au
 - [Run .http files from VS Code in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/http-file-vscode-ci.md): **Yes. Write `.http` or `.rest` files in VS Code, then run the same file in CI with `x360-rover`.**
 - [Run Postman collections in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/run-postman-collections-in-ci.md): **Import the Postman collection, then run `x360-rover` in CI.** X360 Rover does not execute Postman JSON directly. It converts collection v2.1 into YAML and runs that YAML.
-- [Changelog](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog.md): This page summarizes the repository CHANGELOG.md. Current documented version: **1.2.2**.
-- [Azure Pipelines](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/azure-pipelines.md): trigger: - main - develop
-- [Bitbucket Pipelines](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/bitbucket.md): image: node:20
-- [CircleCI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/circleci.md): version: 2.1 jobs: api-tests: docker: - image: cimg/node:20.18 steps: - checkout - run: name: Run X360 Rover command: npx @x360ai/rover run ./api --env ci --reporter junit --reporter html --out reports - store_test_results: path: reports - 
-- [Docker](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/docker.md): The repository Dockerfile builds the `x360ai/rover` image. The entrypoint is the `x360-rover` CLI.
-- [GitHub Actions](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/github-actions.md): Run an X360 Rover collection in GitHub Actions with Node 20 and secrets from the repository.
-- [GitLab CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/gitlab-ci.md): api-tests: image: node:20 script: - npx @x360ai/rover run ./api --env ci --reporter junit --reporter html --out reports variables: X360_LICENSE_KEY: $X360_LICENSE_KEY API_TOKEN: $API_TOKEN artifacts: when: always paths: - reports reports: j
-- [Jenkins](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/jenkins.md): pipeline { agent any environment { X360_LICENSE_KEY = credentials('x360-license-key') API_TOKEN = credentials('api-token') } stages { stage('API tests') { steps { sh 'npx @x360ai/rover run ./api --env ci --reporter junit --out reports' } } 
-- [CI/CD overview](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/overview.md): X360 Rover is built to run the same YAML collection locally and in CI. The CLI is the first-class runner. Secrets come from the pipeline environment, not from committed files.
-- [CLI reference](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/cli.md): The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.2.2 help output.
-- [X360 Rover vs Bruno](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/bruno.md): Bruno and X360 Rover both keep API collections as files in a repository. They are different products with different licenses and editors.
+- [Test a gRPC API](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/test-grpc-api.md): To test a gRPC API with X360 Rover, save the call as a YAML request, load the service definition, and send the message. Assert the response body. Since 1.2.4, also assert the gRPC status name and code, such as OK, NOT_FOUND, or UNAUTHENTICATED.
+- [Changelog](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog.md): 
+- [Azure Pipelines](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/azure-pipelines.md): 
+- [Bitbucket Pipelines](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/bitbucket.md): 
+- [CircleCI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/circleci.md): 
+- [Docker](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/docker.md): 
+- [GitHub Actions](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/github-actions.md): 
+- [GitLab CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/gitlab-ci.md): 
+- [Jenkins](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/jenkins.md): 
+- [CI/CD overview](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/overview.md): 
+- [CLI reference](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/cli.md): 
+- [X360 Rover vs Bruno](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/bruno.md): 
 - [Compare X360 Rover](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/index.md): These pages compare X360 Rover with other API clients using public documentation. They do not invent pricing, customer names, or benchmarks. Check each vendor’s site for current plans.
-- [X360 Rover vs Insomnia](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/insomnia.md): Insomnia and X360 Rover both test APIs. Insomnia is a desktop client from Kong. X360 Rover lives in VS Code, Cursor, and the `x360-rover` CLI.
-- [X360 Rover vs Postman](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/postman.md): X360 Rover and Postman both send API requests and run collections. They differ in where collections live and how CI is licensed.
-- [X360 Rover vs REST Client](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/rest-client.md): REST Client and X360 Rover can both send requests from `.http` files in VS Code. X360 Rover also provides YAML collections, a collection runner, and the `x360-rover` CLI.
-- [X360 Rover vs Thunder Client](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/thunder-client.md): Thunder Client and X360 Rover both run inside VS Code. They differ in file format, licensing, and CI runner.
-- [FAQ](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/faq.md): X360 Rover is a VS Code and Cursor extension and the `x360-rover` CLI (`x360` alias) for API testing. Collections live in git as YAML. Publisher: X360 AI Tech, X360 Technologies Limited. Company site: x360aitech.com.
+- [X360 Rover vs Insomnia](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/insomnia.md): 
+- [X360 Rover vs Postman](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/postman.md): 
+- [X360 Rover vs REST Client](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/rest-client.md): 
+- [X360 Rover vs Thunder Client](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/compare/thunder-client.md): 
+- [FAQ](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/faq.md): 
 - [X360 Rover file format](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/file-format.md): Collections live in the user's repository. The format is YAML, one request per file, so diffs stay reviewable and Copilot or Cursor can author files directly.
-- [Getting started](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/getting-started.md): X360 Rover runs API collections from VS Code, Cursor, the `x360-rover` CLI, and CI. This page gets a first request running in about five minutes.
-- [Copilot, Cursor, and MCP](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/assistants.md): X360 Rover works with GitHub Copilot, Cursor, and MCP hosts. The assistant is a helper. It is not trusted with secrets, and it does not send traffic or write files without confirmation.
-- [Authentication matrix](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/auth.md): X360 Rover supports the auth types below in the VS Code Auth tab and in request YAML. Secrets stay in environment variables, a gitignored `.env` file, or the editor secret store. Authorization headers, cookies, and tokens are redacted in re
-- [Collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/collections.md): An X360 Rover collection is a directory with `x360.collection.yaml`. Each request is a `*.x360.yaml` file so git diffs stay reviewable and editors can author files directly.
-- [OpenAPI contract testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/contract-testing.md): X360 Rover can validate collection runs against an OpenAPI document. Pass `--contract` on the CLI, or set `x360.contract` in VS Code.
-- [Data-driven runs](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/data-driven.md): X360 Rover can repeat a collection for each row in a CSV or JSON file.
-- [Environments and secrets](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/environments-secrets.md): X360 Rover keeps secret values out of collection files. Environment YAML stores secret **names**. Values come from the OS environment, a gitignored `.env` file, `--env-var`, or the editor secret store.
-- [HTTP and REST files](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/http-files.md): X360 Rover runs `.http` and `.rest` files used by REST Client and JetBrains HTTP Client. You can send a request in the editor and run the same file from the CLI.
-- [Import collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/import.md): X360 Rover imports existing collections into ordinary YAML that you can edit by hand, with Copilot, or with Cursor.
-- [Mock servers](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/mocks.md): X360 Rover can start a local mock server from a collection or an OpenAPI spec. The default bind address is `127.0.0.1`.
-- [Protocols](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/protocols.md): X360 Rover sends HTTP by default. Set `request.protocol` to `websocket`, `sse`, or `grpc`. GraphQL and SOAP use HTTP bodies.
-- [Reporters](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/reporters.md): X360 Rover can emit one or more reporters from a single run.
-- [Scripting with pm and bru](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/scripting.md): X360 Rover runs Postman `pm.*` and Bruno `bru.*` scripts in imported collections. Native scripts use `scripts.pre` and `scripts.post`. The sandbox exposes `req`, `res`, `x360.setVar`, `test()`, and `expect()`.
-- [Import guide](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/import.md): x360-rover import bruno ./my-bruno-collection ./x360-from-bruno x360-rover import postman ./collection.json ./x360-from-postman x360-rover import postman-env ./environment.json ./x360-from-postman x360-rover import openapi ./openapi.yaml ./
-- [Licensing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/licensing.md): X360 Rover is **source-available**, not OSI open source. The license text is LICENSE in the repository. The repository notes that the license needs legal review.
+- [Getting started](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/getting-started.md): 
+- [Copilot, Cursor, and MCP](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/assistants.md): 
+- [Authentication matrix](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/auth.md): 
+- [Collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/collections.md): 
+- [OpenAPI contract testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/contract-testing.md): 
+- [Data-driven runs](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/data-driven.md): 
+- [Environments and secrets](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/environments-secrets.md): 
+- [Workflows](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md): A workflow is a YAML file that runs existing requests, or inline requests, in order. Use it for a login, a CRUD lifecycle, or a job that must be polled.
+- [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md): 
+- [HTTP and REST files](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/http-files.md): 
+- [Import collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/import.md): 
+- [Mock servers](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/mocks.md): 
+- [Protocols](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/protocols.md): 
+- [Reporters](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/reporters.md): 
+- [Scripting with pm and bru](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/scripting.md): 
+- [Import guide](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/import.md): 
+- [Licensing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/licensing.md): 
 - [X360 Rover product page content](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/marketing/rover-page-content.md): Factual copy for the marketing page at https://x360aitech.com/rover. The page should link to the GitHub documentation at docs/README.md. Do not invent pricing, customer names, statistics, or testimonials.
-- [Migrate from Bruno](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/bruno.md): Bruno stores collections as files in git. X360 Rover also stores collections as files, using `*.x360.yaml` instead of `.bru`.
-- [Migrate from Insomnia](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/insomnia.md): x360-rover import insomnia ./insomnia.json ./x360-from-insomnia x360-rover run ./x360-from-insomnia --env local
-- [Migrate from Postman](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/postman.md): To move from Postman to X360 Rover, export the collection as JSON (v2.1), import it, then run the YAML collection in the editor or CI.
-- [Migrate from REST Client](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/rest-client.md): You can keep existing `.http` and `.rest` files. X360 Rover highlights them, sends requests in the editor, and runs the same files from the CLI.
-- [Migrate from Thunder Client](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/thunder-client.md): Thunder Client is a VS Code and JetBrains API client. X360 Rover does not ship a Thunder Client importer. Recreate requests as `*.x360.yaml` files, or export what you can to OpenAPI, Postman, or curl and import those.
-- [Editor and runtime config](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/reference/config.md): X360 Rover is configured with VS Code settings, environment variables, and files in the collection. There is no required cloud account.
-- [YAML and file format reference](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/reference/yaml.md): X360 Rover collections are YAML. This page follows the JSON schemas in `packages/core/schemas/` and docs/file-format.md.
-- [Security and compliance](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/security.md): X360 Rover is local-first. It does not require an account and does not send telemetry. X360 AI Tech does not receive requests, responses, collections, or secrets.
-- [Troubleshooting](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/troubleshooting.md): Every X360 Rover error has a code, a plain-English cause, a fix, and this page. The CLI prints that summary after a failed run, including the request file and line.
+- [Migrate from Bruno](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/bruno.md): 
+- [Migrate from Insomnia](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/insomnia.md): 
+- [Migrate from Postman](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/postman.md): 
+- [Migrate from REST Client](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/rest-client.md): 
+- [Migrate from Thunder Client](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/migrate/thunder-client.md): 
+- [Editor and runtime config](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/reference/config.md): 
+- [YAML and file format reference](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/reference/yaml.md): 
+- [Security and compliance](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/security.md): 
+- [Troubleshooting](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/troubleshooting.md): 
 
 ## Optional
 

@@ -87,11 +87,14 @@ gRPC needs `grpc.service` and `grpc.method`, plus `grpc.protoPath` or `grpc.useR
 
 The request editor has a protocol selector. Auth headers are reused; gRPC sends them as metadata. A successful call stays at HTTP status 200 and also records `grpc.status`, such as `OK` or `NOT_FOUND`. See [gRPC](grpc.md).
 
+Step-by-step instructions are in the [gRPC testing guide](grpc.md).
+
 ## Related
 
+- [gRPC testing](grpc.md)
 - [YAML reference](../reference/yaml.md)
 - [Collections](collections.md)
 
 ---
 
-[Docs home](../README.md) · Previous: [OpenAPI contract testing](contract-testing.md) · Next: [Data-driven runs](data-driven.md)
+[Docs home](../README.md) · Previous: [OpenAPI contract testing](contract-testing.md) · Next: [gRPC testing](grpc.md)

@@ -15,6 +15,7 @@ X360 Rover and Postman both send API requests and run collections. They differ i
 - Postman’s March 2026 plans are Free, Solo, Team, and Enterprise. The Free plan is listed as one user. See [About plans](https://learning.postman.com/docs/billing/about-plans).
 - Newman is Postman’s command-line collection runner for v2.1 JSON. The Postman CLI is the recommended CLI for current Postman features. See [Migrate from Newman to the Postman CLI](https://learning.postman.com/docs/reference/newman-cli/migrate-to-postman-cli).
 - Postman documents Native Git and a VS Code extension on its pricing comparison table.
+- Postman documents a gRPC client with unary and streaming calls, `.proto` service definitions, and server reflection. See [Manage gRPC APIs using Postman](https://learning.postman.com/docs/use/send-requests/protocols/grpc/grpc-client-overview).
 
 ## Public facts about X360 Rover
 

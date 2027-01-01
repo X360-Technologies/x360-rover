@@ -11,6 +11,54 @@ A rover that explores your APIs and reports back. Local-first API testing for VS
 
 **Install:** [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover) · [Getting started](docs/getting-started.md) · CLI package `@x360ai/rover` · Docker image `x360ai/rover`
 
+## Featured: gRPC testing in VS Code and Cursor
+
+X360 Rover tests gRPC services from the VS Code and Cursor editor and from the `x360-rover` CLI. A request is a YAML file in the collection, so the same call can run locally and in CI/CD.
+
+![gRPC call log](packages/vscode/media/screenshots/grpc-editor.png)
+
+Supported:
+
+- Unary, server streaming, client streaming, and bidirectional streaming
+- Service discovery from server reflection or a `.proto` file
+- Metadata auth, including bearer tokens sent as gRPC metadata
+- Deadlines from the request timeout
+- TLS with `grpcs://`. The CLI supports mutual TLS with `--cert` and `--key`, a PFX with `--pfx`, and a custom CA with `--cacert`.
+- Since 1.2.4, the editor Auth tab can set a client certificate, client key, PFX, passphrase, and custom CA for HTTP and gRPC. The passphrase stays in SecretStorage and is not written to YAML.
+- Since 1.2.4, tests can assert the real gRPC status code and status name, including `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`. A successful call stays at HTTP status 200, and `grpc.code` is `0`.
+- The same collection from `x360-rover run` in CI/CD, with JUnit and HTML reports
+
+This example validates against `packages/core/schemas/request.schema.json`. The status assertion is available since 1.2.4:
+
+```yaml
+kind: request
+name: Say hello
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  headers:
+    - name: authorization
+      value: "Bearer {{process.env.GRPC_TOKEN}}"
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+    useReflection: false
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+  - name: echo text
+    expression: res.body.text === "echo:hello"
+```
+
+Guide: [gRPC testing](docs/guides/grpc.md). Product page: [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
 ## Documentation
 
 Read the docs on GitHub, starting at [docs/README.md](docs/README.md).
@@ -21,6 +69,7 @@ Read the docs on GitHub, starting at [docs/README.md](docs/README.md).
 - [Environments and secrets](docs/guides/environments-secrets.md)
 - [HTTP files](docs/guides/http-files.md)
 - [Authentication](docs/guides/auth.md)
+- [gRPC testing](docs/guides/grpc.md)
 - [CI/CD](docs/ci/overview.md)
 - [CLI reference](docs/cli.md)
 - [YAML reference](docs/reference/yaml.md)
@@ -29,7 +78,7 @@ Read the docs on GitHub, starting at [docs/README.md](docs/README.md).
 - [Licensing](docs/licensing.md)
 - [Changelog](docs/changelog.md)
 
-Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.com](https://x360aitech.com). Marketplace publisher id: `x360aitech`.
+Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.com](https://x360aitech.com).
 
 ## Quick start
 
@@ -39,7 +88,7 @@ npm run build
 node packages/cli/dist/cli.js run examples/jsonplaceholder --env local --reporter console --reporter junit --reporter html --out reports
 ```
 
-`npx x360-rover` works after the CLI is published. From a clone, run the built file above.
+From a clone, run the built CLI file above. The published CLI package is `@x360ai/rover`.
 
 Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Copy `.env.example` to `.env` if you want to demonstrate secret interpolation.
 
@@ -107,7 +156,7 @@ Ask Copilot opens chat with a redacted prompt. In VS Code it uses `workbench.act
 Cursor installs extensions from Open VSX and can also install a `.vsix` directly.
 
 - **Install from VSIX:** Command Palette → **Extensions: Install from VSIX…** → select the packaged file
-- **Open VSX:** publish with `npx ovsx publish <file.vsix> -p $OVSX_PAT` after creating the `x360aitech` namespace. Cursor’s marketplace mirrors Open VSX, so search can lag by a few hours
+- **Open VSX:** Cursor’s marketplace mirrors Open VSX. Search can lag after a release.
 - `engines.vscode` is `^1.96.0`. Current Cursor (3.36.x as of December 2026) reports VS Code API 1.151, which is above that floor. Older Cursor builds that shipped VS Code 1.105 also satisfy `^1.96.0`
 
 The extension uses only stable VS Code APIs. Copilot language-model tools and the `@x360` chat participant activate only when `vscode.lm` / `vscode.chat` exist. In Cursor those APIs are typically absent, so the tree, editor, and runner still work and nothing throws.
@@ -131,14 +180,12 @@ Example Cursor MCP config:
 }
 ```
 
-Until the CLI is published, point `command` at `node` and `args` at `packages/cli/dist/cli.js mcp`.
-
 ## Using with GitHub Copilot
 
 When GitHub Copilot is installed in VS Code, the extension contributes:
 
 - Language model tools for agent mode: list collections/requests, create or update a request, run a request or collection, import Bruno / Postman / OpenAPI
-- Chat participant `@x360` for questions about collections, generating a request from curl, and explaining failures. The participant stays `@x360` rather than `@rover` to avoid colliding with other Rover products in the editor.
+- Chat participant `@x360` for questions about collections, generating a request from curl, and explaining failures.
 
 These features are optional. The extension loads and runs collections when Copilot is not installed.
 
@@ -244,16 +291,9 @@ See [docs/import.md](docs/import.md). Supported sources: Bruno `.bru`, Postman c
 
 ## Licensing
 
-This repository is **source-available**, not OSI open source. See [LICENSE](LICENSE).
+This repository is **source-available**, not OSI open source. See [LICENSE](LICENSE) and [docs/licensing.md](docs/licensing.md).
 
-Choice:
-
-- MIT/Apache would allow unpaid commercial CI use, which does not match the product model
-- AGPL (used by some Hyperbrowser components) is OSI open source and allows commercial use, but copyleft is a poor fit for teams embedding a test runner in private pipelines
-- Elastic License 2.0 and FSL restrict hosted/competing use, but they do not by themselves require a paid CI license
-- A custom fair-source license keeps the source public, keeps local developer use free, and requires a commercial license for CI/CD and hosted use
-
-Local runs never need a key. CI detection looks for common variables such as `CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `TF_BUILD`, `JENKINS_URL`, and `BITBUCKET_BUILD_NUMBER`. Keys are Ed25519-signed tokens verified offline with an embedded public key. Generate keys with `tools/license/` (not shipped in the npm package).
+Local runs never need a key. Commercial CI/CD needs `X360_LICENSE_KEY`.
 
 ## Monorepo
 

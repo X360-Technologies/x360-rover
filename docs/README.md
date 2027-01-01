@@ -36,7 +36,7 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 - [Mock servers](guides/mocks.md)
 - [OpenAPI contract testing](guides/contract-testing.md)
 - [Protocols](guides/protocols.md)
-- [gRPC](guides/grpc.md)
+- [gRPC testing](guides/grpc.md)
 - [Data-driven runs](guides/data-driven.md)
 - [Reporters](guides/reporters.md)
 - [Import collections](guides/import.md)
@@ -79,6 +79,18 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 - [API workflow testing](answers/api-workflow-testing.md)
 - [API collections in git](answers/git-api-collections.md)
 - [Run .http files from VS Code in CI](answers/http-file-vscode-ci.md)
+- [gRPC testing in VS Code](answers/grpc-testing-vscode.md)
+- [gRPC tests in CI](answers/grpc-tests-in-ci.md)
+- [gRPC streaming](answers/grpc-streaming-testing.md)
+- [gRPC client for VS Code](answers/grpc-client-vscode.md)
+- [gRPC testing in Cursor](answers/grpc-testing-cursor.md)
+- [grpcurl alternative](answers/grpcurl-alternative.md)
+- [Test a gRPC API](answers/test-grpc-api.md)
+- [gRPC server reflection](answers/grpc-server-reflection.md)
+- [gRPC proto file testing](answers/grpc-proto-file-testing.md)
+- [gRPC metadata, auth, and TLS](answers/grpc-metadata-auth-tls.md)
+- [gRPC bidirectional streaming](answers/grpc-bidirectional-streaming.md)
+- [gRPC test automation in CI](answers/grpc-test-automation-ci.md)
 
 ## Repository notes
 

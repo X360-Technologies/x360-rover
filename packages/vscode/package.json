@@ -1,7 +1,7 @@
 {
   "name": "x360-rover",
   "displayName": "X360 Rover",
-  "description": "API testing for VS Code and Cursor. Git YAML collections, CLI and CI/CD, Postman and Bruno import, .http files, mocks, and OpenAPI contracts.",
+  "description": "API and gRPC testing for VS Code and Cursor. Git YAML collections, CLI and CI/CD, Postman and Bruno import, .http files, mocks, and OpenAPI contracts.",
   "version": "1.3.0",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
@@ -46,13 +46,13 @@
     "oauth",
     "soap",
     "sse",
-    "thunder client",
-    "rest client",
+    "grpc-client",
+    "grpc-testing",
+    "protobuf",
+    "grpcurl-alternative",
     "http file",
     "contract testing",
-    "mcp",
-    "newman",
-    "api client"
+    "mcp"
   ],
     "activationEvents": ["workspaceContains:**/x360.collection.yaml", "workspaceContains:**/*.http", "onCommand:x360.newCollection"],
   "capabilities": {

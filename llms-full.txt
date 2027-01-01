@@ -1,7 +1,46 @@
 # X360 Rover documentation (full text)
 
 Product page: https://x360aitech.com/rover
+gRPC testing: https://x360aitech.com/rover/grpc-testing
 Docs home: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md
+gRPC guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md
+Workflows guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md
+
+## gRPC
+
+X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. Collections store each call as YAML. The same file runs in the editor and in CI/CD.
+
+Supported:
+- Unary, server streaming, client streaming, and bidirectional streaming
+- Service discovery from server reflection or a `.proto` file
+- Metadata auth, including bearer tokens sent as gRPC metadata
+- Deadlines from the request timeout
+- TLS with `grpcs://`. The CLI supports mutual TLS with `--cert` and `--key`, a PFX with `--pfx`, and a custom CA with `--cacert`.
+- Since 1.2.4, the editor Auth tab can set a client certificate, client key, PFX, passphrase, and custom CA for HTTP and gRPC. The passphrase stays in SecretStorage and is not written to YAML.
+- Since 1.2.4, tests can assert the real gRPC status code and status name, including `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`. A successful call stays at HTTP status 200, and `grpc.code` is `0`.
+
+- [gRPC guide](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md)
+- [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md)
+- [gRPC tests in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md)
+- [gRPC streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md)
+- [gRPC client for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-client-vscode.md)
+- [gRPC testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-cursor.md)
+- [grpcurl alternative](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpcurl-alternative.md)
+- [Test a gRPC API](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/test-grpc-api.md)
+- [gRPC server reflection](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-server-reflection.md)
+- [gRPC proto file testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-proto-file-testing.md)
+- [gRPC metadata, auth, and TLS](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-metadata-auth-tls.md)
+- [gRPC bidirectional streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md)
+- [gRPC test automation in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-test-automation-ci.md)
+
+## Workflows
+
+Since 1.3.0, a workflow is a YAML file that runs requests in order, passes extracted values forward, and can poll, loop, and tear down.
+
+- [Workflows guide](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md)
+- [API workflow testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-workflow-testing.md)
+
+---
 
 ## X360 Rover documentation
 
@@ -37,6 +76,7 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 ## Guides
 
 - [Collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/collections.md)
+- [Workflows](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md)
 - [Environments and secrets](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/environments-secrets.md)
 - [HTTP and REST files](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/http-files.md)
 - [Scripting with pm and bru](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/scripting.md)
@@ -44,6 +84,7 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 - [Mock servers](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/mocks.md)
 - [OpenAPI contract testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/contract-testing.md)
 - [Protocols](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/protocols.md)
+- [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md)
 - [Data-driven runs](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/data-driven.md)
 - [Reporters](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/reporters.md)
 - [Import collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/import.md)
@@ -83,8 +124,21 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 - [Bruno alternative for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/bruno-alternative-vscode.md)
 - [Run Postman collections in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/run-postman-collections-in-ci.md)
 - [API testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-testing-in-cursor.md)
+- [API workflow testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-workflow-testing.md)
 - [API collections in git](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/git-api-collections.md)
 - [Run .http files from VS Code in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/http-file-vscode-ci.md)
+- [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md)
+- [gRPC tests in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md)
+- [gRPC streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md)
+- [gRPC client for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-client-vscode.md)
+- [gRPC testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-cursor.md)
+- [grpcurl alternative](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpcurl-alternative.md)
+- [Test a gRPC API](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/test-grpc-api.md)
+- [gRPC server reflection](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-server-reflection.md)
+- [gRPC proto file testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-proto-file-testing.md)
+- [gRPC metadata, auth, and TLS](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-metadata-auth-tls.md)
+- [gRPC bidirectional streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md)
+- [gRPC test automation in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-test-automation-ci.md)
 
 ## Repository notes
 
@@ -315,7 +369,7 @@ Inheritance order is collection, then folder, then request. `inherit` uses the p
 | ASAP | Yes | YAML | JWT signer |
 | Cookie/session | Yes | YAML | cookie header |
 | Custom headers and query | Yes | YAML | custom auth |
-| Client certificates and custom CA | PFX/P12 picker, CLI `--cert`, `--key`, `--pfx`, `--cacert` | Yes | existing TLS tests |
+| Client certificates and custom CA | Certificate, key, CA, and PFX pickers; CLI `--cert`, `--key`, `--pfx`, `--cacert` | Yes | Editor mTLS and local TLS tests. Passphrase stays in SecretStorage. |
 
 WebSocket, SSE, and gRPC reuse the same auth headers. gRPC sends them as metadata.
 
@@ -857,7 +911,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/a
 
 # API testing in Cursor
 
-**Use X360 Rover in Cursor to send API requests from YAML collections or `.http` files.** Install the VSIX, open a collection folder, and run requests from the X360 Rover activity bar.
+**Use X360 Rover in Cursor to send API requests from YAML collections or `.http` files.** Install the VSIX, open a collection folder, and run requests from the X360 Rover activity bar. gRPC calls show the real status name, and the Auth tab can select a client certificate for HTTP and gRPC.
 
 Cursor installs extensions from Open VSX and can install a `.vsix` directly. Copilot language-model tools activate only when those VS Code APIs exist. In Cursor they are typically absent; the tree, editor, and runner still work.
 
@@ -950,6 +1004,513 @@ See [Collections](https://github.com/X360-Technologies/x360-rover/blob/develop/d
 
 ---
 
+## gRPC bidirectional streaming
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md
+
+# gRPC bidirectional streaming
+
+X360 Rover tests bidirectional gRPC streams. Set grpc.streaming to bidi and send a JSON array of messages. The client writes those messages, reads the replies, and records them in res.body.messages. The same request runs in VS Code, Cursor, and the CLI.
+
+## Steps
+
+1. Set `grpc.streaming` to `bidi`.
+2. Put the outbound messages in `grpc.message` as a JSON array, or in `grpc.messages`.
+3. Assert `res.body.messages`.
+4. Run the request.
+
+## Example
+
+```yaml
+kind: request
+name: Chat
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Chat
+    streaming: bidi
+    message: |
+      [
+        { "text": "one" },
+        { "text": "two" }
+      ]
+tests:
+  - name: replies
+    expression: res.body.messages.length === 2
+```
+
+```bash
+x360-rover run ./examples/protocols --request "gRPC chat"
+```
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC metadata, auth, and TLS](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-metadata-auth-tls.md) · Next: [gRPC test automation in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-test-automation-ci.md)
+
+---
+
+## gRPC client for VS Code
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-client-vscode.md
+
+# gRPC client for VS Code
+
+X360 Rover is a gRPC client for VS Code. Open a collection, choose the gRPC protocol, load methods from server reflection or a .proto file, and send unary or streaming calls. The request is YAML, and the same file runs from the x360-rover CLI.
+
+## Steps
+
+1. Install X360 Rover in VS Code.
+2. Open a folder that contains `x360.collection.yaml`.
+3. Create a request and set the protocol to gRPC.
+4. Set the URL, service, and method.
+5. Send the call and read the response.
+
+## Example
+
+The status assertion in this example is available since 1.2.4. A successful call stays at HTTP status 200.
+
+
+```yaml
+kind: request
+name: Say hello
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+```
+
+```bash
+x360-rover run ./my-api --request "Say hello"
+```
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md) · Next: [gRPC testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-cursor.md)
+
+---
+
+## gRPC metadata, auth, and TLS
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-metadata-auth-tls.md
+
+# gRPC metadata, auth, and TLS
+
+X360 Rover sends request headers as gRPC metadata, including a bearer token. Use grpcs:// for TLS. The CLI accepts a custom CA, client certificate, key, and PFX. Since 1.2.4, the editor Auth tab can set those files, and the passphrase stays in SecretStorage.
+
+## Steps
+
+1. Add an `authorization` header that references an environment secret.
+2. Use `grpcs://` when the server requires TLS.
+3. Pass `--cacert` for a private CA, or choose the custom CA on the Auth tab since 1.2.4.
+4. For mutual TLS, pass `--cert` and `--key`, or `--pfx`, on the CLI. Since 1.2.4, the Auth tab can set the client certificate, client key, or PFX. Store the passphrase as a secret. Prefer `X360_CLIENT_CERT_PASSPHRASE` over `--passphrase`.
+
+## Example
+
+The status assertion in this example is available since 1.2.4.
+
+
+```yaml
+kind: request
+name: Say with metadata
+request:
+  protocol: grpc
+  method: POST
+  url: grpcs://127.0.0.1:8767
+  headers:
+    - name: authorization
+      value: "Bearer {{process.env.GRPC_TOKEN}}"
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+```
+
+```bash
+x360-rover run ./my-api --cacert ca.pem --cert client.pem --key client-key.pem
+```
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC proto file testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-proto-file-testing.md) · Next: [gRPC bidirectional streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md)
+
+---
+
+## gRPC proto file testing
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-proto-file-testing.md
+
+# gRPC proto file testing
+
+X360 Rover tests a gRPC API from a .proto file. Set grpc.protoPath to that file, then set the service and method. A relative proto path is resolved from the collection folder. Use this when the server does not offer reflection.
+
+## Steps
+
+1. Copy the `.proto` file into the collection.
+2. Set `grpc.protoPath` to that file name.
+3. Set `grpc.service` and `grpc.method`.
+4. Send the request and check the assertion.
+
+## Example
+
+The status assertion in this example is available since 1.2.4. A successful call stays at HTTP status 200.
+
+
+```yaml
+kind: request
+name: Say hello
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+```
+
+```bash
+x360-rover run ./my-api --request "Say hello"
+```
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC server reflection](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-server-reflection.md) · Next: [gRPC metadata, auth, and TLS](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-metadata-auth-tls.md)
+
+---
+
+## gRPC server reflection
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-server-reflection.md
+
+# gRPC server reflection
+
+X360 Rover can load gRPC services from server reflection. Set grpc.useReflection to true and omit the proto path. The editor and CLI ask the server for services and methods. If the server does not offer reflection, point grpc.protoPath at a .proto file instead.
+
+## Steps
+
+1. Confirm the server exposes reflection.
+2. Set `grpc.useReflection: true`.
+3. Set `grpc.service` and `grpc.method`.
+4. Send the call.
+
+## Example
+
+The status assertion in this example is available since 1.2.4. A successful call stays at HTTP status 200.
+
+
+```yaml
+kind: request
+name: Say with reflection
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  grpc:
+    useReflection: true
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+```
+
+```bash
+x360-rover run ./my-api --request "Say with reflection"
+```
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [Test a gRPC API](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/test-grpc-api.md) · Next: [gRPC proto file testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-proto-file-testing.md)
+
+---
+
+## gRPC streaming
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md
+
+# gRPC streaming
+
+X360 Rover tests all four gRPC method types: unary, server streaming, client streaming, and bidirectional streaming. Set `grpc.streaming` to `unary`, `server`, `client`, or `bidi`. Stream replies are recorded in `res.body.messages`, and the same request runs from the editor and the CLI.
+
+## Steps
+
+1. Set `request.protocol` to `grpc`.
+2. Set `grpc.streaming` to the method type.
+3. For server streaming, send one `grpc.message` and assert `res.body.messages`.
+4. For client or bidirectional streaming, send `grpc.messages` or a JSON array in `grpc.message`.
+5. Run the request in the editor or with `x360-rover run`.
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) for YAML examples of each streaming type, and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC tests in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md) · Next: [gRPC client for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-client-vscode.md)
+
+---
+
+## gRPC test automation in CI
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-test-automation-ci.md
+
+# gRPC test automation in CI
+
+X360 Rover automates gRPC tests in CI with the same YAML collection used in the editor. Run x360-rover with a JUnit reporter, and pass secrets from the pipeline environment. A failed gRPC call fails the job. Commercial CI/CD needs X360_LICENSE_KEY.
+
+## Steps
+
+1. Commit the collection and any `.proto` files.
+2. Store `GRPC_TOKEN` and `X360_LICENSE_KEY` as CI secrets.
+3. Run `x360-rover run` with `--reporter junit`.
+4. Publish the JUnit report.
+
+## Example
+
+The status assertion in this example is available since 1.2.4. A successful call stays at HTTP status 200.
+
+
+```yaml
+kind: request
+name: Say hello
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+```
+
+```bash
+x360-rover run ./my-api --reporter junit --reporter html --out reports
+```
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC bidirectional streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md) · Next: [Security and compliance](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/security.md)
+
+---
+
+## gRPC testing in Cursor
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-cursor.md
+
+# gRPC testing in Cursor
+
+X360 Rover tests gRPC APIs in Cursor with the same extension and YAML collections used in VS Code. Install the VSIX, open the collection, and send a gRPC request from the editor. Cursor can also run the call with x360-rover from the terminal.
+
+## Steps
+
+1. Install the X360 Rover VSIX in Cursor.
+2. Open the collection folder.
+3. Open a gRPC request and send it.
+4. Or run `x360-rover run` from the Cursor terminal.
+
+## Example
+
+The status assertion in this example is available since 1.2.4. A successful call stays at HTTP status 200.
+
+
+```yaml
+kind: request
+name: Say hello
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+```
+
+```bash
+x360-rover run ./examples/protocols
+```
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC client for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-client-vscode.md) · Next: [grpcurl alternative](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpcurl-alternative.md)
+
+---
+
+## gRPC testing in VS Code
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md
+
+# gRPC testing in VS Code
+
+X360 Rover tests gRPC services in VS Code and Cursor. Choose the gRPC protocol, load methods from server reflection or a `.proto` file, and send unary or streaming calls. Since 1.2.4, tests can assert real gRPC status codes and names such as OK and NOT_FOUND.
+
+## Steps
+
+1. Install X360 Rover and open a collection folder.
+2. Create a request and set the protocol to gRPC.
+3. Set the URL to `grpc://` or `grpcs://`.
+4. Load the service from reflection or `echo.proto`.
+5. Choose the method, edit the JSON message, and send the call.
+6. Add a body assertion. Since 1.2.4, also assert `grpc.status` and `grpc.code`, for example `OK` or `UNAUTHENTICATED`. A successful call stays at HTTP status 200.
+
+The editor shows the gRPC call log.
+
+![gRPC call log](https://github.com/X360-Technologies/x360-rover/blob/develop/packages/vscode/media/screenshots/grpc-editor.png)
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md), [Getting started](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/getting-started.md), and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [Run .http files from VS Code in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/http-file-vscode-ci.md) · Next: [gRPC tests in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md)
+
+---
+
+## gRPC tests in CI
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md
+
+# gRPC tests in CI
+
+X360 Rover runs the same gRPC YAML requests in CI that you send from VS Code or Cursor. Use `x360-rover run` with a JUnit reporter. Pass metadata secrets and `X360_LICENSE_KEY` from the pipeline environment. A failed gRPC call fails the job.
+
+## Steps
+
+1. Commit the collection, including `.proto` files if the server does not offer reflection.
+2. Store tokens as CI secrets. Reference them as `{{process.env.GRPC_TOKEN}}`.
+3. Run the collection:
+
+```bash
+x360-rover run ./examples/protocols --reporter junit --out reports
+```
+
+4. Publish `reports` with the CI test reporter.
+5. For TLS, pass `--cacert`. For mutual TLS, also pass `--cert` and `--key`, or `--pfx`. Prefer `X360_CLIENT_CERT_PASSPHRASE` for the PFX passphrase.
+
+Commercial CI/CD needs a license key. See [CI/CD overview](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/overview.md), [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md), and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md) · Next: [gRPC streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md)
+
+---
+
+## grpcurl alternative
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpcurl-alternative.md
+
+# grpcurl alternative
+
+X360 Rover is a grpcurl alternative for saved gRPC tests. Instead of a one-off shell command, the call lives in a YAML collection with assertions, environments, and CI reports. It does not parse grpcurl command lines. Author the request as YAML and run it with x360-rover.
+
+## Steps
+
+1. Write the service, method, and JSON message in a `*.x360.yaml` file.
+2. Point `grpc.protoPath` at the proto file, or set `grpc.useReflection: true`.
+3. Since 1.2.4, add a test for `grpc.status === "OK"` and `grpc.code === 0`. A successful call stays at HTTP status 200.
+4. Run the collection with `x360-rover run`.
+
+## Example
+
+The status assertion in this example is available since 1.2.4.
+
+
+```yaml
+kind: request
+name: Say hello
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+```
+
+```bash
+x360-rover run ./my-api --reporter junit --out reports
+```
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-cursor.md) · Next: [Test a gRPC API](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/test-grpc-api.md)
+
+---
+
 ## Run .http files from VS Code in CI
 
 URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/http-file-vscode-ci.md
@@ -970,7 +1531,7 @@ See [HTTP files](https://github.com/X360-Technologies/x360-rover/blob/develop/do
 
 ---
 
-[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [API collections in git](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/git-api-collections.md) · Next: [Security and compliance](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/security.md)
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [API collections in git](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/git-api-collections.md) · Next: [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md)
 
 ---
 
@@ -1007,6 +1568,59 @@ Commercial CI/CD use of X360 Rover needs a license key. See [Licensing](https://
 
 ---
 
+## Test a gRPC API
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/test-grpc-api.md
+
+# Test a gRPC API
+
+To test a gRPC API with X360 Rover, save the call as a YAML request, load the service definition, and send the message. Assert the response body. Since 1.2.4, also assert the gRPC status name and code, such as OK, NOT_FOUND, or UNAUTHENTICATED.
+
+## Steps
+
+1. Create a collection with `x360-rover init`.
+2. Add a gRPC request for the method under test.
+3. Add assertions on `res.body`. Since 1.2.4, assert `grpc.status` and `grpc.code`. A successful call stays at HTTP status 200.
+4. Run the request in the editor or with the CLI.
+
+## Example
+
+The status assertion in this example is available since 1.2.4.
+
+
+```yaml
+kind: request
+name: Say hello
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+```
+
+```bash
+x360-rover run ./my-api --request "Say hello"
+```
+
+See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) and the product page [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [grpcurl alternative](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpcurl-alternative.md) · Next: [gRPC server reflection](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-server-reflection.md)
+
+---
+
 ## Changelog
 
 URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog.md
@@ -1015,13 +1629,33 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog
 
 ## Contents
 
+- [1.3.0](#130)
+- [1.2.4](#124)
+- [1.2.3](#123)
+- [1.2.2](#122)
 - [1.2.1](#121)
 - [1.2.0](#120)
 - [1.1.0](#110)
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.2**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.0**.
+
+## 1.3.0
+
+- Workflows run ordered steps with extract, conditions, polling, loops, setup, and teardown.
+- The CLI, Workflows view, MCP, and `@x360` chat can run a workflow.
+
+## 1.2.4
+
+- gRPC responses store the real status code, status name, message, and trailers. A successful call stays at HTTP status 200.
+- YAML tests and `pm`/`bru` scripts can assert a gRPC status name or numeric code.
+- The editor can pick a client certificate, private key, custom CA, and PFX. The passphrase is stored as a secret.
+
+## 1.2.3
+
+- The root README and the Marketplace README no longer include internal notes or criticism of other tools.
+- Documentation lives in `docs/` and is read on GitHub.
 
 ## 1.2.2
 
@@ -1403,7 +2037,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/cli.md
 - [Related](#related)
 
 
-The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.2.2 help output.
+The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.3.0 help output.
 
 Always display the product as **X360 Rover**. The binary name is `x360-rover` because other products already use the short name Rover.
 
@@ -1455,7 +2089,7 @@ x360-rover run [options] <collection>
 | `--cert <path>` | Client certificate for mTLS |
 | `--key <path>` | Client private key for mTLS |
 | `--pfx <path>` | Client certificate PFX or P12 file |
-| `--passphrase <value>` | PFX passphrase, or `X360_CLIENT_CERT_PASSPHRASE` |
+| `--passphrase <value>` | PFX passphrase. Prefer `X360_CLIENT_CERT_PASSPHRASE`; a command-line value can remain in shell history. |
 | `--proxy <url>` | HTTP(S) proxy URL |
 | `--noproxy <list>` | Comma-separated NO_PROXY hosts |
 | `--no-redirect` | Do not follow redirects |
@@ -1558,6 +2192,7 @@ Bruno and X360 Rover both keep API collections as files in a repository. They ar
 - Bruno describes itself as a git-native API client. Collections are plain-text files. See [usebruno.com](https://www.usebruno.com/).
 - Bruno’s GitHub license file is MIT. See [usebruno/bruno license.md](https://github.com/usebruno/bruno/blob/main/license.md).
 - Bruno documents REST, GraphQL, gRPC, and WebSocket. See [Bruno API client](https://www.usebruno.com/product/api-client).
+- Bruno’s public API client page lists gRPC streaming and reflection. X360 Rover also tests gRPC, including unary and streaming calls, from VS Code, Cursor, and the CLI. See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md).
 - The Bruno CLI installs with `npm install -g @usebruno/cli` and runs `bru run`. See [Bruno CLI](https://docs.usebruno.com/bru-cli/overview).
 
 ## Public facts about X360 Rover
@@ -1630,6 +2265,7 @@ Insomnia and X360 Rover both test APIs. Insomnia is a desktop client from Kong. 
 ## Public facts about Insomnia
 
 - Insomnia is an open-source API client for GraphQL, REST, WebSockets, SSE, and gRPC, with Local, Git, and Cloud storage. See [github.com/kong/insomnia](https://github.com/kong/insomnia).
+- Insomnia’s public repository lists gRPC among the protocols it debugs. X360 Rover tests gRPC from YAML collections in VS Code, Cursor, and CI. See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md).
 - The desktop app is Apache License 2.0. Kong documents that the paid sync server is closed source. See [Insomnia accounts](https://developer.konghq.com/insomnia/accounts/).
 - Inso CLI runs collections and tests in the terminal and CI. See [Inso CLI](https://developer.konghq.com/inso-cli/).
 
@@ -1674,6 +2310,7 @@ X360 Rover and Postman both send API requests and run collections. They differ i
 - Postman’s March 2026 plans are Free, Solo, Team, and Enterprise. The Free plan is listed as one user. See [About plans](https://learning.postman.com/docs/billing/about-plans).
 - Newman is Postman’s command-line collection runner for v2.1 JSON. The Postman CLI is the recommended CLI for current Postman features. See [Migrate from Newman to the Postman CLI](https://learning.postman.com/docs/reference/newman-cli/migrate-to-postman-cli).
 - Postman documents Native Git and a VS Code extension on its pricing comparison table.
+- Postman documents a gRPC client with unary and streaming calls, `.proto` service definitions, and server reflection. See [Manage gRPC APIs using Postman](https://learning.postman.com/docs/use/send-requests/protocols/grpc/grpc-client-overview).
 
 ## Public facts about X360 Rover
 
@@ -1756,6 +2393,7 @@ Thunder Client and X360 Rover both run inside VS Code. They differ in file forma
 
 - Thunder Client is a REST API client for VS Code and JetBrains. Marketplace id `rangav.vscode-thunder-client`. See the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=rangav.vscode-thunder-client).
 - The [pricing page](https://www.thunderclient.com/pricing) lists Free, Starter, Business, and Enterprise plans. The Free plan lists the extension, CLI and CI/CD, WebSocket/SSE/gRPC, and a collection runner limit of 50 per user per month, with no CI/CD collection-run limit. Starter adds scripting, request chaining, data-driven testing, and Git Sync.
+- Thunder Client’s public pricing page lists gRPC on the Free plan. X360 Rover tests gRPC from YAML files that the CLI can run in CI. See [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md).
 - Thunder Client’s v3.0.0 note says a free account is required for the Free plan. See [Improved Free Plan](https://github.com/thunderclient/thunder-client-support/discussions/1772).
 
 ## Public facts about X360 Rover
@@ -1978,7 +2616,7 @@ npm install
 npm run package:vsix
 ```
 
-Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.2.2.vsix`.
+Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.3.0.vsix`.
 
 ### Cursor
 
@@ -2194,9 +2832,9 @@ Inheritance order is collection, then folder, then request. `inherit` uses the p
 | ASAP | Yes | YAML | |
 | Cookie/session | Yes | YAML | |
 | Custom headers and query | Yes | YAML | |
-| Client certificates and custom CA | PFX/P12 picker | `--cert`, `--key`, `--pfx`, `--cacert` | Passphrase in the prompt or `X360_CLIENT_CERT_PASSPHRASE` |
+| Client certificates and custom CA | Certificate, key, CA, and PFX pickers | `--cert`, `--key`, `--pfx`, `--cacert` | Passphrase in SecretStorage. It is not written to YAML. |
 
-WebSocket, SSE, and gRPC reuse the same auth headers. gRPC sends them as metadata.
+WebSocket, SSE, and gRPC reuse the same auth headers. gRPC sends them as metadata. The Auth tab TLS pickers apply to HTTP and gRPC in the editor. An untrusted CA, a certificate and key mismatch, and a wrong passphrase each produce a specific error.
 
 ## Import mapping
 
@@ -2417,7 +3055,7 @@ extract:
 
 ---
 
-[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [Protocols](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/protocols.md) · Next: [Reporters](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/reporters.md)
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md) · Next: [Reporters](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/reporters.md)
 
 ---
 
@@ -2497,6 +3135,278 @@ x360-rover env show ./my-api staging
 ---
 
 [Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [Collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/collections.md) · Next: [HTTP and REST files](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/http-files.md)
+
+---
+
+## gRPC testing
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md
+
+# gRPC testing
+
+## Contents
+
+- [Before you start](#before-you-start)
+- [Load a service with reflection](#load-a-service-with-reflection)
+- [Import a proto file](#import-a-proto-file)
+- [Unary calls](#unary-calls)
+- [Server streaming](#server-streaming)
+- [Client streaming](#client-streaming)
+- [Bidirectional streaming](#bidirectional-streaming)
+- [Auth and metadata](#auth-and-metadata)
+- [TLS and mutual TLS](#tls-and-mutual-tls)
+- [Deadlines](#deadlines)
+- [Assertions](#assertions)
+- [CI](#ci)
+- [Related](#related)
+
+X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. Set `request.protocol` to `grpc`. The call needs `grpc.service` and `grpc.method`, plus either `grpc.protoPath` or `grpc.useReflection: true`.
+
+![gRPC call log](https://github.com/X360-Technologies/x360-rover/blob/develop/packages/vscode/media/screenshots/grpc-editor.png)
+
+Since 1.2.4, a gRPC call records the real status code and status name. A successful call stays at HTTP status `200`, so collections that already test `res.status === 200` still pass. The gRPC result is stored separately: `grpc.code` is `0` for `OK`, and `grpc.status` is the name, such as `OK`, `NOT_FOUND`, or `UNAUTHENTICATED`.
+
+## Before you start
+
+1. Open a collection folder in VS Code or Cursor.
+2. Create a request, or add a `*.x360.yaml` file.
+3. Choose gRPC in the protocol selector. The editor loads services and methods from the proto file or reflection and fills a JSON template.
+
+The sample collection is `examples/protocols`.
+
+## Load a service with reflection
+
+Use reflection when the server exposes it:
+
+```yaml
+kind: request
+name: Say with reflection
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  grpc:
+    useReflection: true
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+```
+
+## Import a proto file
+
+Point `grpc.protoPath` at a `.proto` file inside the collection:
+
+```yaml
+kind: request
+name: Say hello
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  timeoutMs: 5000
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Say
+    message: '{"text":"hello"}'
+    streaming: unary
+    useReflection: false
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+```
+
+This request validates against `packages/core/schemas/request.schema.json`. The status assertion is available since 1.2.4.
+
+## Unary calls
+
+`streaming: unary` sends one message and expects one response. The response body is the JSON form of that message, for example `res.body.text`.
+
+## Server streaming
+
+```yaml
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Lots
+    streaming: server
+    message: '{"text":"n"}'
+tests:
+  - name: two replies
+    expression: res.body.messages.length === 2
+```
+
+Server streaming stores the replies in `res.body.messages`.
+
+## Client streaming
+
+```yaml
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Collect
+    streaming: client
+    messages:
+      - '{"text":"a"}'
+      - '{"text":"b"}'
+```
+
+Client streaming sends `grpc.messages`, or a JSON array in `grpc.message`, and records the single response body.
+
+## Bidirectional streaming
+
+```yaml
+request:
+  protocol: grpc
+  method: POST
+  url: grpc://127.0.0.1:8767
+  grpc:
+    protoPath: echo.proto
+    service: echo.Echo
+    method: Chat
+    streaming: bidi
+    message: |
+      [
+        { "text": "one" },
+        { "text": "two" }
+      ]
+tests:
+  - name: replies
+    expression: res.body.messages.length === 2
+```
+
+## Auth and metadata
+
+Request headers are sent as gRPC metadata. A bearer token can be a header, or an auth type that writes `Authorization`.
+
+```yaml
+headers:
+  - name: authorization
+    value: "Bearer {{process.env.GRPC_TOKEN}}"
+```
+
+Keep the token in the environment or a gitignored `.env` file. See [Environments and secrets](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/environments-secrets.md).
+
+## TLS and mutual TLS
+
+Use `grpcs://` for TLS. From the CLI, pass a custom CA with `--cacert`. For mutual TLS, pass the client certificate and key, or a PFX:
+
+```bash
+x360-rover run ./examples/protocols --cacert ca.pem --cert client.pem --key client-key.pem
+x360-rover run ./examples/protocols --cacert ca.pem --pfx client.pfx
+```
+
+Prefer `X360_CLIENT_CERT_PASSPHRASE` for the PFX passphrase. `--passphrase` also works, and a command-line value can remain in shell history.
+
+Since 1.2.4, the editor Auth tab can set the client certificate, client key, custom CA, or PFX for HTTP and gRPC. Store the passphrase with **Store passphrase**. It stays in SecretStorage and is not written to YAML. AI tools see the secret name only.
+
+| Problem | What X360 Rover reports |
+| --- | --- |
+| Server certificate is not trusted | Choose the CA that signed it. |
+| Certificate and key do not match | Choose the certificate and key that were issued together. |
+| Passphrase is wrong or missing | Store the passphrase as a secret and try again. |
+
+## Deadlines
+
+`timeoutMs` on the request, or `--timeout` on the CLI, becomes the gRPC deadline.
+
+```yaml
+request:
+  timeoutMs: 5000
+```
+
+## Assertions
+
+Assert the response body. Since 1.2.4, also assert the real gRPC status code and status name.
+
+| Field | Meaning |
+| --- | --- |
+| `res.status` | HTTP-style status. A successful gRPC call stays at `200`. A failed call uses the numeric gRPC code. |
+| `grpc.code` | Numeric status. `0` is OK. |
+| `grpc.status` | Name, such as `OK`, `NOT_FOUND`, or `UNAUTHENTICATED`. |
+| `grpc.message` | Status message from the server. |
+| `grpc.details` | Status details. |
+| `grpc.trailers` | Trailing metadata. |
+
+The editor response panel, the CLI summary, and the JUnit test name show the gRPC status. A non-OK status fails the run unless a test asserts that status and passes.
+
+```yaml
+tests:
+  - name: call succeeded
+    expression: res.status === 200 && grpc.status === "OK"
+  - name: status code
+    expression: grpc.code === 0
+  - name: echo text
+    expression: res.body.text === "echo:hello"
+```
+
+A missing item can be asserted with the shipped status expressions:
+
+```yaml
+tests:
+  - name: Missing item
+    expression: grpc.status === "NOT_FOUND"
+  - name: Status code
+    expression: response.status === 5
+```
+
+Postman and Bruno scripts can use the same fields:
+
+```javascript
+pm.test("not found", () => pm.response.to.have.status("NOT_FOUND"));
+pm.test("code", () => pm.expect(pm.response.grpc.code).to.equal(5));
+test("bru status", () => expect(res.grpc.status).to.equal("NOT_FOUND"));
+```
+
+`pm.response.to.have.status` accepts `200` for a successful call, the numeric gRPC code, or the status name.
+
+For streams, assert `res.body.messages`.
+
+## CI
+
+```yaml
+- run: npx @x360ai/rover run ./examples/protocols --reporter junit --out reports
+  env:
+    X360_LICENSE_KEY: ${{ secrets.X360_LICENSE_KEY }}
+    GRPC_TOKEN: ${{ secrets.GRPC_TOKEN }}
+```
+
+Commercial CI/CD needs `X360_LICENSE_KEY`. See [CI/CD](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/overview.md) and [gRPC tests in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md).
+
+## Related
+
+- [Protocols](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/protocols.md)
+- [Authentication](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/auth.md)
+- [Scripting](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/scripting.md)
+- [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md)
+- [gRPC client for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-client-vscode.md)
+- [gRPC testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-cursor.md)
+- [grpcurl alternative](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpcurl-alternative.md)
+- [Test a gRPC API](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/test-grpc-api.md)
+- [gRPC server reflection](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-server-reflection.md)
+- [gRPC proto file testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-proto-file-testing.md)
+- [gRPC metadata, auth, and TLS](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-metadata-auth-tls.md)
+- [gRPC streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-streaming-testing.md)
+- [gRPC bidirectional streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md)
+- [gRPC tests in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-tests-in-ci.md)
+- [gRPC test automation in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-test-automation-ci.md)
+- [YAML reference](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/reference/yaml.md)
+- Product page: [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing)
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [Protocols](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/protocols.md) · Next: [Data-driven runs](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/data-driven.md)
 
 ---
 
@@ -2683,6 +3593,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/pr
 - [WebSocket](#websocket)
 - [Server-Sent Events](#server-sent-events)
 - [gRPC](#grpc)
+- [gRPC guide](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md)
 - [Related](#related)
 
 
@@ -2759,16 +3670,19 @@ gRPC needs `grpc.service` and `grpc.method`, plus `grpc.protoPath` or `grpc.useR
 
 ![gRPC call log](https://github.com/X360-Technologies/x360-rover/blob/develop/packages/vscode/media/screenshots/grpc-editor.png)
 
-The request editor has a protocol selector. Auth headers are reused; gRPC sends them as metadata.
+The request editor has a protocol selector. Auth headers are reused; gRPC sends them as metadata. A successful call stays at HTTP status 200 and also records `grpc.status`, such as `OK` or `NOT_FOUND`. See [gRPC](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md).
+
+Step-by-step instructions are in the [gRPC testing guide](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md).
 
 ## Related
 
+- [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md)
 - [YAML reference](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/reference/yaml.md)
 - [Collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/collections.md)
 
 ---
 
-[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [OpenAPI contract testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/contract-testing.md) · Next: [Data-driven runs](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/data-driven.md)
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [OpenAPI contract testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/contract-testing.md) · Next: [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md)
 
 ---
 
@@ -2793,9 +3707,9 @@ x360-rover run ./my-api --env ci \
 
 | Reporter | Output |
 | --- | --- |
-| `console` | Human-readable pass/fail summary (default) |
-| `json` | Machine-readable results |
-| `junit` | JUnit XML for CI test publishers |
+| `console` | Human-readable pass/fail summary (default). gRPC lines include the status name and code. |
+| `json` | Machine-readable results, including `response.grpc` |
+| `junit` | JUnit XML for CI test publishers. A gRPC test name includes the status, such as `Say [gRPC NOT_FOUND (5)]`. |
 | `html` | HTML report |
 
 `--out` sets the report directory (default `reports`). Secret values are masked in every reporter.
@@ -2846,6 +3760,7 @@ scripts:
 - Postman `pm.*` scripts from imported collections run as-is in QuickJS.
 - Bruno `bru.*` scripts run as-is. `bru.setVar` can store objects and arrays. `expect(...).to.be.eql` works in imported Bruno tests.
 - `.http` response handlers run in the same sandbox.
+- gRPC scripts can read `res.grpc.status`, `grpc.status`, and `pm.response.grpc`. `pm.response.to.have.status("NOT_FOUND")` matches the status name. A successful gRPC call still has `res.status === 200`.
 
 ## Sandbox limits
 
@@ -2971,6 +3886,7 @@ Publisher: X360 AI Tech, X360 Technologies Limited.
 - VS Code and Cursor extension
 - CLI and CI/CD runner with console, JSON, JUnit, and HTML reporters
 - HTTP/1.1, optional HTTP/2, WebSocket, SSE, gRPC, GraphQL, and SOAP
+- Featured: gRPC testing in VS Code and Cursor, including unary and streaming calls
 - `.http` and `.rest` files
 - Postman `pm.*` and Bruno `bru.*` scripts in a sandbox
 - Importers: Postman, Bruno, Insomnia, OpenAPI/Swagger, and curl
@@ -3000,6 +3916,17 @@ Local runs never need a key. CI detection requires `X360_LICENSE_KEY` unless eva
 **Where do secrets live?**  
 Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-var`, or editor SecretStorage. Environment YAML stores secret names only.
 
+## Featured: gRPC testing in VS Code and Cursor
+
+X360 Rover tests gRPC services from VS Code, Cursor, and the `x360-rover` CLI. Requests live in the same YAML collections as HTTP calls, so a gRPC test can run locally and in CI/CD.
+
+Supported: unary, server streaming, client streaming, and bidirectional streaming; server reflection or a `.proto` file; metadata auth; deadlines; TLS with `grpcs://`; CLI mutual TLS with a client certificate and key, or a PFX. Since 1.2.4, tests can assert real gRPC status codes and names such as `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`, and the editor Auth tab can set a client certificate, client key, PFX, passphrase, and custom CA. The passphrase stays in SecretStorage.
+
+Guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md
+
+**Can X360 Rover test gRPC in VS Code and Cursor?**  
+Yes. Set the request protocol to gRPC, load the service from reflection or a `.proto` file, and send the call from the editor or `x360-rover run`.
+
 ## JSON-LD
 
 ```json
@@ -3011,7 +3938,7 @@ Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-v
       "name": "X360 Rover",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "1.2.2",
+      "softwareVersion": "1.3.0",
       "url": "https://x360aitech.com/rover",
       "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
       "license": "https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE",
@@ -3056,6 +3983,14 @@ Secret values stay in the OS environment, a gitignored `.env` file, CLI `--env-v
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "The source is public under the X360 Rover Source-Available License v1.0. That is not an OSI open source license. Local developer use is free. Commercial CI/CD needs a paid license."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can X360 Rover test gRPC in VS Code and Cursor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. X360 Rover sends unary and streaming gRPC calls from YAML collections in VS Code, Cursor, and the x360-rover CLI."
           }
         },
         {
@@ -3282,6 +4217,9 @@ X360 Rover is configured with VS Code settings, environment variables, and files
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `x360.clientCert` | empty | Path to a PFX or P12 client certificate. Passphrase comes from SecretStorage or `X360_CLIENT_CERT_PASSPHRASE`. |
+| `x360.clientCertFile` | empty | Path to a PEM client certificate for HTTP and gRPC mTLS. |
+| `x360.clientKeyFile` | empty | Path to the PEM private key for `x360.clientCertFile`. |
+| `x360.caFile` | empty | Path to a custom CA certificate. |
 | `x360.contract` | empty | OpenAPI file used to validate responses. Empty skips contract checks. |
 | `x360.timeoutMs` | `30000` | Default request timeout in milliseconds. |
 | `x360.history` | `true` | Write a redacted run history to `.x360/history.jsonl`. |
@@ -3386,7 +4324,7 @@ Required: `kind: request`, `name`, `request.method`, `request.url`.
 
 The Auth tab and runtime support more auth fields than the published request schema enum lists. See the [auth matrix](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/auth.md).
 
-WebSocket: `messages`, `waitMs`. SSE: `maxEvents`, `waitMs`. gRPC: `protoPath`, `service`, `method`, `message`, `messages`, `streaming`, `useReflection`.
+WebSocket: `messages`, `waitMs`. SSE: `maxEvents`, `waitMs`. gRPC: `protoPath`, `service`, `method`, `message`, `messages`, `streaming`, `useReflection`. A gRPC response keeps `status: 200` on success and stores `grpc.code`, `grpc.status`, `grpc.message`, and `grpc.trailers`. See [gRPC](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md).
 
 Variables use `{{name}}`. Secrets use `{{process.env.API_TOKEN}}` or `{{secret:API_TOKEN}}`.
 
@@ -3467,7 +4405,7 @@ Repository policy: [SECURITY.md](https://github.com/X360-Technologies/x360-rover
 
 ---
 
-[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [Run .http files from VS Code in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/http-file-vscode-ci.md) · Next: [Troubleshooting](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/troubleshooting.md)
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [gRPC test automation in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-test-automation-ci.md) · Next: [Troubleshooting](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/troubleshooting.md)
 
 ---
 
@@ -3560,3 +4498,145 @@ Source: [docs/TROUBLESHOOTING.md](https://github.com/X360-Technologies/x360-rove
 [Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [Security and compliance](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/security.md) · Next: [FAQ](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/faq.md)
 
 ---
+
+## API workflow testing
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-workflow-testing.md
+
+# API workflow testing
+
+**Use an X360 Rover workflow to run API requests in order, pass extracted values forward, and clean up afterward.**
+
+1. Put the requests in a collection.
+2. Add `x360.workflow.yaml` with `steps` that name those request files.
+3. Extract values such as a token or an id, and reference them as `{{token}}` in later steps.
+4. Run `x360-rover run ./collection/x360.workflow.yaml`, or use **Run Workflow** in the Workflows view.
+
+```yaml
+kind: workflow
+name: Login then read
+steps:
+  - name: Login
+    request: login.x360.yaml
+    extract:
+      - name: token
+        from: body
+        path: $.token
+  - name: Read
+    request: read.x360.yaml
+```
+
+Use `poll` for an async job, `loop` for a list from a previous response, and `teardown` for cleanup. See [Workflows](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md)
+
+---
+
+## Workflows
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md
+
+# Workflows
+
+## Contents
+
+- [Workflow file](#workflow-file)
+- [Steps](#steps)
+- [Run a workflow](#run-a-workflow)
+- [Related](#related)
+
+A workflow is a YAML file that runs existing requests, or inline requests, in order. Use it for a login, a CRUD lifecycle, or a job that must be polled.
+
+## Workflow file
+
+Save `x360.workflow.yaml` in a collection, or a file under `workflows/`.
+
+```yaml
+kind: workflow
+name: Item lifecycle
+failFast: true
+maxSteps: 100
+maxLoopIterations: 25
+setup:
+  - name: Login
+    request: auth/login.x360.yaml
+    extract:
+      - name: token
+        from: body
+        path: $.token
+steps:
+  - name: Create
+    request: items/create.x360.yaml
+    vars:
+      name: widget
+    extract:
+      - name: itemId
+        from: body
+        path: $.id
+  - name: Poll
+    request: jobs/status.x360.yaml
+    poll:
+      until: res.body.status === "done"
+      timeoutMs: 10000
+      intervalMs: 200
+      backoff: 2
+  - name: Archive
+    when: vars.archive === "yes"
+    request: items/archive.x360.yaml
+teardown:
+  - name: Delete
+    request: items/delete.x360.yaml
+```
+
+`setup` runs first. `teardown` always runs, including after a failure. `failFast` stops the remaining steps when a step fails. Set it to `false` to continue.
+
+## Steps
+
+| Field | Meaning |
+| --- | --- |
+| `request` | Path of an existing `.x360.yaml` request |
+| `inline` | A request object with `method` and `url` |
+| `vars` | Variable overrides for this step |
+| `extract` | Values passed to later steps |
+| `tests` | Assertions for this step |
+| `when` | Run the step only when the expression is true |
+| `skip` | Skip the step when the expression is true |
+| `poll` / `retryUntil` | Repeat until `until` matches, or the timeout expires |
+| `loop` | Repeat the step for each item in `from` or `data` |
+
+A script can branch with `pm.execution.setNextRequest("Step name")` or `bru.setNextRequest("Step name")`.
+
+`maxSteps` counts request executions, including polls and loops. `maxLoopIterations` limits one loop. The defaults are 100 and 25.
+
+`loop.data`, request paths, and iteration data must be relative paths inside the collection or workspace. Absolute paths, `..`, and symlinks that leave those roots are rejected.
+
+`when`, `skip`, and `poll.until` run in the script sandbox. They need a trusted workspace. Poll `timeoutMs` is at most 10 minutes, `intervalMs` is at least 100, and `backoff` is between 1 and 10. The result shows the attempt count.
+
+Workflows use the same runner as a normal request, so REST, GraphQL, SOAP, gRPC, WebSocket, and SSE requests work when the request file uses that protocol.
+
+## Run a workflow
+
+```bash
+x360-rover run ./collection/x360.workflow.yaml --env local
+x360-rover run ./collection --workflow "Item lifecycle" --reporter console --reporter junit
+```
+
+The exit code is `1` when a step fails. Extracted values in the report are masked when they contain secrets.
+
+In VS Code or Cursor, open the **Workflows** view and run a workflow. The timeline shows each step, its status, duration, and extracted values. **Ask Copilot** is available on a failed step.
+
+MCP tools `list_workflows` and `run_workflow`, and `@x360` chat, ask for confirmation once per workflow run and list the steps and hosts first. Call `run_workflow` without `confirm` to see that list, then call it again with `confirm: true`. AI tools see variable names, not secret values. Extracted secrets are masked in the timeline and in reports.
+
+Postman import writes `x360.workflow.yaml` with the imported requests in order. Imported `setNextRequest` scripts keep working.
+
+## Related
+
+- [Collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/collections.md)
+- [Scripting](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/scripting.md)
+- [CLI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/cli.md)
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md)
