@@ -366,9 +366,22 @@ export interface RequestTimeline {
   variables: VariableSource[];
 }
 
+export interface GrpcResponseStatus {
+  /** Numeric gRPC status. `0` is OK. */
+  code: number;
+  /** Status name, such as `OK`, `NOT_FOUND`, or `UNAUTHENTICATED`. */
+  status: string;
+  statusText: string;
+  message: string;
+  details: string;
+  trailers: Record<string, string>;
+}
+
 export interface HttpResponseData {
   status: number;
   statusText: string;
+  /** Present on gRPC responses. HTTP `status` stays `200` when the call succeeds. */
+  grpc?: GrpcResponseStatus;
   headers: Record<string, string>;
   bodyText: string;
   bodyJson?: unknown;

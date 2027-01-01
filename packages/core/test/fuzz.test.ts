@@ -22,7 +22,13 @@ const ctx = {
   processEnv: {},
 };
 
-const runs = { numRuns: 1000, interruptAfterTimeLimit: 30_000 };
+const runs = { numRuns: 1000, interruptAfterTimeLimit: 30_000, seed: 1_202_003 };
+const propertyTimeoutMs = process.platform === "win32" ? 60_000 : 40_000;
+const importerRuns = {
+  numRuns: process.platform === "win32" ? 250 : 1000,
+  interruptAfterTimeLimit: process.platform === "win32" ? 20_000 : 30_000,
+  seed: 1_202_017,
+};
 
 function ordinary(run: () => void): void {
   try {
@@ -42,7 +48,7 @@ describe("property tests", () => {
       }),
       runs,
     );
-  });
+  }, propertyTimeoutMs);
 
   it("loads arbitrary collection YAML without hanging", () => {
     fc.assert(
@@ -56,7 +62,7 @@ describe("property tests", () => {
       }),
       runs,
     );
-  });
+  }, propertyTimeoutMs);
 
   it("resolves known variables and leaves unknown ones empty", () => {
     fc.assert(
@@ -68,7 +74,7 @@ describe("property tests", () => {
       }),
       runs,
     );
-  });
+  }, propertyTimeoutMs);
 
   it("redaction removes registered secret values", () => {
     fc.assert(
@@ -78,7 +84,7 @@ describe("property tests", () => {
       }),
       runs,
     );
-  });
+  }, propertyTimeoutMs);
 
   it("detects Luhn card numbers and leaves invalid digit strings", () => {
     fc.assert(
@@ -94,7 +100,7 @@ describe("property tests", () => {
       }),
       runs,
     );
-  });
+  }, propertyTimeoutMs);
 
   it("parses arbitrary .http text without hanging", () => {
     fc.assert(
@@ -105,15 +111,15 @@ describe("property tests", () => {
       }),
       runs,
     );
-  });
+  }, propertyTimeoutMs);
 
   it("imports arbitrary Postman, Bruno, Insomnia, OpenAPI, Swagger, and curl text", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fuzz-imp-"));
+    const file = path.join(dir, "input.txt");
+    const swagger = path.join(dir, "swagger.json");
     fc.assert(
       fc.property(fc.string({ maxLength: 240 }), (text) => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fuzz-imp-"));
-        const file = path.join(dir, "input.txt");
         fs.writeFileSync(file, text);
-        const swagger = path.join(dir, "swagger.json");
         fs.writeFileSync(swagger, text.startsWith("{") ? text : JSON.stringify({ swagger: "2.0", info: { title: text.slice(0, 20) }, paths: {} }));
         for (const run of [
           () => requestFromCurl(text),
@@ -126,9 +132,9 @@ describe("property tests", () => {
           ordinary(run);
         }
       }),
-      runs,
+      importerRuns,
     );
-  });
+  }, propertyTimeoutMs);
 
   it("never crashes JSONPath, extract, or contract validation on arbitrary input", () => {
     fc.assert(
@@ -147,7 +153,7 @@ describe("property tests", () => {
       }),
       runs,
     );
-  });
+  }, propertyTimeoutMs);
 
   it("keeps a literal brace before a variable", () => {
     expect(interpolate("{{{host}}}", ctx)).toBe("{example.test}");

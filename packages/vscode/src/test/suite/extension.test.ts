@@ -282,6 +282,78 @@ suite("X360 Rover extension", () => {
     assert.ok(editorSource.includes("Token ready"));
   });
 
+  test("editor mTLS runs gRPC and HTTP with a secret passphrase", async () => {
+    const { execFileSync } = require("node:child_process") as typeof import("node:child_process");
+    const os = require("node:os") as typeof import("node:os");
+    const grpc = require("@grpc/grpc-js") as typeof import("@grpc/grpc-js");
+    const protoLoader = require("@grpc/proto-loader") as typeof import("@grpc/proto-loader");
+    const https = require("node:https") as typeof import("node:https");
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "x360-editor-mtls-"));
+    const run = (args: string[]) => execFileSync("openssl", args, { cwd: dir, stdio: "pipe" });
+    run(["req", "-x509", "-newkey", "rsa:2048", "-keyout", "ca.key", "-out", "ca.crt", "-days", "1", "-nodes", "-subj", "/CN=X360 Test CA"]);
+    run(["req", "-newkey", "rsa:2048", "-keyout", "server.key", "-out", "server.csr", "-nodes", "-subj", "/CN=127.0.0.1"]);
+    fs.writeFileSync(path.join(dir, "server.ext"), "subjectAltName=IP:127.0.0.1,DNS:localhost\n");
+    run(["x509", "-req", "-in", "server.csr", "-CA", "ca.crt", "-CAkey", "ca.key", "-CAcreateserial", "-out", "server.crt", "-days", "1", "-extfile", "server.ext"]);
+    run(["req", "-newkey", "rsa:2048", "-keyout", "client.key", "-out", "client.csr", "-nodes", "-subj", "/CN=x360-client"]);
+    run(["x509", "-req", "-in", "client.csr", "-CA", "ca.crt", "-CAkey", "ca.key", "-CAcreateserial", "-out", "client.crt", "-days", "1"]);
+    const passphrase = "editor-mtls-pass";
+    run(["pkey", "-in", "client.key", "-aes-256-cbc", "-passout", `pass:${passphrase}`, "-out", "client.enc.key"]);
+    await vscode.commands.executeCommand("x360.debugStoreCertPassphrase", passphrase);
+
+    const proto = path.join(dir, "echo.proto");
+    fs.writeFileSync(proto, 'syntax = "proto3"; package echo; service Echo { rpc Say (Msg) returns (Msg); } message Msg { string text = 1; }\n');
+    const definition = protoLoader.loadSync(proto, { keepCase: true });
+    const loaded = grpc.loadPackageDefinition(definition) as unknown as { echo: { Echo: { service: import("@grpc/grpc-js").ServiceDefinition } } };
+    const server = new grpc.Server();
+    server.addService(loaded.echo.Echo.service, {
+      Say: (_call: unknown, callback: (err: Error | null, value: { text: string }) => void) => callback(null, { text: "editor-mtls" }),
+    });
+    const grpcPort = await new Promise<number>((resolve, reject) => {
+      server.bindAsync(
+        "127.0.0.1:0",
+        grpc.ServerCredentials.createSsl(fs.readFileSync(path.join(dir, "ca.crt")), [{ cert_chain: fs.readFileSync(path.join(dir, "server.crt")), private_key: fs.readFileSync(path.join(dir, "server.key")) }], true),
+        (err, port) => (err ? reject(err) : resolve(port)),
+      );
+    });
+    const httpsServer = https.createServer(
+      {
+        key: fs.readFileSync(path.join(dir, "server.key")),
+        cert: fs.readFileSync(path.join(dir, "server.crt")),
+        ca: fs.readFileSync(path.join(dir, "ca.crt")),
+        requestCert: true,
+        rejectUnauthorized: true,
+      },
+      (_req, res) => res.end("http-mtls"),
+    );
+    const httpPort = await new Promise<number>((resolve) => httpsServer.listen(0, "127.0.0.1", () => resolve((httpsServer.address() as { port: number }).port)));
+    const grpcFile = path.join(root, "editor-mtls-grpc.x360.yaml");
+    const httpFile = path.join(root, "editor-mtls-http.x360.yaml");
+    const tls = `    caFile: ${path.join(dir, "ca.crt")}\n    certFile: ${path.join(dir, "client.crt")}\n    keyFile: ${path.join(dir, "client.enc.key")}\n`;
+    fs.writeFileSync(
+      grpcFile,
+      `kind: request\nname: Editor mTLS gRPC\nrequest:\n  protocol: grpc\n  method: POST\n  url: grpcs://127.0.0.1:${grpcPort}\n  tls:\n${tls}  grpc:\n    protoPath: ${proto}\n    service: echo.Echo\n    method: Say\n    message: '{"text":"hi"}'\ntests:\n  - name: status\n    expression: res.status === 200 && grpc.status === "OK"\n`,
+    );
+    fs.writeFileSync(
+      httpFile,
+      `kind: request\nname: Editor mTLS HTTP\nrequest:\n  method: GET\n  url: https://127.0.0.1:${httpPort}/\n  tls:\n${tls}tests:\n  - name: body\n    expression: res.bodyText === "http-mtls"\n`,
+    );
+    try {
+      const grpcResult = (await vscode.commands.executeCommand("x360.debugRunRequest", grpcFile)) as { passed: boolean; error?: string; response?: { grpc?: { status: string } } };
+      assert.strictEqual(grpcResult.passed, true, grpcResult.error || "editor gRPC mTLS should pass");
+      assert.strictEqual(grpcResult.response?.grpc?.status, "OK");
+      const httpResult = (await vscode.commands.executeCommand("x360.debugRunRequest", httpFile)) as { passed: boolean; error?: string };
+      assert.strictEqual(httpResult.passed, true, httpResult.error || "editor HTTP mTLS should pass");
+      assert.ok(!fs.readFileSync(grpcFile, "utf8").includes(passphrase));
+      assert.ok(!fs.readFileSync(httpFile, "utf8").includes(passphrase));
+    } finally {
+      fs.rmSync(grpcFile, { force: true });
+      fs.rmSync(httpFile, { force: true });
+      server.forceShutdown();
+      httpsServer.close();
+    }
+  });
+
   test("import command is registered and can be cancelled cleanly", async () => {
     const original = vscode.window.showQuickPick;
     vscode.window.showQuickPick = (async () => undefined) as unknown as typeof vscode.window.showQuickPick;

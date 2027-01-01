@@ -204,6 +204,21 @@
           "default": "",
           "description": "Path to a PFX or P12 client certificate. The passphrase comes from SecretStorage or X360_CLIENT_CERT_PASSPHRASE."
         },
+        "x360.clientCertFile": {
+          "type": "string",
+          "default": "",
+          "description": "Path to a PEM client certificate used for HTTP and gRPC mTLS."
+        },
+        "x360.clientKeyFile": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the PEM private key for x360.clientCertFile."
+        },
+        "x360.caFile": {
+          "type": "string",
+          "default": "",
+          "description": "Path to a custom CA certificate used to trust the server."
+        },
         "x360.contract": {
           "type": "string",
           "default": "",

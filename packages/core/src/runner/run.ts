@@ -353,9 +353,14 @@ async function executeRequest(
     }
 
     const failedAssert = assertions.some((a) => !a.passed);
-    const passed = !failedAssert;
+    const grpcFailed = Boolean(response.grpc && response.grpc.code !== 0 && !assertions.some((item) => item.passed));
+    const passed = !failedAssert && !grpcFailed;
     const maskedLogs = logs.map((l) => redactText(l, secretValues()));
-    const help = failedAssert ? explainError(new Error("assertion failed"), "X360_ASSERT") : undefined;
+    const help = failedAssert
+      ? explainError(new Error("assertion failed"), "X360_ASSERT")
+      : grpcFailed
+        ? explainError(new Error(response.grpc?.message || "gRPC call failed"), "X360_NETWORK")
+        : undefined;
     const timeline = {
       resolvedUrl: response.timeline?.resolvedUrl || prepared.url,
       requestHeaders: redactHeaders(prepared.headers, secretValues()),
@@ -378,7 +383,11 @@ async function executeRequest(
           status: response.status,
           timeMs: Date.now() - started,
           passed,
-          error: failedAssert ? "One or more assertions failed" : undefined,
+          error: failedAssert
+            ? "One or more assertions failed"
+            : grpcFailed
+              ? `gRPC ${response.grpc?.status} (${response.grpc?.code}): ${response.grpc?.message}`
+              : undefined,
           help,
           assertions,
           extracts,

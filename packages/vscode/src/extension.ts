@@ -27,6 +27,7 @@ import {
   renameEnvironment,
 } from "@x360ai/rover-core";
 import { findCollectionRoot, openRequestEditor, setContractDiagnostics, showRunResults } from "./editor.js";
+import { CLIENT_CERT_PASSPHRASE_SECRET, editorTlsOptions, storeClientCertPassphrase } from "./tls.js";
 import { registerCopilotIntegration } from "./copilot.js";
 import { PRODUCT_NAME } from "./product.js";
 import { registerVariableDiagnostics } from "./diagnostics.js";
@@ -120,6 +121,7 @@ export function activate(context: vscode.ExtensionContext): void {
             secretValues: await loadEditorSecrets(context, root, currentEnv),
             cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
             scriptsEnabled: vscode.workspace.isTrusted,
+            http: await editorTlsOptions(context),
           });
           showRunResults(
             `${PRODUCT_NAME} · ${summary.collection}`,
@@ -271,8 +273,13 @@ export function activate(context: vscode.ExtensionContext): void {
         requestFilter: path.relative(root, filePath).replaceAll("\\", "/"),
         cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
         scriptsEnabled: vscode.workspace.isTrusted,
+        http: await editorTlsOptions(context),
       });
       return summary.results[0];
+    }),
+    vscode.commands.registerCommand("x360.debugStoreCertPassphrase", async (value: string) => {
+      await context.secrets.store(CLIENT_CERT_PASSPHRASE_SECRET, value);
+      return true;
     }),
     vscode.commands.registerCommand("x360.debugTrust", () => ({
       trusted: vscode.workspace.isTrusted,
@@ -329,13 +336,8 @@ export function activate(context: vscode.ExtensionContext): void {
       });
       if (!picked?.[0]) return;
       await vscode.workspace.getConfiguration("x360").update("clientCert", picked[0].fsPath, vscode.ConfigurationTarget.Workspace);
-      const passphrase = await vscode.window.showInputBox({
-        title: "Certificate passphrase",
-        password: true,
-        prompt: "Used for this session only. You can also set X360_CLIENT_CERT_PASSPHRASE.",
-      });
-      if (passphrase) process.env.X360_CLIENT_CERT_PASSPHRASE = passphrase;
-      vscode.window.showInformationMessage("Client certificate selected. The passphrase is not written to YAML.");
+      await storeClientCertPassphrase(context);
+      vscode.window.showInformationMessage("Client certificate selected. The passphrase is stored as a secret and is not written to YAML.");
     }),
     vscode.commands.registerCommand("x360.storeSecret", async () => {
       const name = await vscode.window.showInputBox({ title: "Secret name", prompt: "Name only. The value is stored in the editor secret store." });

@@ -9,6 +9,7 @@ import { buildDigestHeader } from "./digest.js";
 import { ntlmChallenge, ntlmType3 } from "./ntlm.js";
 import { redactHeaders } from "../security/redact.js";
 import { createTimedConnect, timingStore } from "./timing.js";
+import { explainTlsError } from "./tls-error.js";
 
 const defaultJar = new CookieJar();
 const dispatchers = new Map<string, Dispatcher>();
@@ -325,11 +326,20 @@ function wrapHttpError(err: unknown, timeoutMs: number): Error {
   const code = error.code || error.cause?.code;
   if (code === "ENOTFOUND") return new RoverError("X360_DNS", `DNS lookup failed: ${error.message}`);
   if (code === "ECONNREFUSED") return new RoverError("X360_CONN_REFUSED", `Connection refused: ${error.message}`);
-  if (code === "CERT_HAS_EXPIRED" || code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE" || code === "DEPTH_ZERO_SELF_SIGNED_CERT" || code === "ERR_TLS_CERT_ALTNAME_INVALID") {
-    return new RoverError("X360_TLS", `TLS error: ${error.message}`);
-  }
-  if (error.message?.includes("certificate") || error.message?.includes("SSL") || error.message?.includes("TLS")) {
-    return new RoverError("X360_TLS", `TLS error: ${error.message}`);
+  if (
+    code === "CERT_HAS_EXPIRED" ||
+    code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE" ||
+    code === "DEPTH_ZERO_SELF_SIGNED_CERT" ||
+    code === "ERR_TLS_CERT_ALTNAME_INVALID" ||
+    code === "ERR_OSSL_X509_KEY_VALUES_MISMATCH" ||
+    code === "ERR_OSSL_BAD_DECRYPT" ||
+    error.message?.includes("certificate") ||
+    error.message?.includes("SSL") ||
+    error.message?.includes("TLS") ||
+    error.message?.includes("key values mismatch") ||
+    error.message?.includes("bad decrypt")
+  ) {
+    return explainTlsError(error.cause instanceof Error ? error.cause : error);
   }
   const cause = error.cause instanceof Error ? error.cause.message : "";
   if (cause) return new RoverError("X360_NETWORK", `${error.message}: ${cause}`);
