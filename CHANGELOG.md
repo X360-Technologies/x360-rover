@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- Public repository: https://github.com/X360-Technologies/x360-rover
+- Package and extension versions set to 1.0.0.
+- Marketplace README links point at the public repository.
+
 ## 0.1.0
 
 - CI license verification trusts only the production key `x360-prod-2027`.

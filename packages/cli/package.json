@@ -1,11 +1,20 @@
 {
   "name": "@x360ai/rover",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "X360 Rover command-line runner for local and CI/CD execution",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
     "name": "X360 AI Tech",
     "url": "https://x360aitech.com"
+  },
+  "homepage": "https://x360aitech.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/X360-Technologies/x360-rover.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/X360-Technologies/x360-rover/issues"
   },
   "type": "module",
   "bin": {
@@ -25,7 +34,7 @@
     "start": "node dist/cli.js"
   },
   "dependencies": {
-    "@x360ai/rover-core": "0.1.0",
+    "@x360ai/rover-core": "1.0.0",
     "commander": "^13.1.0"
   },
   "devDependencies": {

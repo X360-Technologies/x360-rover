@@ -23,7 +23,7 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 ## VS Code
 
 1. Build the extension: `npm run package:vsix`
-2. Install `packages/vscode/x360-rover-0.1.0.vsix` with **Extensions: Install from VSIX…**
+2. Install `packages/vscode/x360-rover-1.0.0.vsix` with **Extensions: Install from VSIX…**
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
@@ -81,7 +81,7 @@ When GitHub Copilot is installed in VS Code, the extension contributes:
 
 These features are optional. The extension loads and runs collections when Copilot is not installed.
 
-Copilot can also edit the YAML files directly. See [docs/file-format.md](docs/file-format.md) and the JSON schemas in `packages/core/schemas/`.
+Copilot can also edit the YAML files directly. See [docs/file-format.md](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/file-format.md) and the JSON schemas in `packages/core/schemas/`.
 
 ## CLI
 
@@ -171,15 +171,15 @@ docker run --rm -v "$PWD:/work" -w /work -e X360_LICENSE_KEY -e CI=true x360ai/r
 
 ## File format
 
-See [docs/file-format.md](docs/file-format.md). One request per `*.x360.yaml` file, folders as directories, environments without secret values.
+See [docs/file-format.md](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/file-format.md). One request per `*.x360.yaml` file, folders as directories, environments without secret values.
 
 ## Import
 
-See [docs/import.md](docs/import.md). Supported sources: Bruno `.bru`, Postman collection v2.1 and environments, OpenAPI/Swagger 3.x and 2.0.
+See [docs/import.md](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/import.md). Supported sources: Bruno `.bru`, Postman collection v2.1 and environments, OpenAPI/Swagger 3.x and 2.0.
 
 ## Licensing
 
-This repository is **source-available**, not OSI open source. See [LICENSE](LICENSE).
+This repository is **source-available**, not OSI open source. See [LICENSE](https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE).
 
 Choice:
 

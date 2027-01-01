@@ -1,11 +1,20 @@
 {
   "name": "@x360ai/rover-core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Shared engine for X360 Rover: collections, variables, HTTP, scripts, assertions, reporters, importers",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
     "name": "X360 AI Tech",
     "url": "https://x360aitech.com"
+  },
+  "homepage": "https://x360aitech.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/X360-Technologies/x360-rover.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/X360-Technologies/x360-rover/issues"
   },
   "type": "module",
   "main": "./dist/index.js",

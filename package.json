@@ -1,6 +1,6 @@
 {
   "name": "x360-rover-monorepo",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "X360 Rover — local-first API testing for VS Code, Cursor, and CI/CD",
   "license": "SEE LICENSE IN LICENSE",
@@ -11,7 +11,10 @@
   "homepage": "https://x360aitech.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/X360-Technologies/x360-ai-api-tester.git"
+    "url": "https://github.com/X360-Technologies/x360-rover.git"
+  },
+  "bugs": {
+    "url": "https://github.com/X360-Technologies/x360-rover/issues"
   },
   "workspaces": [
     "packages/core",
