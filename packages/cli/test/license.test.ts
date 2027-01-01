@@ -108,5 +108,8 @@ describe("license verification", () => {
     expect(() => verifyLicenseToken(OLD_DEV_CI_LIC)).toThrow(/signature|recognized/);
     const token = mint(privateKey, { ...validPayload, kid: "x360-2026" });
     expect(() => verifyLicenseToken(token)).toThrow(/recognized|signature/);
+    const payloadB64 = Buffer.from(JSON.stringify({ ...validPayload, kid: DEFAULT_LICENSE_KID }), "utf8").toString("base64url");
+    const signature = sign(null, Buffer.from(payloadB64, "utf8"), privateKey).toString("base64url");
+    expect(() => verifyLicenseToken(`x360lic.v2.wrong-kid.${payloadB64}.${signature}`, spki)).toThrow(/does not match|recognized/);
   });
 });

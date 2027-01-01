@@ -12,6 +12,8 @@
 - YAML values that contain `</...>` are no longer rejected as custom tags.
 - Script variables can hold objects and arrays, and `expect(...).to.be.eql` works in imported Bruno tests.
 - gRPC calls support `grpcs://` TLS and request deadlines. EdgeGrid signatures use the request scheme.
+- A v2 license key is rejected when its key id does not match the signed payload.
+- Contract email checks and `.http` request-line parsing no longer use polynomial regular expressions.
 
 ## 1.2.0
 

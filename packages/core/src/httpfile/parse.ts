@@ -39,6 +39,27 @@ function parseDeclaration(line: string): { name: string; value: string } | undef
   return { name, value: text.slice(eq + 1).trim() };
 }
 
+function parseRequestLine(line: string): { method: HttpMethod; url: string } | undefined {
+  let index = 0;
+  while (index < line.length && line[index] !== " " && line[index] !== "\t") index += 1;
+  const method = line.slice(0, index).toUpperCase();
+  if (!METHODS.has(method) || index === line.length) return undefined;
+  while (index < line.length && (line[index] === " " || line[index] === "\t")) index += 1;
+  let url = line.slice(index).trim();
+  const split = url.lastIndexOf(" ");
+  if (split > 0 && isHttpVersion(url.slice(split + 1))) url = url.slice(0, split).trimEnd();
+  if (!url) return undefined;
+  return { method: method as HttpMethod, url };
+}
+
+function isHttpVersion(token: string): boolean {
+  if (!token.toUpperCase().startsWith("HTTP/")) return false;
+  const version = token.slice(5);
+  if (!version) return false;
+  const parts = version.split(".");
+  return parts.length <= 2 && parts.every((part) => part.length > 0 && [...part].every((ch) => ch >= "0" && ch <= "9"));
+}
+
 export function parseHttpFile(text: string): ParsedHttpFile {
   const variables: Record<string, string> = {};
   const requests: HttpFileRequest[] = [];
@@ -61,9 +82,9 @@ export function parseHttpFile(text: string): ParsedHttpFile {
       break;
     }
     const start = lines[i]?.trim() || "";
-    const match = start.match(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+(.+)$/i);
-    if (!match || !METHODS.has(match[1].toUpperCase())) continue;
-    const requestUrl = match[2].replace(/\s+HTTP\/\d(?:\.\d+)?$/i, "").trim();
+    const parsedLine = parseRequestLine(start);
+    if (!parsedLine) continue;
+    const requestUrl = parsedLine.url;
     const nameLine = lines.slice(0, i).map((line) => line.trim()).find((line) => line.startsWith("# @name ") || line.startsWith("// @name "));
     const headers: Array<{ name: string; value: string }> = [];
     i += 1;
@@ -84,8 +105,8 @@ export function parseHttpFile(text: string): ParsedHttpFile {
       i += 1;
     }
     requests.push({
-      name: nameLine ? nameLine.replace(/^.*@name\s+/, "") : `${match[1].toUpperCase()} ${requestUrl}`,
-      method: match[1].toUpperCase() as HttpMethod,
+      name: nameLine ? nameLine.replace(/^.*@name\s+/, "") : `${parsedLine.method} ${requestUrl}`,
+      method: parsedLine.method,
       url: requestUrl,
       headers,
       body: bodyLines.join("\n").trim() || undefined,
