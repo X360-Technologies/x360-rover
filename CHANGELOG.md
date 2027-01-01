@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1
+
+- CI workflows pass `X360_LICENSE_KEY` into CLI runs and skip those runs when the secret is unavailable, including fork pull requests.
+- Digest authentication accepts RFC 7616 SHA-256 challenges. MD5 is used only when the server challenge requires it.
+- CLI snippets and doctor output no longer print request passwords or raw proxy and CA environment values.
+- YAML tag checks and variable interpolation no longer use regular expressions that can backtrack on crafted input.
+- Development dependencies with published advisories were upgraded, including Vitest, Mocha, glob, and their transitive packages.
+- Documentation now states that WebSocket, Server-Sent Events, and gRPC are supported in v1.0.0.
+- Marketplace packaging rewrites screenshot links to the public `packages/vscode` paths.
+
 ## 1.0.0
 
 - Public repository: https://github.com/X360-Technologies/x360-rover

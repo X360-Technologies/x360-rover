@@ -2,7 +2,8 @@ import type { SecretStore } from "../types.js";
 import { redactText, redactUnknown } from "../security/redact.js";
 import { RoverError } from "../errors.js";
 
-const VAR_RE = /\{\{\s*([^}]+?)\s*\}\}/g;
+const VAR_OPEN = "{{";
+const VAR_CLOSE = "}}";
 
 export interface ResolveContext {
   vars: Record<string, string>;
@@ -17,28 +18,50 @@ export function interpolate(input: string, ctx: ResolveContext, depth = 0, seen:
     throw new RoverError("X360_VAR_CIRCULAR", `Circular variable reference: ${seen.join(" -> ") || input}`);
   }
   const missing: string[] = [];
-  const replaced = input.replace(VAR_RE, (_m, raw: string) => {
-    const key = String(raw).trim();
+  let replaced = "";
+  let cursor = 0;
+  while (cursor < input.length) {
+    const start = input.indexOf(VAR_OPEN, cursor);
+    if (start < 0) {
+      replaced += input.slice(cursor);
+      break;
+    }
+    const end = input.indexOf(VAR_CLOSE, start + VAR_OPEN.length);
+    if (end < 0) {
+      replaced += input.slice(cursor);
+      break;
+    }
+    const raw = input.slice(start + VAR_OPEN.length, end);
+    const key = raw.trim();
+    replaced += input.slice(cursor, start);
+    if (!key || raw.includes("}")) {
+      replaced += input.slice(start, end + VAR_CLOSE.length);
+      cursor = end + VAR_CLOSE.length;
+      continue;
+    }
     if (seen.includes(key)) {
-        throw new RoverError("X360_VAR_CIRCULAR", `Circular variable reference: ${[...seen, key].join(" -> ")}`);
+      throw new RoverError("X360_VAR_CIRCULAR", `Circular variable reference: ${[...seen, key].join(" -> ")}`);
     }
     const value = lookup(key, ctx);
     if (value === undefined) {
       missing.push(key);
-      return ctx.strictVars ? `{{${key}}}` : "";
+      replaced += ctx.strictVars ? `{{${key}}}` : "";
+    } else if (containsVariable(value)) {
+      replaced += interpolate(value, ctx, depth + 1, [...seen, key]);
+    } else {
+      replaced += value;
     }
-    if (VAR_RE.test(value)) {
-      VAR_RE.lastIndex = 0;
-      return interpolate(value, ctx, depth + 1, [...seen, key]);
-    }
-    VAR_RE.lastIndex = 0;
-    return value;
-  });
+    cursor = end + VAR_CLOSE.length;
+  }
   if (ctx.strictVars && missing.length) {
     throw new RoverError("X360_VAR_MISSING", `Missing variable${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}`);
   }
-  VAR_RE.lastIndex = 0;
   return replaced;
+}
+
+function containsVariable(input: string): boolean {
+  const start = input.indexOf(VAR_OPEN);
+  return start >= 0 && input.indexOf(VAR_CLOSE, start + VAR_OPEN.length) >= 0;
 }
 
 export function lookup(key: string, ctx: ResolveContext): string | undefined {

@@ -1,6 +1,6 @@
 {
   "name": "x360-rover-monorepo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "X360 Rover — local-first API testing for VS Code, Cursor, and CI/CD",
   "license": "SEE LICENSE IN LICENSE",
@@ -23,6 +23,10 @@
   ],
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "glob": "15.0.21",
+    "minimatch": "11.0.33"
   },
   "scripts": {
     "build": "npm run build -w @x360ai/rover-core && npm run build -w @x360ai/rover && npm run build -w x360-rover",

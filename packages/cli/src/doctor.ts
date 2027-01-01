@@ -59,12 +59,12 @@ export async function runDoctor(collection?: string): Promise<number> {
   checks.push({
     name: "Proxy",
     ok: true,
-    detail: proxy ? `Proxy configured: ${proxy.replace(/\/\/.*@/, "//***@")}` : "No HTTP proxy environment variable",
+    detail: proxy ? "Proxy configured" : "No HTTP proxy environment variable",
   });
   checks.push({
     name: "Custom CA",
     ok: !process.env.NODE_EXTRA_CA_CERTS || fs.existsSync(process.env.NODE_EXTRA_CA_CERTS),
-    detail: process.env.NODE_EXTRA_CA_CERTS ? `NODE_EXTRA_CA_CERTS=${process.env.NODE_EXTRA_CA_CERTS}` : "Using the system trust store",
+    detail: process.env.NODE_EXTRA_CA_CERTS ? "NODE_EXTRA_CA_CERTS is set" : "Using the system trust store",
     fix: "Point NODE_EXTRA_CA_CERTS or --cacert at a readable CA file.",
   });
 

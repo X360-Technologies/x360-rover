@@ -39,6 +39,7 @@ describe("additional coverage", () => {
       expect(response.status).toBe(200);
       expect(response.timeline?.resolvedUrl).toContain("/digest");
       expect(buildDigestHeader('Digest realm="r", nonce="n"', "GET", `${server.url}/digest`, "user", "passwd")).toContain("Digest ");
+      expect(buildDigestHeader('Digest realm="r", nonce="n", algorithm=SHA-256', "GET", `${server.url}/digest`, "user", "passwd")).toContain("algorithm=SHA-256");
       expect(buildDigestHeader("Basic x", "GET", server.url, "u", "p")).toBeUndefined();
     } finally {
       await server.close();

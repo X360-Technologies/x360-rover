@@ -12,14 +12,17 @@ export function buildDigestHeader(
   const parsed = new URL(url);
   const uri = `${parsed.pathname}${parsed.search}`;
   const algorithm = (params.algorithm || "MD5").toUpperCase();
-  if (algorithm !== "MD5" && algorithm !== "MD5-SESS") return undefined;
-  const ha1Base = md5(`${username}:${params.realm}:${password}`);
+  const hashName = digestHashName(algorithm);
+  if (!hashName) return undefined;
+  const ha1Base = digestHash(hashName, `${username}:${params.realm}:${password}`);
   const cnonce = randomBytes(8).toString("hex");
   const nc = "00000001";
-  const ha1 = algorithm === "MD5-SESS" ? md5(`${ha1Base}:${params.nonce}:${cnonce}`) : ha1Base;
+  const ha1 = algorithm.endsWith("-SESS") ? digestHash(hashName, `${ha1Base}:${params.nonce}:${cnonce}`) : ha1Base;
   const qop = params.qop?.split(",")[0]?.trim();
-  const ha2 = md5(`${method}:${uri}`);
-  const response = qop ? md5(`${ha1}:${params.nonce}:${nc}:${cnonce}:${qop}:${ha2}`) : md5(`${ha1}:${params.nonce}:${ha2}`);
+  const ha2 = digestHash(hashName, `${method}:${uri}`);
+  const response = qop
+    ? digestHash(hashName, `${ha1}:${params.nonce}:${nc}:${cnonce}:${qop}:${ha2}`)
+    : digestHash(hashName, `${ha1}:${params.nonce}:${ha2}`);
   const parts = [
     `username="${username}"`,
     `realm="${params.realm}"`,
@@ -46,6 +49,13 @@ function parseChallenge(header: string): Record<string, string> {
   return out;
 }
 
-function md5(value: string): string {
-  return createHash("md5").update(value).digest("hex");
+/** RFC 7616 digest algorithms. MD5 remains only when the server challenge requires it. */
+function digestHashName(algorithm: string): "md5" | "sha256" | undefined {
+  if (algorithm === "MD5" || algorithm === "MD5-SESS") return "md5";
+  if (algorithm === "SHA-256" || algorithm === "SHA-256-SESS") return "sha256";
+  return undefined;
+}
+
+function digestHash(algorithm: "md5" | "sha256", value: string): string {
+  return createHash(algorithm).update(value).digest("hex");
 }
