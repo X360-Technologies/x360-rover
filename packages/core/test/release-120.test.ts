@@ -17,7 +17,7 @@ import {
   startMockServer,
   validateExchange,
 } from "../src/index.js";
-import { applyAuth, clearOAuthCache } from "../src/http/auth.js";
+import { applyAuth, clearOAuthCache, obtainOAuthToken } from "../src/http/auth.js";
 import { buildDigestHeader } from "../src/http/digest.js";
 import { signJwt } from "../src/http/jwt-sign.js";
 
@@ -78,6 +78,9 @@ describe("1.2 auth, http files, mocks, and contracts", () => {
       const auth = { type: "oauth2" as const, oauth2: { grantType: "client_credentials" as const, accessTokenUrl: `${server.url}/token`, clientId: "id", clientSecret: "secret" } };
       await applyAuth(auth, headers, new URL(server.url), ctx);
       await applyAuth(auth, headers, new URL(server.url), ctx);
+      const status = await obtainOAuthToken(auth, ctx);
+      expect(status).toEqual({ obtained: true });
+      expect(JSON.stringify(status)).not.toContain("abc");
       expect(headers.Authorization).toBe("Bearer abc");
       expect(calls).toBe(1);
     } finally {

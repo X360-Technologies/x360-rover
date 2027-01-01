@@ -150,6 +150,12 @@ export function ntlmAuthorization(): string {
   return `NTLM ${ntlmType1()}`;
 }
 
+/** Fetch or reuse an OAuth token. The caller must not log or display the token. */
+export async function obtainOAuthToken(auth: AuthConfig, ctx: ResolveContext): Promise<{ obtained: true; expiresAt?: number }> {
+  await fetchOAuthToken(auth, ctx);
+  return { obtained: true };
+}
+
 async function fetchOAuthToken(auth: AuthConfig, ctx: ResolveContext): Promise<{ token: string; idToken?: string }> {
   const oauth = await withDiscovery(auth, ctx);
   if (oauth.grantType === "implicit") {

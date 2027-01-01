@@ -49,6 +49,8 @@ export {
   saveGlobals,
   publicEnvironmentView,
   normalizeEnvironment,
+  entriesFrom,
+  enabledValues,
   environmentFilePath,
 } from "./environments.js";
 export type { EnvironmentVariable, GlobalsFile } from "./types.js";
@@ -80,6 +82,7 @@ export { redactText, redactHeaders, redactUnknown, luhnValid } from "./security/
 export { safeJoin, safeMerge } from "./security/paths.js";
 export { assertHttpUrl, assertPublicUrl, isPrivateAddress } from "./security/ssrf.js";
 export { captureAuthorizationCode, isLocalRedirect } from "./http/oauth-callback.js";
+export { obtainOAuthToken } from "./http/auth.js";
 export { parseYamlSafe } from "./security/yaml-safe.js";
 export { writeFileAtomic } from "./security/atomic.js";
 export { createPkce } from "./http/pkce.js";

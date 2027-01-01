@@ -2,7 +2,68 @@
 
 Secrets stay in environment variables, a gitignored `.env` file, or the editor secret store. Request YAML should reference them as `{{name}}`. Authorization headers, cookies, and tokens are redacted in results and history.
 
+<a id="inherit"></a>
+<a id="none"></a>
 Inheritance order is collection, then folder, then request. `inherit` uses the parent. `none` sends no auth.
+
+## Auth types
+
+<a id="bearer-token"></a>
+**Bearer token** sends `Authorization: Bearer` with the token field.
+
+<a id="basic"></a>
+**Basic** sends the username and password.
+
+<a id="api-key"></a>
+**API key** sends the key in a header, query, or cookie.
+
+<a id="oauth-20"></a>
+**OAuth 2.0** uses the grant selected in the Auth tab. **Get token** requests a token and shows whether one is ready. The token value stays out of the editor.
+
+<a id="oauth-10a"></a>
+**OAuth 1.0a** signs the request with the consumer key and secret.
+
+<a id="aws-signature-v4"></a>
+**AWS Signature v4** signs with the access key, secret, region, and service.
+
+<a id="microsoft-entra-id"></a>
+**Microsoft Entra ID / Azure** gets a token with client credentials, authorization code, device code, managed identity, or Azure CLI.
+
+<a id="azure-storage"></a>
+**Azure Storage** signs with Shared Key or a SAS token.
+
+<a id="google-cloud"></a>
+**Google Cloud** uses a service account, an access token, or `gcloud`.
+
+<a id="ntlm"></a>
+**NTLM** uses NTLMv2 with the username, password, and optional domain.
+
+<a id="kerberos-negotiate"></a>
+**Kerberos / Negotiate** uses a Kerberos ticket when the optional `kerberos` package is installed, or a supplied token.
+
+<a id="digest"></a>
+**Digest** answers the server challenge with the username and password.
+
+<a id="client-certificate"></a>
+**Client certificate** presents a PFX or P12 file on the TLS connection. The passphrase stays in the editor prompt or `X360_CLIENT_CERT_PASSPHRASE`.
+
+<a id="jwt"></a>
+**JWT** signs a token and sends it in a header or query.
+
+<a id="hawk"></a>
+**Hawk** signs the request with the Hawk id and key.
+
+<a id="akamai-edgegrid"></a>
+**Akamai EdgeGrid** signs with the client token, client secret, and access token.
+
+<a id="atlassian-asap"></a>
+**Atlassian ASAP** signs a JWT with the issuer, audience, key id, and private key.
+
+<a id="cookie-session"></a>
+**Cookie session** sends the cookie string.
+
+<a id="custom-script"></a>
+**Custom script** adds the headers and query values you enter.
 
 | Type | VS Code Auth tab | CLI | Tested by |
 | --- | --- | --- | --- |

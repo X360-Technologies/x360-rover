@@ -18,6 +18,7 @@
 - Insomnia v4/v5 import and OpenAPI, Postman, and Bruno auth mapping cover the supported auth types.
 - Contract failures appear as editor diagnostics with Ask Copilot to fix.
 - `pm.sendRequest` runs through the sandbox with the same TLS, redirect, SSRF, timeout, and redaction rules.
+- The Auth tab uses friendly names, shows only the fields for the selected type, and can request an OAuth token.
 - Offline fixtures include a Postman collection with `pm` scripts and the Petstore OpenAPI document.
 
 ## 1.1.0

@@ -223,6 +223,47 @@ suite("X360 Rover extension", () => {
     }
   });
 
+  test("auth, body, and gRPC pickers use friendly labels and bound controls", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    const js = fs.readFileSync(path.join(ext!.extensionPath, "media", "editor.js"), "utf8");
+    const css = fs.readFileSync(path.join(ext!.extensionPath, "media", "editor.css"), "utf8");
+    for (const label of [
+      "No auth",
+      "Inherit from parent",
+      "Bearer token",
+      "OAuth 2.0",
+      "OAuth 1.0a",
+      "AWS Signature v4",
+      "Microsoft Entra ID / Azure",
+      "Azure Storage (SharedKey/SAS)",
+      "Google Cloud",
+      "Kerberos / Negotiate",
+      "Akamai EdgeGrid",
+      "Atlassian ASAP",
+      "Cookie session",
+      "Custom script",
+      "Form URL-encoded",
+      "Multipart form",
+      "Server streaming",
+      "Bidirectional",
+      "Get token",
+      "Learn more",
+    ]) {
+      assert.ok(js.includes(label), `missing label ${label}`);
+    }
+    assert.ok(js.includes("<optgroup"));
+    assert.ok(js.includes('label for="authType"'));
+    assert.ok(js.includes('id="grantType"'));
+    assert.ok(js.includes("ArrowRight"));
+    assert.ok(js.includes('["oauth2", "OAuth 2.0"]'));
+    assert.ok(!js.includes(">${t}</option>"));
+    assert.ok(css.includes("focus-visible"));
+    const editorSource = fs.readFileSync(path.join(ext!.extensionPath, "src", "editor.ts"), "utf8");
+    assert.ok(editorSource.includes("openAuthDocs"));
+    assert.ok(editorSource.includes("getToken"));
+    assert.ok(editorSource.includes("Token ready"));
+  });
+
   test("import command is registered and can be cancelled cleanly", async () => {
     const original = vscode.window.showQuickPick;
     vscode.window.showQuickPick = (async () => undefined) as unknown as typeof vscode.window.showQuickPick;

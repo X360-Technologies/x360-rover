@@ -10,6 +10,13 @@ import {
   toCurl,
   redactText,
   inspectGrpc,
+  obtainOAuthToken,
+  readEnvironment,
+  loadGlobals,
+  loadDotenvFiles,
+  entriesFrom,
+  enabledValues,
+  type AuthConfig,
   type RequestFile,
   type RequestRunResult,
 } from "@x360ai/rover-core";
@@ -144,6 +151,25 @@ export function openRequestEditor(
           type: "grpcCatalog",
           error: err instanceof Error ? err.message : String(err),
         });
+      }
+      return;
+    }
+    if (msg.type === "openAuthDocs") {
+      await openAuthDocs(String(msg.section || ""));
+      return;
+    }
+    if (msg.type === "getToken") {
+      if (!vscode.workspace.isTrusted) {
+        panel.webview.postMessage({ type: "tokenStatus", ok: false, message: "Trust this workspace to get a token." });
+        return;
+      }
+      saveRequest(filePath, msg.data as RequestFile);
+      try {
+        const extras = getRunExtras ? await getRunExtras() : {};
+        await obtainOAuthToken((msg.data as RequestFile).request.auth as AuthConfig, authContext(filePath, getEnvName(), extras));
+        panel.webview.postMessage({ type: "tokenStatus", ok: true, message: "Token ready. It stays in memory and is not shown here." });
+      } catch (err) {
+        panel.webview.postMessage({ type: "tokenStatus", ok: false, message: err instanceof Error ? err.message : String(err) });
       }
       return;
     }
@@ -309,6 +335,48 @@ function renderHtml(webview: vscode.Webview, css: vscode.Uri, js: vscode.Uri): s
   <script nonce="${nonce}" src="${js}"></script>
 </body>
 </html>`;
+}
+
+function authContext(
+  filePath: string,
+  envName: string | undefined,
+  extras: { noEnvironment?: boolean; secretValues?: Record<string, string> },
+) {
+  const root = findCollectionRoot(filePath);
+  const dotenv = root ? loadDotenvFiles([path.join(root, ".env")]) : {};
+  const collection = root ? loadCollection(root) : undefined;
+  const envFile = root && envName && !extras.noEnvironment ? readEnvironment(root, envName) : undefined;
+  const envEnabled = envFile ? enabledValues(entriesFrom(envFile)) : { values: {}, secrets: new Set<string>() };
+  const globals = root ? loadGlobals(root) : { variables: {}, secrets: [] };
+  const globalEnabled = enabledValues(entriesFrom(globals));
+  const secretNames = new Set<string>([...(envFile?.secrets || []), ...Object.keys(extras.secretValues || {})]);
+  const secretValues = { ...dotenv, ...(extras.secretValues || {}) };
+  return {
+    vars: {},
+    secrets: { names: secretNames, values: secretValues },
+    processEnv: process.env,
+    scopes: [
+      { scope: "environment" as const, values: envEnabled.values, secrets: envEnabled.secrets },
+      { scope: "collection" as const, values: { ...(collection?.collection.variables || {}) } },
+      { scope: "global" as const, values: globalEnabled.values, secrets: globalEnabled.secrets },
+    ],
+  };
+}
+
+async function openAuthDocs(section: string): Promise<void> {
+  const folders = vscode.workspace.workspaceFolders || [];
+  for (const folder of folders) {
+    const local = path.join(folder.uri.fsPath, "docs", "AUTH.md");
+    if (fs.existsSync(local)) {
+      const doc = await vscode.workspace.openTextDocument(local);
+      const editor = await vscode.window.showTextDocument(doc, { preview: true });
+      const line = doc.getText().split(/\r?\n/).findIndex((text) => text.includes(`id="${section}"`));
+      if (line >= 0) editor.revealRange(new vscode.Range(line, 0, line, 0), vscode.TextEditorRevealType.AtTop);
+      return;
+    }
+  }
+  const anchor = section ? `#${section}` : "";
+  await vscode.env.openExternal(vscode.Uri.parse(`https://github.com/X360-Technologies/x360-rover/blob/develop/docs/AUTH.md${anchor}`));
 }
 
 function escapeHtml(value: string): string {
