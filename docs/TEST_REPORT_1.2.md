@@ -17,7 +17,12 @@ Round 3 checks:
 - gRPC: plaintext, TLS, and mTLS each cover unary, server stream, client stream, bidi, reflection, metadata auth, deadline, and an INTERNAL status. `grpc-122.test.ts` passed.
 - Fuzz: 1000 runs each for YAML, collection load, `.http`, Postman, Bruno, Insomnia, OpenAPI, Swagger, curl, interpolation, JSONPath/extract, contract validation, and redaction.
 - Collection soak: 1000 requests, 60s budget, heap snapshot delta under 80 MiB.
-- VS Code Insiders: CI runs the extension suite with `X360_VSCODE_VERSION=insiders`.
+- VS Code Insiders: the `test (ubuntu-latest, 20)` job runs the extension suite through `@vscode/test-electron` with `X360_VSCODE_VERSION=insiders`. On commit `8e9cffc` that job downloaded `vscode-linux-x64-insiders` and reported 18 passing.
+- Commit `8e9cffc` failed `docker` because the CLI still printed `1.2.1`, and failed `verifiers` because `minio/minio` is no longer publicly pullable.
+
+| Item | What ran | Result | Evidence |
+| --- | --- | --- | --- |
+| 4. VS Code Insiders | `@vscode/test-electron` downloaded Insiders and ran the same 18 extension tests as stable, on `ubuntu-latest` with `xvfb-run`. | PASS on `8e9cffc` | [ubuntu 20 job](https://github.com/X360-Technologies/x360-rover/actions/runs/53198434514/job/164739761317): `Validated version: insiders`, `vscode-linux-x64-insiders`, `18 passing` |
 
 The sections below are the 1.2.1 record from pull request #14.
 
