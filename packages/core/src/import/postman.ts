@@ -64,6 +64,26 @@ export function importPostmanCollection(filePath: string, destDir: string): void
     variables,
   });
   writeItems(raw.item || [], destDir, 1);
+  writeImportedWorkflow(destDir, raw.info?.name || "Imported workflow");
+}
+
+function writeImportedWorkflow(destDir: string, name: string): void {
+  const steps: Array<{ name: string; request: string }> = [];
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith(".x360.yaml")) {
+        steps.push({ name: entry.name.replace(/\.x360\.yaml$/, ""), request: path.relative(destDir, full).replaceAll("\\", "/") });
+      }
+    }
+  };
+  walk(destDir);
+  if (!steps.length) return;
+  fs.writeFileSync(
+    path.join(destDir, "x360.workflow.yaml"),
+    `kind: workflow\nname: ${JSON.stringify(name)}\nsteps:\n${steps.map((step) => `  - name: ${JSON.stringify(step.name)}\n    request: ${JSON.stringify(step.request)}`).join("\n")}\n`,
+  );
 }
 
 export function importPostmanEnvironment(filePath: string, destDir: string): void {

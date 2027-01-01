@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- The Workflows view lists workflow files and runs them.
+- A workflow run shows each step, its status, duration, and masked extracted values.
+
 ## 1.2.4
 
 - The request editor shows the gRPC status name, code, message, and trailers.

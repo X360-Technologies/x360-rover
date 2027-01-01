@@ -2,7 +2,7 @@
   "name": "x360-rover",
   "displayName": "X360 Rover",
   "description": "API testing for VS Code and Cursor. Git YAML collections, CLI and CI/CD, Postman and Bruno import, .http files, mocks, and OpenAPI contracts.",
-  "version": "1.2.4",
+  "version": "1.3.0",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
@@ -104,6 +104,10 @@
         {
           "id": "x360.mocks",
           "name": "Mocks"
+        },
+        {
+          "id": "x360.workflows",
+          "name": "Workflows"
         }
       ]
     },
@@ -114,6 +118,7 @@
       { "command": "x360.openRequest", "title": "Open Request", "category": "X360 Rover" },
       { "command": "x360.runRequest", "title": "Run Request", "category": "X360 Rover", "icon": "$(play)" },
       { "command": "x360.runCollection", "title": "Run Collection", "category": "X360 Rover", "icon": "$(run-all)" },
+      { "command": "x360.runWorkflow", "title": "Run Workflow", "category": "X360 Rover", "icon": "$(run-all)" },
       { "command": "x360.selectEnvironment", "title": "Select Environment", "category": "X360 Rover" },
       { "command": "x360.import", "title": "Import Collection", "category": "X360 Rover" },
       { "command": "x360.pasteCurl", "title": "Paste curl", "category": "X360 Rover" },
@@ -310,6 +315,24 @@
         }
       },
       {
+        "name": "x360_list_workflows",
+        "displayName": "List X360 workflows",
+        "toolReferenceName": "x360Workflows",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Lists workflow names and paths in a collection. Does not return secret values.",
+        "userDescription": "List X360 workflows",
+        "inputSchema": { "type": "object", "properties": { "collection": { "type": "string" } }, "required": ["collection"] }
+      },
+      {
+        "name": "x360_run_workflow",
+        "displayName": "Run X360 workflow",
+        "toolReferenceName": "x360RunWorkflow",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Runs a workflow. Ask the user to confirm before sending requests. Secret values are redacted.",
+        "userDescription": "Run an X360 workflow",
+        "inputSchema": { "type": "object", "properties": { "collection": { "type": "string" }, "workflow": { "type": "string" }, "env": { "type": "string" } }, "required": ["collection"] }
+      },
+      {
         "name": "x360_run_collection",
         "displayName": "Run X360 collection",
         "toolReferenceName": "x360RunCollection",
@@ -410,6 +433,6 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "@x360ai/rover-core": "1.2.4"
+    "@x360ai/rover-core": "1.3.0"
   }
 }

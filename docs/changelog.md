@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [1.3.0](#130)
 - [1.2.4](#124)
 - [1.2.3](#123)
 - [1.2.2](#122)
@@ -11,7 +12,12 @@
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.4**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.0**.
+
+## 1.3.0
+
+- Workflows run ordered steps with extract, conditions, polling, loops, setup, and teardown.
+- The CLI, Workflows view, MCP, and `@x360` chat can run a workflow.
 
 ## 1.2.4
 
