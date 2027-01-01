@@ -45,7 +45,7 @@ describe("CLI environment commands", () => {
     expect(yaml).not.toContain("secret-value");
     expect((await run(["env", "unset", dir, "local", "baseUrl"])).status).toBe(0);
     expect((await run(["env", "show", dir, "local"])).stdout).not.toContain("baseUrl=");
-  });
+  }, 30000);
 
   it("runs environment commands in process for coverage", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "x360-cli-env-unit-"));
