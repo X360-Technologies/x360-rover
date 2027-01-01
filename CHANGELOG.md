@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- AWS SigV4 signs a canonical query string, so keys are sorted and spaces are encoded as `%20`.
+- Variable interpolation keeps a literal brace that sits immediately before `{{name}}`.
+- CI verifies MinIO SigV4, Azurite SharedKey and SAS, and mock OIDC grants, and runs the extension suite on VS Code Insiders.
+
 ## 1.2.1
 
 - Contract checks follow chained `$ref` schemas, stop on `$ref` cycles, and enforce `anyOf`, exclusive `oneOf`, string formats, and discriminators.

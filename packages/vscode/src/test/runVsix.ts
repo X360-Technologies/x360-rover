@@ -6,8 +6,8 @@ import { downloadAndUnzipVSCode, runTests } from "@vscode/test-electron";
 
 async function main(): Promise<void> {
   const extensionRoot = path.resolve(__dirname, "../../");
-  const vsix = fs.readdirSync(extensionRoot).filter((name) => name.endsWith(".vsix") && name.includes("1.2.1")).sort().pop();
-  if (!vsix) throw new Error("Build the 1.2.1 VSIX before running the packaged extension test.");
+  const vsix = fs.readdirSync(extensionRoot).filter((name) => name.endsWith(".vsix") && name.includes("1.2.2")).sort().pop();
+  if (!vsix) throw new Error("Build the 1.2.2 VSIX before running the packaged extension test.");
   const vscodeExecutablePath = await downloadAndUnzipVSCode("stable");
   const extensionsDir = fs.mkdtempSync(path.join(os.tmpdir(), "x360-vsix-ext-"));
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "x360-vsix-data-"));

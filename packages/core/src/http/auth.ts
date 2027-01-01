@@ -360,7 +360,7 @@ function signAws(auth: AuthConfig, headers: Record<string, string>, url: URL, ct
   const canonical = [
     (request.method || "GET").toUpperCase(),
     url.pathname || "/",
-    url.searchParams.toString(),
+    awsCanonicalQuery(url),
     canonicalHeaders,
     signed.join(";"),
     payloadHash,
@@ -416,6 +416,18 @@ async function azureToken(auth: AuthConfig, ctx: ResolveContext): Promise<string
       redirectUri: azure.redirectUri,
     },
   }, ctx)).token;
+}
+
+function awsCanonicalQuery(url: URL): string {
+  return [...url.searchParams.entries()]
+    .map(([key, value]) => [awsEncode(key), awsEncode(value)] as const)
+    .sort((left, right) => (left[0] < right[0] ? -1 : left[0] > right[0] ? 1 : left[1] < right[1] ? -1 : left[1] > right[1] ? 1 : 0))
+    .map(([key, value]) => `${key}=${value}`)
+    .join("&");
+}
+
+function awsEncode(value: string): string {
+  return encodeURIComponent(value).replace(/[!'()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 }
 
 function signAzureStorage(auth: AuthConfig, headers: Record<string, string>, url: URL, ctx: ResolveContext, request: { method?: string }): void {

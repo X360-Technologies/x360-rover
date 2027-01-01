@@ -11,9 +11,10 @@ import path from "node:path";
 import { importPostmanCollection } from "../src/import/postman.js";
 import { importOpenApi } from "../src/import/openapi.js";
 import { parseHttpFile } from "../src/httpfile/parse.js";
-import { getByJsonPath } from "../src/vars/jsonpath.js";
+import { getByJsonPath, stringifyExtracted } from "../src/vars/jsonpath.js";
 import { validateExchange } from "../src/contract/validate.js";
 import { importInsomnia } from "../src/import/insomnia.js";
+import { loadCollection, saveCollection } from "../src/format/yaml.js";
 
 const ctx = {
   vars: { host: "example.test", path: "v1" },
@@ -21,38 +22,61 @@ const ctx = {
   processEnv: {},
 };
 
+const runs = { numRuns: 1000, interruptAfterTimeLimit: 30_000 };
+
+function ordinary(run: () => void): void {
+  try {
+    run();
+  } catch (err) {
+    expect(err).toBeInstanceOf(Error);
+  }
+}
+
 describe("property tests", () => {
-  it("never throws on arbitrary YAML text", () => {
+  it("never throws a non-error on arbitrary YAML text", () => {
     fc.assert(
-      fc.property(fc.string({ maxLength: 200 }), (text) => {
-        try {
+      fc.property(fc.string({ maxLength: 400 }), (text) => {
+        ordinary(() => {
           parseYamlSafe(text, "fuzz.yaml");
-        } catch (err) {
-          expect(err).toBeInstanceOf(Error);
-        }
+        });
       }),
-      { numRuns: 40 },
+      runs,
+    );
+  });
+
+  it("loads arbitrary collection YAML without hanging", () => {
+    fc.assert(
+      fc.property(fc.string({ maxLength: 300 }), fc.string({ maxLength: 300 }), (collection, request) => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fuzz-yaml-"));
+        fs.writeFileSync(path.join(dir, "x360.collection.yaml"), collection);
+        fs.writeFileSync(path.join(dir, "a.x360.yaml"), request);
+        ordinary(() => {
+          loadCollection(dir);
+        });
+      }),
+      runs,
     );
   });
 
   it("resolves known variables and leaves unknown ones empty", () => {
     fc.assert(
-      fc.property(fc.constantFrom("host", "path", "missing"), (name) => {
-        const out = interpolate(`https://{{${name}}}/x`, ctx);
-        if (name === "missing") expect(out).toBe("https:///x");
-        else expect(out).toContain(ctx.vars[name as "host" | "path"]);
+      fc.property(fc.string({ maxLength: 40 }), fc.constantFrom("host", "path", "missing"), (prefix, name) => {
+        const safePrefix = prefix.replaceAll("{", "").replaceAll("}", "");
+        const out = interpolate(`${safePrefix}{{${name}}}`, ctx);
+        if (name === "missing") expect(out).toBe(safePrefix);
+        else expect(out).toBe(`${safePrefix}${ctx.vars[name as "host" | "path"]}`);
       }),
-      { numRuns: 20 },
+      runs,
     );
   });
 
   it("redaction removes registered secret values", () => {
     fc.assert(
-      fc.property(fc.string({ minLength: 4, maxLength: 24 }).filter((s) => !s.includes("*")), (secret) => {
+      fc.property(fc.string({ minLength: 4, maxLength: 24 }).filter((secret) => !secret.includes("*")), (secret) => {
         const redacted = redactText(`before ${secret} after`, [secret]);
         expect(redacted.includes(secret)).toBe(false);
       }),
-      { numRuns: 30 },
+      runs,
     );
   });
 
@@ -62,60 +86,76 @@ describe("property tests", () => {
         expect(luhnValid(pan)).toBe(true);
         expect(redactText(`card ${pan}`, [])).not.toContain(pan);
       }),
-      { numRuns: 10 },
+      { numRuns: 1000 },
     );
     fc.assert(
       fc.property(fc.stringMatching(/^[0-9]{13,16}$/).filter((digits) => !luhnValid(digits)), (digits) => {
         expect(redactText(`id ${digits}`, [])).toContain(digits);
       }),
-      { numRuns: 20 },
+      runs,
     );
   });
 
-  it("importers only throw ordinary errors on arbitrary text", () => {
+  it("parses arbitrary .http text without hanging", () => {
     fc.assert(
-      fc.property(fc.string({ maxLength: 180 }), (text) => {
+      fc.property(fc.string({ maxLength: 400 }), (text) => {
+        ordinary(() => {
+          parseHttpFile(text);
+        });
+      }),
+      runs,
+    );
+  });
+
+  it("imports arbitrary Postman, Bruno, Insomnia, OpenAPI, Swagger, and curl text", () => {
+    fc.assert(
+      fc.property(fc.string({ maxLength: 240 }), (text) => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fuzz-imp-"));
         const file = path.join(dir, "input.txt");
         fs.writeFileSync(file, text);
+        const swagger = path.join(dir, "swagger.json");
+        fs.writeFileSync(swagger, text.startsWith("{") ? text : JSON.stringify({ swagger: "2.0", info: { title: text.slice(0, 20) }, paths: {} }));
         for (const run of [
           () => requestFromCurl(text),
           () => parseBru(text),
           () => importPostmanCollection(file, path.join(dir, "pm")),
           () => importOpenApi(file, path.join(dir, "oa")),
+          () => importOpenApi(swagger, path.join(dir, "sw")),
           () => importInsomnia(file, path.join(dir, "ins")),
-          () => parseHttpFile(text),
         ]) {
-          try {
-            run();
-          } catch (err) {
-            expect(err).toBeInstanceOf(Error);
-          }
+          ordinary(run);
         }
       }),
-      { numRuns: 15 },
+      runs,
     );
   });
 
-  it("never crashes JSONPath or contract validation on arbitrary input", () => {
+  it("never crashes JSONPath, extract, or contract validation on arbitrary input", () => {
     fc.assert(
       fc.property(fc.string({ maxLength: 80 }), fc.jsonValue(), (expr, value) => {
-        try {
-          getByJsonPath(value, expr.startsWith("$") ? expr : `$.${expr}`);
-        } catch (err) {
-          expect(err).toBeInstanceOf(Error);
-        }
-        try {
+        ordinary(() => {
+          const extracted = getByJsonPath(value, expr.startsWith("$") ? expr : `$.${expr}`);
+          stringifyExtracted(extracted);
+        });
+        ordinary(() => {
           validateExchange(
             { paths: { "/x": { get: { responses: { "200": { content: { "application/json": { schema: { type: "object" } } } } } } } } },
             { method: "GET", url: "http://x/x" },
             { status: 200, headers: { "content-type": "application/json" }, body: value },
           );
-        } catch (err) {
-          expect(err).toBeInstanceOf(Error);
-        }
+        });
       }),
-      { numRuns: 30 },
+      runs,
     );
+  });
+
+  it("keeps a literal brace before a variable", () => {
+    expect(interpolate("{{{host}}}", ctx)).toBe("{example.test}");
+  });
+
+  it("round-trips a saved collection", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fuzz-save-"));
+    saveCollection(dir, { kind: "collection", name: "fuzz", version: 1 });
+    expect(loadCollection(dir).collection.name).toBe("fuzz");
   });
 });
