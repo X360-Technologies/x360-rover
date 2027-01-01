@@ -21,12 +21,12 @@ Inheritance order is collection, then folder, then request. `inherit` uses the p
 | Hawk | Yes | YAML | core auth tests |
 | Akamai EdgeGrid | Yes | YAML | signer |
 | NTLM | Yes | YAML | Type 1 challenge; Type 3 on 401 |
-| Negotiate/Kerberos | token field | YAML | sends a supplied token; platform GSSAPI is not bundled |
+| Negotiate/Kerberos | token field | YAML | optional `kerberos` package, otherwise a supplied token |
 | JWT HS/RS/ES/PS | Yes | YAML | RS256 unit test |
 | ASAP | Yes | YAML | JWT signer |
 | Cookie/session | Yes | YAML | cookie header |
 | Custom headers and query | Yes | YAML | custom auth |
-| Client certificates and custom CA | request TLS via CLI `--cert`, `--key`, `--cacert` | Yes | existing TLS tests |
+| Client certificates and custom CA | PFX/P12 picker, CLI `--cert`, `--key`, `--pfx`, `--cacert` | Yes | existing TLS tests |
 
 WebSocket, SSE, and gRPC reuse the same auth headers. gRPC sends them as metadata.
 
@@ -35,7 +35,7 @@ Postman import maps bearer, basic, digest, API key, OAuth 1, OAuth 2, AWS v4, NT
 ## Platform limits
 
 - NTLM uses NTLMv2. MD4 is implemented in-process because modern Node builds disable it.
-- Negotiate sends a caller-supplied token. It does not call Windows SSPI or GSSAPI.
+- Negotiate loads the optional `kerberos` npm package when it is installed (`npm install kerberos`) and the host has a Kerberos ticket. If the package is missing, Rover sends `negotiate.token`. NTLM does not need that package.
 - Azure CLI and gcloud modes shell out to `az` and `gcloud` and fail if those tools are missing.
 - Managed identity calls the instance metadata endpoint, or `IDENTITY_ENDPOINT` in CI.
 - `pm.sendRequest` is rejected because scripts cannot open the network.

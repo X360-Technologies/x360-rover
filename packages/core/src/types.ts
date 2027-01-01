@@ -155,6 +155,7 @@ export interface AuthConfig {
   };
   negotiate?: {
     token?: string;
+    service?: string;
   };
   jwt?: {
     algorithm?: string;
@@ -220,6 +221,7 @@ export interface RequestConfig {
   params?: KeyValue[];
   headers?: KeyValue[];
   auth?: AuthConfig;
+  tls?: TlsOptions;
   body?: BodyConfig;
   timeoutMs?: number;
 }
@@ -432,6 +434,11 @@ export interface TlsOptions {
   caFile?: string;
   certFile?: string;
   keyFile?: string;
+  pfxFile?: string;
+  /** Passphrase for a PFX/P12 file. Resolve it from the environment or SecretStorage. Never store it in YAML. */
+  passphrase?: string;
+  /** Per-host client certificates. The request host selects the entry. */
+  hosts?: Record<string, Omit<TlsOptions, "hosts" | "insecure" | "caFile">>;
 }
 
 export interface HttpClientOptions {

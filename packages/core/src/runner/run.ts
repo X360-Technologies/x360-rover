@@ -8,6 +8,7 @@ import type {
   LoadedCollection,
   LoadedFolder,
   LoadedRequest,
+  RequestConfig,
   RequestRunResult,
   RunOptions,
   RunSummary,
@@ -203,6 +204,27 @@ async function executeRequest(
       vars: runtimeVars,
       logs,
       tests: assertions,
+      sendRequest: options.scriptsEnabled === false || !scriptUsesSendRequest(loaded, collection)
+        ? undefined
+        : async (spec) => {
+            const prepared = await prepareRequest(
+              { method: (spec.method || "GET") as RequestConfig["method"], url: spec.url, headers: Object.entries(spec.headers || {}).map(([name, value]) => ({ name, value })), body: spec.body ? { type: "raw", raw: spec.body } : { type: "none" } },
+              ctx,
+              {},
+              collection.rootDir,
+              options.timeoutMs,
+            );
+            const sent = await sendPrepared(prepared, {
+              ...(options.http || {}),
+              ssrfGuard: options.http?.ssrfGuard ?? true,
+              signal: options.signal || options.http?.signal,
+            });
+            return {
+              status: sent.status,
+              headers: redactHeaders(sent.headers, secretValues()),
+              body: redactText(sent.bodyText || "", secretValues()),
+            };
+          },
     };
 
     const preScripts = [
@@ -231,7 +253,11 @@ async function executeRequest(
     const protocol = data.request.protocol || "http";
     const response =
       protocol === "http"
-        ? await sendPrepared(prepared, { ...(options.http || {}), signal: options.signal || options.http?.signal })
+        ? await sendPrepared(prepared, {
+            ...(options.http || {}),
+            tls: mergeTls(options.http?.tls, data.request.tls),
+            signal: options.signal || options.http?.signal,
+          })
         : await runProtocol(
             data.request,
             prepared.url,
@@ -533,6 +559,25 @@ function writeHistory(rootDir: string, results: RequestRunResult[], secrets: str
   appendFileAtomic(file, redactText(line, secrets) + "\n");
   const lines = fs.readFileSync(file, "utf8").split("\n").filter(Boolean);
   if (lines.length > limit) writeFileAtomic(file, lines.slice(-limit).join("\n") + "\n");
+}
+
+function scriptUsesSendRequest(loaded: LoadedRequest, collection: LoadedCollection): boolean {
+  const scripts = [
+    loaded.data.scripts?.pre,
+    loaded.data.scripts?.post,
+    collection.collection.scripts?.pre,
+    collection.collection.scripts?.post,
+    ...(loaded.data.tests || []).map((test) => test.script),
+  ];
+  return scripts.some((script) => Boolean(script && script.includes("sendRequest")));
+}
+
+function mergeTls(base: RunOptions["http"] extends infer H ? (H extends { tls?: infer T } ? T : undefined) : undefined, requestTls: import("../types.js").TlsOptions | undefined) {
+  const merged = { ...(base || {}), ...(requestTls || {}) };
+  if (merged.pfxFile && !merged.passphrase) {
+    merged.passphrase = process.env.X360_CLIENT_CERT_PASSPHRASE || process.env.CLIENT_CERT_PASSPHRASE;
+  }
+  return merged;
 }
 
 export { interpolate };

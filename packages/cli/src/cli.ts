@@ -4,6 +4,7 @@ import path from "node:path";
 import { Command } from "commander";
 import {
   importBruno,
+  importInsomnia,
   importOpenApi,
   importPostmanCollection,
   importPostmanEnvironment,
@@ -73,6 +74,8 @@ program
   .option("--cacert <path>", "Custom CA certificate file")
   .option("--cert <path>", "Client certificate for mTLS")
   .option("--key <path>", "Client private key for mTLS")
+  .option("--pfx <path>", "Client certificate PFX or P12 file")
+  .option("--passphrase <value>", "PFX passphrase, or set X360_CLIENT_CERT_PASSPHRASE")
   .option("--proxy <url>", "HTTP(S) proxy URL")
   .option("--noproxy <list>", "Comma-separated NO_PROXY hosts")
   .option("--no-redirect", "Do not follow redirects", false)
@@ -148,6 +151,8 @@ program
             caFile: opts.cacert as string | undefined,
             certFile: opts.cert as string | undefined,
             keyFile: opts.key as string | undefined,
+            pfxFile: opts.pfx as string | undefined,
+            passphrase: (opts.passphrase as string | undefined) || process.env.X360_CLIENT_CERT_PASSPHRASE,
           },
           ssrfGuard: Boolean(opts.ssrfGuard),
           allowPrivateNetwork: Boolean(opts.allowPrivate),
@@ -221,8 +226,8 @@ program
 
 program
   .command("import")
-  .description("Import Bruno, Postman, or OpenAPI collections")
-  .argument("<format>", "bruno | postman | postman-env | openapi | curl")
+  .description("Import Bruno, Postman, Insomnia, or OpenAPI collections")
+  .argument("<format>", "bruno | postman | postman-env | insomnia | openapi | curl")
   .argument("<source>", "Source file or directory")
   .argument("<dest>", "Destination collection directory")
   .action((format: string, source: string, dest: string) => {
@@ -232,6 +237,7 @@ program
     else if (format === "postman") importPostmanCollection(src, out);
     else if (format === "postman-env") importPostmanEnvironment(src, out);
     else if (format === "openapi") importOpenApi(src, out);
+    else if (format === "insomnia") importInsomnia(src, out);
     else if (format === "curl") {
       const text = fs.readFileSync(src, "utf8");
       fs.mkdirSync(out, { recursive: true });

@@ -232,7 +232,10 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
     if (format === "bruno") importBruno(source, dest);
     else if (format === "postman") importPostmanCollection(source, dest);
     else if (format === "openapi") importOpenApi(source, dest);
-    else throw new Error(`Unknown format ${format}`);
+    else if (format === "insomnia") {
+      const { importInsomnia } = await import("@x360ai/rover-core");
+      importInsomnia(source, dest);
+    } else throw new Error(`Unknown format ${format}`);
     return `Imported ${format} into ${dest}`;
   }
   if (name === "list_environments") {

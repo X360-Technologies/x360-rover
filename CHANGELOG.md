@@ -10,6 +10,15 @@
 - Authorization code login can capture the redirect on localhost with state and PKCE.
 - Private `.http` environment values stay out of temporary YAML. Assistant tools confirm network and file actions, omit response bodies, and label output as untrusted.
 - Security notes for enterprises and assistants are in `docs/SECURITY_FOR_ENTERPRISES.md` and `docs/AI_ASSISTANTS.md`.
+- `.http` and `.rest` files have syntax highlighting and snippets.
+- The Mocks view starts and stops a localhost mock and shows the request log.
+- Negotiate uses the optional `kerberos` package when it is installed, and otherwise sends a supplied token. NTLM stays in-process.
+- Azure CLI, gcloud, and managed identity report a clear error when the runtime is missing.
+- PFX and P12 client certificates can be selected in the editor. The passphrase stays in the environment or the editor prompt.
+- Insomnia v4/v5 import and OpenAPI, Postman, and Bruno auth mapping cover the supported auth types.
+- Contract failures appear as editor diagnostics with Ask Copilot to fix.
+- `pm.sendRequest` runs through the sandbox with the same TLS, redirect, SSRF, timeout, and redaction rules.
+- Offline fixtures include a Postman collection with `pm` scripts and the Petstore OpenAPI document.
 
 ## 1.1.0
 

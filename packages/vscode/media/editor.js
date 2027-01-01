@@ -96,6 +96,11 @@ window.addEventListener("message", (event) => {
     lastResult = msg.result;
     renderResponse(lastResult);
   }
+  if (msg.type === "certPicked" && state) {
+    state.request.tls = state.request.tls || {};
+    state.request.tls.pfxFile = msg.path;
+    renderPanel();
+  }
   if (msg.type === "protoPicked" && state) {
     state.request.grpc = state.request.grpc || { service: "", method: "" };
     state.request.grpc.protoPath = msg.path;
@@ -356,7 +361,10 @@ function authForm(auth) {
       <div class="field"><label for="authPass">Password or secret</label><input id="authPass" type="password" value="${escapeAttr(auth.password || auth.oauth2?.clientSecret || "")}" /></div>
       <div class="field"><label for="authKey">API key name</label><input id="authKey" value="${escapeAttr(auth.key || "")}" /></div>
       <div class="field"><label for="authUrl">Token URL</label><input id="authUrl" value="${escapeAttr(auth.oauth2?.accessTokenUrl || "")}" /></div>
-    </details>`;
+    </details>
+    <div class="field"><label for="certPath">Client certificate</label><input id="certPath" readonly value="${escapeAttr(state.request.tls?.pfxFile || "")}" placeholder="No PFX or P12 selected" /></div>
+    <button id="pickCert">Choose PFX or P12</button>
+    <p class="muted">The passphrase stays in the editor secret prompt or X360_CLIENT_CERT_PASSPHRASE. It is not saved in YAML.</p>`;
 }
 
 function bodyForm(body) {
@@ -389,6 +397,9 @@ function bindEditors() {
   document.getElementById("authType")?.addEventListener("change", (e) => {
     state.request.auth = state.request.auth || {};
     state.request.auth.type = e.target.value;
+  });
+  document.getElementById("pickCert")?.addEventListener("click", () => {
+    vscode.postMessage({ type: "pickCert" });
   });
   const bind = (id, fn) => document.getElementById(id)?.addEventListener("change", fn);
   bind("authToken", (e) => {

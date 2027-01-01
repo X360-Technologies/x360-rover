@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
-import type { HttpMethod, KeyValue, RequestFile } from "../types.js";
+import type { AuthConfig, HttpMethod, KeyValue, RequestFile } from "../types.js";
 import { saveCollection, saveRequest } from "../format/yaml.js";
 
 type OpenApiDoc = {
@@ -13,6 +13,20 @@ type OpenApiDoc = {
   schemes?: string[];
   servers?: Array<{ url: string }>;
   paths?: Record<string, Record<string, OpenApiOperation>>;
+  security?: Array<Record<string, string[]>>;
+  components?: { securitySchemes?: Record<string, OpenApiScheme> };
+  securityDefinitions?: Record<string, OpenApiScheme>;
+};
+
+type OpenApiScheme = {
+  type?: string;
+  scheme?: string;
+  in?: string;
+  name?: string;
+  flows?: { clientCredentials?: { tokenUrl?: string; scopes?: Record<string, string> }; authorizationCode?: { authorizationUrl?: string; tokenUrl?: string } };
+  tokenUrl?: string;
+  authorizationUrl?: string;
+  flow?: string;
 };
 
 type OpenApiOperation = {
@@ -29,6 +43,7 @@ type OpenApiOperation = {
   requestBody?: {
     content?: Record<string, { schema?: unknown; example?: unknown }>;
   };
+  security?: Array<Record<string, string[]>>;
 };
 
 const METHODS = ["get", "post", "put", "patch", "delete", "head", "options"];
@@ -56,9 +71,9 @@ export function importOpenApi(filePath: string, destDir: string): void {
       const tag = op.tags?.[0] || "default";
       const folder = path.join(destDir, sanitize(tag));
       fs.mkdirSync(folder, { recursive: true });
-      const name = op.summary || op.operationId || `${method.toUpperCase()} ${route}`;
+      const name = `${op.summary || op.operationId || `${method.toUpperCase()} ${route}`} (${method.toUpperCase()} ${route})`;
       const file = path.join(folder, `${String(seq).padStart(3, "0")}-${sanitize(name)}.x360.yaml`);
-      saveRequest(file, operationToRequest(name, seq, method, route, op));
+      saveRequest(file, operationToRequest(doc, name, seq, method, route, op));
       seq += 1;
     }
   }
@@ -77,7 +92,36 @@ function resolveBaseUrl(doc: OpenApiDoc): string {
   return "{{baseUrl}}";
 }
 
+function openApiAuth(doc: OpenApiDoc, op: OpenApiOperation): AuthConfig | undefined {
+  const requirement = (op.security || doc.security || [])[0];
+  if (!requirement) return undefined;
+  const name = Object.keys(requirement)[0];
+  const scheme = doc.components?.securitySchemes?.[name] || doc.securityDefinitions?.[name];
+  if (!scheme) return { type: "inherit" };
+  if (scheme.type === "http" && scheme.scheme === "bearer") return { type: "bearer", token: "{{token}}" };
+  if (scheme.type === "http" && scheme.scheme === "basic") return { type: "basic", username: "{{username}}", password: "{{password}}" };
+  if (scheme.type === "http" && scheme.scheme === "digest") return { type: "digest", username: "{{username}}", password: "{{password}}" };
+  if (scheme.type === "apiKey") return { type: "apikey", key: scheme.name || "X-API-Key", value: "{{apiKey}}", in: scheme.in === "query" ? "query" : scheme.in === "cookie" ? "cookie" : "header" };
+  if (scheme.type === "oauth2") {
+    const flow = scheme.flows?.authorizationCode || scheme.flows?.clientCredentials;
+    return {
+      type: "oauth2",
+      oauth2: {
+        grantType: scheme.flows?.authorizationCode || scheme.flow === "accessCode" ? "authorization_code" : "client_credentials",
+        accessTokenUrl: flow?.tokenUrl || scheme.tokenUrl || "",
+        authorizationUrl: scheme.flows?.authorizationCode?.authorizationUrl || scheme.authorizationUrl,
+        clientId: "{{clientId}}",
+        clientSecret: "{{clientSecret}}",
+        scope: Object.keys(scheme.flows?.clientCredentials?.scopes || {}).join(" ") || undefined,
+      },
+    };
+  }
+  if (scheme.type === "openIdConnect") return { type: "oauth2", oauth2: { grantType: "authorization_code", accessTokenUrl: "", clientId: "{{clientId}}", clientSecret: "", discoveryUrl: (scheme as { openIdConnectUrl?: string }).openIdConnectUrl } };
+  return { type: "inherit" };
+}
+
 function operationToRequest(
+  doc: OpenApiDoc,
   name: string,
   seq: number,
   method: string,
@@ -106,7 +150,7 @@ function operationToRequest(
       url,
       params,
       headers,
-      auth: { type: "inherit" },
+      auth: openApiAuth(doc, op) || { type: "inherit" },
       body: { type: "none" },
     },
     tests: [{ name: "status is success", expression: "res.status >= 200 && res.status < 300" }],

@@ -57,6 +57,12 @@ The request editor supports HTTP plus WebSocket, SSE, and gRPC. WebSocket shows 
 
 ![Auth tab in the light theme](media/screenshots/auth-light.png)
 
+![HTTP file highlighting in the dark theme](media/screenshots/http-dark.png)
+
+![Mock request log in the dark theme](media/screenshots/mocks-dark.png)
+
+![Contract diagnostics in the dark theme](media/screenshots/contract-dark.png)
+
 ![Auth tab in the high contrast theme](media/screenshots/auth-hc.png)
 
 ## Cursor, Windsurf, and VSCodium

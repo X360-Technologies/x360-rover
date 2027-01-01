@@ -93,9 +93,12 @@ export async function applyAuth(
     return { warnings };
   }
   if (auth.type === "negotiate") {
-    const token = interpolate(auth.negotiate?.token || auth.token || "", ctx);
-    if (token) headers.Authorization = `Negotiate ${token}`;
-    else warnings.push("Negotiate/Kerberos needs a token or a platform GSSAPI helper. This host can send a supplied token only.");
+    const supplied = interpolate(auth.negotiate?.token || auth.token || "", ctx);
+    const service = interpolate(auth.negotiate?.service || `HTTP@${url.hostname}`, ctx);
+    const { negotiateToken } = await import("./negotiate.js");
+    const result = await negotiateToken(service, supplied || undefined);
+    if (result.token) headers.Authorization = `Negotiate ${result.token}`;
+    if (result.warning) warnings.push(result.warning);
     return { warnings };
   }
   if (auth.type === "jwt") {
@@ -370,8 +373,13 @@ async function azureToken(auth: AuthConfig, ctx: ResolveContext): Promise<string
   const azure = auth.azure || {};
   const mode = azure.mode || "client_credentials";
   if (mode === "azure_cli") {
-    const { stdout } = await execFileAsync("az", ["account", "get-access-token", "--query", "accessToken", "-o", "tsv"]);
-    return stdout.trim();
+    try {
+      const { stdout } = await execFileAsync("az", ["account", "get-access-token", "--query", "accessToken", "-o", "tsv"]);
+      if (!stdout.trim()) throw new Error("empty token");
+      return stdout.trim();
+    } catch {
+      throw new RoverError("X360_CONFIG", "Azure CLI credential failed. Fix: install Azure CLI and run az login, or use client credentials.");
+    }
   }
   if (mode === "managed_identity") {
     const endpoint = process.env.IDENTITY_ENDPOINT || "http://169.254.169.254/metadata/identity/oauth2/token";
@@ -379,10 +387,14 @@ async function azureToken(auth: AuthConfig, ctx: ResolveContext): Promise<string
     const url = process.env.IDENTITY_ENDPOINT
       ? `${endpoint}?api-version=2019-08-01&resource=${encodeURIComponent(resource)}`
       : `${endpoint}?api-version=2018-02-01&resource=${encodeURIComponent(resource)}`;
-    const res = await fetch(url, { headers: { Metadata: "true", ...(process.env.IDENTITY_HEADER ? { "X-IDENTITY-HEADER": process.env.IDENTITY_HEADER } : {}) } });
-    const json = (await res.json()) as { access_token?: string };
-    if (!json.access_token) throw new RoverError("X360_CONFIG", "Managed identity did not return an access token");
-    return json.access_token;
+    try {
+      const res = await fetch(url, { headers: { Metadata: "true", ...(process.env.IDENTITY_HEADER ? { "X-IDENTITY-HEADER": process.env.IDENTITY_HEADER } : {}) } });
+      const json = (await res.json()) as { access_token?: string };
+      if (!json.access_token) throw new Error("missing token");
+      return json.access_token;
+    } catch {
+      throw new RoverError("X360_CONFIG", "Managed identity is not available. Fix: run on Azure with a managed identity, or set IDENTITY_ENDPOINT for the local identity service.");
+    }
   }
   const tenant = interpolate(azure.tenantId || "common", ctx);
   return (await fetchOAuthToken({
@@ -427,8 +439,13 @@ async function googleToken(auth: AuthConfig, ctx: ResolveContext): Promise<strin
   const google = auth.google || {};
   if (google.mode === "access_token" || google.accessToken) return interpolate(google.accessToken || auth.token || "", ctx);
   if (google.mode === "gcloud") {
-    const { stdout } = await execFileAsync("gcloud", ["auth", "print-access-token"]);
-    return stdout.trim();
+    try {
+      const { stdout } = await execFileAsync("gcloud", ["auth", "print-access-token"]);
+      if (!stdout.trim()) throw new Error("empty token");
+      return stdout.trim();
+    } catch {
+      throw new RoverError("X360_CONFIG", "gcloud credential failed. Fix: install the Google Cloud CLI and run gcloud auth login, or set a service account.");
+    }
   }
   const now = Math.floor(Date.now() / 1000);
   const tokenUri = interpolate(google.tokenUri || "https://oauth2.googleapis.com/token", ctx);

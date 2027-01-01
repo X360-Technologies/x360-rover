@@ -211,7 +211,8 @@ function convertAuth(auth?: PostmanAuth): AuthConfig | undefined {
   }
   if (auth.type === "oauth2") {
     const o = kv(auth.oauth2);
-    return { type: "oauth2", oauth2: { grantType: "client_credentials", accessTokenUrl: o.accessTokenUrl || "", clientId: o.clientId || "", clientSecret: o.clientSecret || "", scope: o.scope } };
+    const grant = o.grant_type || o.grantType;
+    return { type: "oauth2", oauth2: { grantType: grant === "authorization_code" || grant === "password" || grant === "client_credentials" ? grant : "client_credentials", accessTokenUrl: o.accessTokenUrl || "", clientId: o.clientId || "", clientSecret: o.clientSecret || "", scope: o.scope, username: o.username, password: o.password } };
   }
   if (auth.type === "awsv4") {
     const a = kv(auth.awsv4);
@@ -224,6 +225,10 @@ function convertAuth(auth?: PostmanAuth): AuthConfig | undefined {
   if (auth.type === "hawk") {
     const h = kv(auth.hawk);
     return { type: "hawk", hawk: { id: h.authId || "", key: h.authKey || "" } };
+  }
+  if (auth.type === "jwt" || auth.type === "jwtbearer") {
+    const j = kv((auth as { jwt?: Array<{ key: string; value?: string }> }).jwt);
+    return { type: "jwt", jwt: { algorithm: j.algorithm || "HS256", secret: j.secret, claims: {} } };
   }
   return { type: "none" };
 }

@@ -34,7 +34,22 @@
   "icon": "media/icon.png",
     "contributes": {
     "languages": [
-      { "id": "http", "extensions": [".http", ".rest"], "aliases": ["HTTP", "REST Client"] }
+      {
+        "id": "http",
+        "extensions": [".http", ".rest"],
+        "aliases": ["HTTP", "REST Client"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "http",
+        "scopeName": "source.http",
+        "path": "./syntaxes/http.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      { "language": "http", "path": "./snippets/http.json" }
     ],
     "viewsContainers": {
       "activitybar": [
@@ -54,6 +69,10 @@
         {
           "id": "x360.environments",
           "name": "Environments"
+        },
+        {
+          "id": "x360.mocks",
+          "name": "Mocks"
         }
       ]
     },
@@ -83,7 +102,10 @@
       { "command": "x360.editCollectionVariables", "title": "Edit Collection Variables", "category": "X360 Rover" },
       { "command": "x360.editGlobalVariables", "title": "Edit Global Variables", "category": "X360 Rover" },
       { "command": "x360.runHttpFile", "title": "Send HTTP File", "category": "X360 Rover" },
-      { "command": "x360.startMock", "title": "Start Mock Server", "category": "X360 Rover" }
+      { "command": "x360.startMock", "title": "Start Mock Server", "category": "X360 Rover", "icon": "$(play)" },
+      { "command": "x360.stopMock", "title": "Stop Mock Server", "category": "X360 Rover", "icon": "$(debug-stop)" },
+      { "command": "x360.showMockLog", "title": "Show Mock Request Log", "category": "X360 Rover" },
+      { "command": "x360.pickClientCert", "title": "Choose Client Certificate", "category": "X360 Rover" }
     ],
     "menus": {
       "commandPalette": [
@@ -96,7 +118,8 @@
         { "command": "x360.refresh", "when": "view == x360.collections", "group": "navigation" },
         { "command": "x360.newCollection", "when": "view == x360.collections", "group": "navigation" },
         { "command": "x360.newEnvironment", "when": "view == x360.environments", "group": "navigation" },
-        { "command": "x360.compareEnvironments", "when": "view == x360.environments", "group": "navigation" }
+        { "command": "x360.compareEnvironments", "when": "view == x360.environments", "group": "navigation" },
+        { "command": "x360.startMock", "when": "view == x360.mocks", "group": "navigation" }
       ],
       "view/item/context": [
         { "command": "x360.runCollection", "when": "view == x360.collections && viewItem == collection", "group": "inline" },
@@ -106,7 +129,10 @@
         { "command": "x360.setActiveEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "inline" },
         { "command": "x360.duplicateEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" },
         { "command": "x360.renameEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" },
-        { "command": "x360.deleteEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" }
+        { "command": "x360.deleteEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" },
+        { "command": "x360.startMock", "when": "view == x360.mocks && viewItem == mock-stopped", "group": "inline" },
+        { "command": "x360.stopMock", "when": "view == x360.mocks && viewItem == mock-running", "group": "inline" },
+        { "command": "x360.showMockLog", "when": "view == x360.mocks && viewItem == mock-running", "group": "inline" }
       ],
       "editor/title": [
         { "command": "x360.runRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "navigation" },
@@ -142,6 +168,16 @@
     "configuration": {
       "title": "X360 Rover",
       "properties": {
+        "x360.clientCert": {
+          "type": "string",
+          "default": "",
+          "description": "Path to a PFX or P12 client certificate. The passphrase comes from SecretStorage or X360_CLIENT_CERT_PASSPHRASE."
+        },
+        "x360.contract": {
+          "type": "string",
+          "default": "",
+          "description": "OpenAPI file used to validate responses. Leave empty to skip contract checks."
+        },
         "x360.timeoutMs": {
           "type": "number",
           "default": 30000,

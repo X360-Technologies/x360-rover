@@ -1,0 +1,41 @@
+{
+  "info": {
+    "name": "Postman pm script fixture",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Vendored fixture for offline CI. Requests use Postman pm scripts against a local mock."
+  },
+  "item": [
+    {
+      "name": "Echo with pm script",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.environment.set('fixture', 'ready');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('script ran', function () {",
+              "  pm.expect(pm.environment.get('fixture')).to.equal('ready');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/echo",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }
+      }
+    }
+  ]
+}

@@ -274,7 +274,10 @@ function importCollectionTool(): vscode.LanguageModelTool<ToolInput> {
       if (format === "bruno") importBruno(source, dest);
       else if (format === "postman") importPostmanCollection(source, dest);
       else if (format === "openapi") importOpenApi(source, dest);
-      else throw new Error("format must be bruno, postman, or openapi");
+      else if (format === "insomnia") {
+        const { importInsomnia } = await import("@x360ai/rover-core");
+        importInsomnia(source, dest);
+      } else throw new Error("format must be bruno, postman, insomnia, or openapi");
       return textResult({ imported: format, dest, requests: loadCollection(dest).requests.length });
     },
   };

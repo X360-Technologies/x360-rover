@@ -51,7 +51,7 @@ export function routesFromOpenApi(doc: {
       const example = response?.content?.["application/json"]?.example ?? exampleFromSchema(response?.content?.["application/json"]?.schema);
       routes.push({
         method: method.toUpperCase(),
-        path,
+        path: path.replace(/\{([^}]+)\}/g, ":$1"),
         status,
         headers: { "content-type": "application/json" },
         body: JSON.stringify(example ?? { description: response?.description || "ok" }),

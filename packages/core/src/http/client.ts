@@ -200,6 +200,12 @@ async function sendPreparedTimed(
   }
 }
 
+function selectTls(url: string, tls: NonNullable<HttpClientOptions["tls"]>): NonNullable<HttpClientOptions["tls"]> {
+  const host = new URL(url).hostname;
+  const match = tls.hosts?.[host];
+  return match ? { ...tls, ...match } : tls;
+}
+
 function stripAuth(headers: Record<string, string>): void {
   for (const key of Object.keys(headers)) {
     const lower = key.toLowerCase();
@@ -210,7 +216,7 @@ function stripAuth(headers: Record<string, string>): void {
 }
 
 function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
-  const tls = options.tls || {};
+  const tls = selectTls(url, options.tls || {});
   const proxy = resolveProxy(url, options);
   const key = JSON.stringify({
     proxy: proxy || "",
@@ -219,6 +225,8 @@ function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
     caFile: tls.caFile || "",
     certFile: tls.certFile || "",
     keyFile: tls.keyFile || "",
+    pfxFile: tls.pfxFile || "",
+    passphrase: tls.passphrase ? "set" : "",
   });
   const cached = dispatchers.get(key);
   if (cached) return cached;
@@ -229,6 +237,8 @@ function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
   if (tls.caFile) connect.ca = fs.readFileSync(tls.caFile);
   if (tls.certFile) connect.cert = fs.readFileSync(tls.certFile);
   if (tls.keyFile) connect.key = fs.readFileSync(tls.keyFile);
+  if (tls.pfxFile) connect.pfx = fs.readFileSync(tls.pfxFile);
+  if (tls.passphrase) connect.passphrase = tls.passphrase;
   if (!proxy) connect.connect = undefined;
 
   const dispatcher = proxy
@@ -243,6 +253,8 @@ function createDispatcher(url: string, options: HttpClientOptions): Dispatcher {
           ca: tls.caFile ? fs.readFileSync(tls.caFile) : undefined,
           cert: tls.certFile ? fs.readFileSync(tls.certFile) : undefined,
           key: tls.keyFile ? fs.readFileSync(tls.keyFile) : undefined,
+          pfx: tls.pfxFile ? fs.readFileSync(tls.pfxFile) : undefined,
+          passphrase: tls.passphrase,
         }),
         allowH2: Boolean(options.http2),
       });

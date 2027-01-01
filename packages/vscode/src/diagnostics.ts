@@ -64,6 +64,13 @@ export function registerVariableDiagnostics(
       provideCodeActions(doc, _range, context) {
         const actions: vscode.CodeAction[] = [];
         for (const diagnostic of context.diagnostics) {
+          if (diagnostic.source === "x360-contract") {
+            const fix = new vscode.CodeAction("Ask Copilot to fix", vscode.CodeActionKind.QuickFix);
+            fix.command = { command: "x360.askCopilot", title: "Ask Copilot to fix", arguments: [] };
+            fix.diagnostics = [diagnostic];
+            actions.push(fix);
+            continue;
+          }
           const match = diagnostic.message.match(/\{\{([^}]+)\}\}/);
           if (!match) continue;
           const action = new vscode.CodeAction(`Create variable ${match[1]} in the active environment`, vscode.CodeActionKind.QuickFix);
@@ -76,6 +83,24 @@ export function registerVariableDiagnostics(
     }),
   );
   return collection;
+}
+
+export function publishContractDiagnostics(
+  collection: vscode.DiagnosticCollection,
+  filePath: string,
+  assertions: Array<{ name: string; passed: boolean; error?: string }>,
+): void {
+  const issues = assertions.filter((item) => item.name.startsWith("contract:") && !item.passed);
+  const diagnostics = issues.map(
+    (item) =>
+      new vscode.Diagnostic(
+        new vscode.Range(0, 0, 0, 1),
+        item.error || item.name,
+        vscode.DiagnosticSeverity.Error,
+      ),
+  );
+  for (const diagnostic of diagnostics) diagnostic.source = "x360-contract";
+  collection.set(vscode.Uri.file(filePath), diagnostics);
 }
 
 function describeVariable(doc: vscode.TextDocument, name: string, activeEnv: string | undefined): string {

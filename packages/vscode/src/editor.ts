@@ -14,6 +14,19 @@ import {
   type RequestRunResult,
 } from "@x360ai/rover-core";
 import { openAssistant } from "./chat.js";
+import { publishContractDiagnostics } from "./diagnostics.js";
+
+let contractDiagnostics: vscode.DiagnosticCollection;
+
+export function setContractDiagnostics(collection: vscode.DiagnosticCollection): void {
+  contractDiagnostics = collection;
+}
+
+function clientCertOptions(): { tls?: { pfxFile?: string; passphrase?: string } } {
+  const pfxFile = vscode.workspace.getConfiguration("x360").get<string>("clientCert");
+  if (!pfxFile) return {};
+  return { tls: { pfxFile, passphrase: process.env.X360_CLIENT_CERT_PASSPHRASE } };
+}
 
 const panels = new Map<string, vscode.WebviewPanel>();
 
@@ -89,6 +102,20 @@ export function openRequestEditor(
       });
       return;
     }
+    if (msg.type === "pickCert") {
+      const picked = await vscode.window.showOpenDialog({
+        canSelectMany: false,
+        filters: { Certificate: ["pfx", "p12", "pem"] },
+        openLabel: "Use certificate",
+      });
+      if (picked?.[0]) {
+        const data = readYamlFile<RequestFile>(filePath);
+        data.request.tls = { ...(data.request.tls || {}), pfxFile: picked[0].fsPath };
+        saveRequest(filePath, data);
+        panel.webview.postMessage({ type: "certPicked", path: picked[0].fsPath });
+      }
+      return;
+    }
     if (msg.type === "pickProto") {
       const picked = await vscode.window.showOpenDialog({
         canSelectMany: false,
@@ -142,8 +169,11 @@ export function openRequestEditor(
           cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
           scriptsEnabled: vscode.workspace.isTrusted,
           history: vscode.workspace.getConfiguration("x360").get<boolean>("history") !== false,
+          contractPath: vscode.workspace.getConfiguration("x360").get<string>("contract") || undefined,
+          http: clientCertOptions(),
         });
         lastResult = summary.results[0];
+        if (lastResult?.filePath) publishContractDiagnostics(contractDiagnostics, lastResult.filePath, lastResult.assertions || []);
         panel.webview.postMessage({ type: "result", result: lastResult });
       } catch (err) {
         panel.webview.postMessage({

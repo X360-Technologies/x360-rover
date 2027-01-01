@@ -42,13 +42,6 @@ export function registerHttpSupport(context: vscode.ExtensionContext): void {
       const results = name ? summary.results.filter((item) => item.name === name) : summary.results;
       showRunResults("X360 Rover HTTP", results, results.filter((item) => item.passed).length, results.filter((item) => !item.passed).length);
     }),
-    vscode.commands.registerCommand("x360.startMock", async () => {
-      if (!vscode.workspace.isTrusted) {
-        vscode.window.showWarningMessage("Trust this workspace to start a mock server.");
-        return;
-      }
-      vscode.window.showInformationMessage("Start a mock from the CLI: x360-rover mock <collection|openapi> --port 4010. It binds to 127.0.0.1 unless you pass --host.");
-    }),
   );
   void fs;
 }

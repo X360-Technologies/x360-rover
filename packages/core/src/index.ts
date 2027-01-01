@@ -66,6 +66,8 @@ export {
 export { importBruno, parseBru, bruToRequest } from "./import/bruno.js";
 export { importPostmanCollection, importPostmanEnvironment } from "./import/postman.js";
 export { importOpenApi } from "./import/openapi.js";
+export { importInsomnia } from "./import/insomnia.js";
+export { negotiateToken, setKerberosLoader, resetKerberosLoader } from "./http/negotiate.js";
 export { requestFromCurl } from "./import/curl.js";
 export { toCurl } from "./snippet/curl.js";
 export { loadIterationData, parseCsv } from "./data/iterations.js";
@@ -85,6 +87,7 @@ export { runProtocol } from "./protocol/session.js";
 export { parseHttpFile, httpFileToRequests, requestsToHttpFile } from "./httpfile/parse.js";
 export { runHttpFile } from "./httpfile/run.js";
 export { startMockServer, routesFromCollection, routesFromOpenApi } from "./mock/server.js";
+export type { MockHandle, MockRoute } from "./mock/server.js";
 export { validateExchange, coverageReport } from "./contract/validate.js";
 export { signJwt, decodeJwtPayload } from "./http/jwt-sign.js";
 export { inspectGrpc } from "./protocol/grpc.js";

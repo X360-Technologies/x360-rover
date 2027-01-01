@@ -4,6 +4,7 @@ import * as path from "node:path";
 import {
   findCollections,
   importBruno,
+  importInsomnia,
   importOpenApi,
   importPostmanCollection,
   loadCollection,
@@ -17,6 +18,7 @@ import { EnvironmentTreeProvider, type EnvNode } from "./env-tree.js";
 import { openCompareView, openEnvironmentEditor } from "./environment-editor.js";
 import { secretKey } from "./secrets.js";
 import { registerHttpSupport } from "./http-support.js";
+import { MockTreeProvider, registerMocks } from "./mocks.js";
 import {
   createEnvironment,
   deleteEnvironment,
@@ -24,7 +26,7 @@ import {
   readEnvironment,
   renameEnvironment,
 } from "@x360ai/rover-core";
-import { findCollectionRoot, openRequestEditor, showRunResults } from "./editor.js";
+import { findCollectionRoot, openRequestEditor, setContractDiagnostics, showRunResults } from "./editor.js";
 import { registerCopilotIntegration } from "./copilot.js";
 import { PRODUCT_NAME } from "./product.js";
 import { registerVariableDiagnostics } from "./diagnostics.js";
@@ -45,8 +47,12 @@ export function activate(context: vscode.ExtensionContext): void {
   envTree.refresh();
   vscode.window.registerTreeDataProvider("x360.environments", envTree);
   registerCopilotIntegration(context);
-  registerVariableDiagnostics(context, () => currentEnv);
+  const diagnostics = registerVariableDiagnostics(context, () => currentEnv);
+  setContractDiagnostics(diagnostics);
   registerHttpSupport(context);
+  const mockTree = new MockTreeProvider();
+  vscode.window.registerTreeDataProvider("x360.mocks", mockTree);
+  registerMocks(context, mockTree);
   output = vscode.window.createOutputChannel("X360 Rover");
   context.subscriptions.push(output);
   output.appendLine("X360 Rover is ready.");
@@ -315,6 +321,22 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("x360.openWalkthrough", () =>
       vscode.commands.executeCommand("workbench.action.openWalkthrough", "x360aitech.x360-rover#x360.welcome", false),
     ),
+    vscode.commands.registerCommand("x360.pickClientCert", async () => {
+      const picked = await vscode.window.showOpenDialog({
+        canSelectMany: false,
+        filters: { Certificate: ["pfx", "p12"] },
+        openLabel: "Use certificate",
+      });
+      if (!picked?.[0]) return;
+      await vscode.workspace.getConfiguration("x360").update("clientCert", picked[0].fsPath, vscode.ConfigurationTarget.Workspace);
+      const passphrase = await vscode.window.showInputBox({
+        title: "Certificate passphrase",
+        password: true,
+        prompt: "Used for this session only. You can also set X360_CLIENT_CERT_PASSPHRASE.",
+      });
+      if (passphrase) process.env.X360_CLIENT_CERT_PASSPHRASE = passphrase;
+      vscode.window.showInformationMessage("Client certificate selected. The passphrase is not written to YAML.");
+    }),
     vscode.commands.registerCommand("x360.storeSecret", async () => {
       const name = await vscode.window.showInputBox({ title: "Secret name", prompt: "Name only. The value is stored in the editor secret store." });
       if (!name) return;
@@ -476,7 +498,7 @@ async function newRequest(node: TreeNode | undefined, refresh: () => void): Prom
 }
 
 async function importCollection(refresh: () => void): Promise<void> {
-  const format = await vscode.window.showQuickPick(["bruno", "postman", "openapi"], {
+  const format = await vscode.window.showQuickPick(["bruno", "postman", "insomnia", "openapi"], {
     title: `Import into ${PRODUCT_NAME}`,
   });
   if (!format) return;
@@ -496,6 +518,7 @@ async function importCollection(refresh: () => void): Promise<void> {
   const out = dest[0].fsPath;
   if (format === "bruno") importBruno(src, out);
   else if (format === "postman") importPostmanCollection(src, out);
+  else if (format === "insomnia") importInsomnia(src, out);
   else importOpenApi(src, out);
   refresh();
   vscode.window.showInformationMessage(`Imported ${format} collection.`);

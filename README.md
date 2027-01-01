@@ -63,6 +63,24 @@ Ask Copilot opens chat with a redacted prompt. In VS Code it uses `workbench.act
 
 ![Auth tab in the high contrast theme](packages/vscode/media/screenshots/auth-hc.png)
 
+![HTTP file highlighting in the dark theme](packages/vscode/media/screenshots/http-dark.png)
+
+![HTTP file highlighting in the light theme](packages/vscode/media/screenshots/http-light.png)
+
+![HTTP file highlighting in the high contrast theme](packages/vscode/media/screenshots/http-hc.png)
+
+![Mock request log in the dark theme](packages/vscode/media/screenshots/mocks-dark.png)
+
+![Mock request log in the light theme](packages/vscode/media/screenshots/mocks-light.png)
+
+![Mock request log in the high contrast theme](packages/vscode/media/screenshots/mocks-hc.png)
+
+![Contract diagnostics in the dark theme](packages/vscode/media/screenshots/contract-dark.png)
+
+![Contract diagnostics in the light theme](packages/vscode/media/screenshots/contract-light.png)
+
+![Contract diagnostics in the high contrast theme](packages/vscode/media/screenshots/contract-hc.png)
+
 ## Cursor, Windsurf, and VSCodium
 
 Cursor installs extensions from Open VSX and can also install a `.vsix` directly.

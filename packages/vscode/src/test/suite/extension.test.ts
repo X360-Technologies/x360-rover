@@ -89,6 +89,10 @@ suite("X360 Rover extension", () => {
       "x360.debugEnvironment",
       "x360.debugTrust",
       "x360.debugChatRoute",
+      "x360.startMock",
+      "x360.stopMock",
+      "x360.showMockLog",
+      "x360.pickClientCert",
     ]) {
       assert.ok(commands.includes(command), `missing command ${command}`);
     }

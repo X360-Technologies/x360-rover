@@ -1,4 +1,4 @@
-import { getQuickJS, shouldInterruptAfterDeadline, type QuickJSContext, type QuickJSHandle } from "quickjs-emscripten";
+import { getQuickJS, newAsyncContext, shouldInterruptAfterDeadline, type QuickJSAsyncContext, type QuickJSContext, type QuickJSHandle } from "quickjs-emscripten";
 import type { AssertionResult, HttpResponseData, RequestConfig } from "../types.js";
 import { RoverError } from "../errors.js";
 
@@ -28,6 +28,11 @@ export interface ScriptRuntime {
   vars: Record<string, string>;
   logs: string[];
   tests: AssertionResult[];
+  sendRequest?: (request: { url: string; method?: string; headers?: Record<string, string>; body?: string }) => Promise<{
+    status: number;
+    headers: Record<string, string>;
+    body: string;
+  }>;
 }
 
 export interface ScriptOptions {
@@ -101,22 +106,37 @@ export async function runScript(code: string, runtime: ScriptRuntime, timeoutOrO
     throw new RoverError("X360_SCRIPT", "Script error: filesystem and network access stay disabled unless a future explicit host grant is added");
   }
   const timeoutMs = options.timeoutMs ?? 5000;
-  const QuickJS = await loadQuickJS();
-  const vm = QuickJS.newContext();
+  const useBridge = Boolean(runtime.sendRequest);
+  const QuickJS = useBridge ? undefined : await loadQuickJS();
+  const vm: QuickJSContext | QuickJSAsyncContext = useBridge ? await newAsyncContext() : QuickJS!.newContext();
   const handles: QuickJSHandle[] = [];
+  let sendCount = 0;
   try {
     vm.runtime.setMemoryLimit(options.memoryLimitBytes ?? 8 * 1024 * 1024);
     vm.runtime.setMaxStackSize(512 * 1024);
     vm.runtime.setInterruptHandler(shouldInterruptAfterDeadline(Date.now() + timeoutMs));
     bindHost(vm, runtime, handles);
-    const prelude = vm.evalCode(PRELUDE);
+    if (useBridge) {
+      const asyncVm = vm as QuickJSAsyncContext;
+      const send = asyncVm.newAsyncifiedFunction("__sendRequest", async (handle) => {
+        sendCount += 1;
+        if (sendCount > 10) throw new Error("pm.sendRequest limit reached");
+        const spec = JSON.parse(String(asyncVm.dump(handle))) as { url: string; method?: string; headers?: Record<string, string>; body?: string };
+        runtime.logs.push(`pm.sendRequest ${spec.method || "GET"} ${spec.url}`);
+        const response = await runtime.sendRequest!(spec);
+        return asyncVm.newString(JSON.stringify(response));
+      });
+      asyncVm.setProp(asyncVm.global, "__sendRequest", send);
+      handles.push(send);
+    }
+    const prelude = useBridge ? await (vm as QuickJSAsyncContext).evalCodeAsync(PRELUDE) : vm.evalCode(PRELUDE);
     if (prelude.error) {
       const dumped = vm.dump(prelude.error);
       prelude.error.dispose();
       throw new RoverError("X360_SCRIPT", `Script error: ${formatDump(dumped)}`);
     }
     prelude.value.dispose();
-    const result = vm.evalCode(code, "x360-script.js");
+    const result = useBridge ? await (vm as QuickJSAsyncContext).evalCodeAsync(code, "x360-script.js") : vm.evalCode(code, "x360-script.js");
     if (result.error) {
       const dumped = vm.dump(result.error);
       result.error.dispose();
@@ -284,7 +304,29 @@ const pm = {
   },
   test: (name, fn) => test(name, fn),
   expect: (actual) => expect(actual),
-  sendRequest: () => { console.warn("pm.sendRequest is not available: scripts cannot open the network."); },
+  sendRequest: (input, callback) => {
+    if (typeof __sendRequest !== "function") {
+      console.warn("pm.sendRequest is not available: scripts cannot open the network.");
+      if (typeof callback === "function") callback(new Error("pm.sendRequest is unavailable"));
+      return undefined;
+    }
+    const spec = typeof input === "string" ? { url: input, method: "GET" } : {
+      url: input.url,
+      method: input.method || "GET",
+      headers: input.header || input.headers || {},
+      body: typeof input.body === "string" ? input.body : (input.body && input.body.raw) || "",
+    };
+    const raw = JSON.parse(__sendRequest(JSON.stringify(spec)));
+    const response = {
+      code: raw.status,
+      status: raw.status,
+      headers: raw.headers,
+      text: () => raw.body,
+      json: () => JSON.parse(raw.body || "null"),
+    };
+    if (typeof callback === "function") callback(null, response);
+    return response;
+  },
   info: { eventName: res ? "test" : "prerequest", requestName: "", iteration: 0, iterationCount: 1 },
   cookies: { get: () => undefined, has: () => false },
 };

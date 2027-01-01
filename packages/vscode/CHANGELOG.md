@@ -6,6 +6,7 @@
 - Auth tab lists the 1.2 authentication types.
 - Mock server command points at `x360-rover mock`.
 - Restricted Mode blocks `.http` runs and mock servers. Assistant tools confirm before sending requests or writing files.
+- `.http` highlighting, Mocks view, client certificate picker, and contract diagnostics with Ask Copilot to fix.
 
 ## 1.1.0
 

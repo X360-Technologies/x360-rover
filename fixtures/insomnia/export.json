@@ -1,0 +1,17 @@
+{
+  "__export_format": 4,
+  "resources": [
+    { "_id": "wrk_1", "_type": "workspace", "name": "Insomnia fixture" },
+    { "_id": "env_1", "_type": "environment", "name": "local", "data": { "baseUrl": "http://127.0.0.1" } },
+    {
+      "_id": "req_1",
+      "_type": "request",
+      "parentId": "wrk_1",
+      "name": "Get pet",
+      "method": "GET",
+      "url": "{{ baseUrl }}/pet/1",
+      "headers": [{ "name": "Accept", "value": "application/json" }],
+      "authentication": { "type": "bearer", "token": "{{token}}" }
+    }
+  ]
+}
