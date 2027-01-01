@@ -264,6 +264,8 @@ async function executeRequest(
             prepared.headers,
             collection.rootDir,
             options.signal || options.http?.signal,
+            options.timeoutMs || data.request.timeoutMs,
+            mergeTls(options.http?.tls, data.request.tls),
           );
     runtime.res = createResponseFacade(response);
 

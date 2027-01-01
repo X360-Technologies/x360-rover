@@ -494,7 +494,8 @@ function signEdgeGrid(auth: AuthConfig, headers: Record<string, string>, url: UR
   const accessToken = interpolate(edge.accessToken, ctx);
   const authHeader = `EG1-HMAC-SHA256 client_token=${clientToken};access_token=${accessToken};timestamp=${timestamp};nonce=${nonce};`;
   const bodyHash = request.body ? protocolSha256Base64(request.body) : "";
-  const data = `${(request.method || "GET").toUpperCase()}\thttps\t${url.host}\t${url.pathname}${url.search}\t\t${bodyHash}\t${authHeader}`;
+  const scheme = url.protocol.replace(":", "") || "https";
+  const data = `${(request.method || "GET").toUpperCase()}\t${scheme}\t${url.host}\t${url.pathname}${url.search}\t\t${bodyHash}\t${authHeader}`;
   const signingKey = protocolHmacBase64("sha256", interpolate(edge.clientSecret, ctx), timestamp);
   const signature = protocolHmacBase64("sha256", signingKey, data);
   return `${authHeader}signature=${signature}`;

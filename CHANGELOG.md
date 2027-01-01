@@ -6,6 +6,12 @@
 - `.http` request lines keep spaces in the URL and ignore a trailing HTTP version.
 - A header value outside Latin-1 now fails with a clear error instead of a ByteString exception.
 - Swagger 2 imports keep path parameter defaults, send body and form parameters, and map the implicit OAuth flow to a bearer token.
+- Postman v2 collections import string headers, object-shaped auth, URLs without `raw`, and duplicate request names.
+- Insomnia v5 YAML collections import, and duplicate Insomnia request names are uniquified.
+- Bruno `collection.bru` becomes collection headers instead of a request with an empty URL.
+- YAML values that contain `</...>` are no longer rejected as custom tags.
+- Script variables can hold objects and arrays, and `expect(...).to.be.eql` works in imported Bruno tests.
+- gRPC calls support `grpcs://` TLS and request deadlines. EdgeGrid signatures use the request scheme.
 
 ## 1.2.0
 

@@ -259,17 +259,17 @@ const res = __res ? {
   getStatusText: () => __res.statusText,
   getHeader: (name) => __res.headers[String(name).toLowerCase()] ?? __res.headers[name],
   getHeaders: () => __res.headers,
-  getBody: () => __res.body,
+  getBody: () => { if (typeof __res.body === "string") { try { return JSON.parse(__res.body); } catch { return __res.body; } } return __res.body; },
   getResponseTime: () => __res.timeMs,
 } : undefined;
 const vars = new Proxy({}, {
   get: (_t, key) => __getVar(String(key)),
-  set: (_t, key, value) => { __setVar(String(key), value == null ? "" : String(value)); return true; },
+  set: (_t, key, value) => { __setVar(String(key), encodeVar(value)); return true; },
 });
 const x360 = {
-  setVar: (name, value) => __setVar(String(name), value == null ? "" : String(value)),
-  getVar: (name) => __getVar(String(name)),
-  setEnvVar: (name, value) => __setVar(String(name), value == null ? "" : String(value)),
+  setVar: (name, value) => __setVar(String(name), encodeVar(value)),
+  getVar: (name) => decodeVar(__getVar(String(name))),
+  setEnvVar: (name, value) => __setVar(String(name), encodeVar(value)),
   getEnvVar: (name) => __getVar(String(name)),
   interpolate: (value) => String(value),
 };
@@ -338,6 +338,17 @@ const client = {
   assert: (condition, message) => { if (!condition) throw new Error(message || "assertion failed"); },
   global: variableBag(),
 };
+function encodeVar(value) {
+  if (value == null) return value === null ? "null" : "";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+function decodeVar(value) {
+  if (typeof value !== "string") return value;
+  if (value === "null") return null;
+  if (value.startsWith("{") || value.startsWith("[")) { try { return JSON.parse(value); } catch { return value; } }
+  return value;
+}
 function unsupported(name) { console.warn(name + " is not supported in X360 Rover scripts."); }
 function format(value) { try { return JSON.stringify(value); } catch { return String(value); } }
 function expect(actual) {
@@ -356,6 +367,8 @@ function expect(actual) {
           const actualType = Array.isArray(actual) ? "array" : typeof actual;
           if (actualType !== type) throw new Error("expected " + format(actual) + " to be a " + type);
         },
+        equal(expected) { if (actual !== expected) throw new Error("expected " + format(actual) + " to equal " + format(expected)); },
+        eql(expected) { if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error("expected " + format(actual) + " to deeply equal " + format(expected)); },
       },
     },
     have: {

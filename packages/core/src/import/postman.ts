@@ -19,8 +19,8 @@ interface PostmanItem {
 
 interface PostmanRequest {
   method?: string;
-  url?: string | { raw?: string; query?: Array<{ key: string; value?: string; disabled?: boolean }> };
-  header?: Array<{ key: string; value?: string; disabled?: boolean }>;
+  url?: string | { raw?: string; protocol?: string; host?: string | string[]; port?: string; path?: string | string[]; query?: Array<{ key: string; value?: string; disabled?: boolean }> };
+  header?: Array<{ key: string; value?: string; disabled?: boolean }> | string;
   body?: {
     mode?: string;
     raw?: string;
@@ -33,15 +33,15 @@ interface PostmanRequest {
 
 interface PostmanAuth {
   type?: string;
-  bearer?: Array<{ key: string; value?: string }>;
-  basic?: Array<{ key: string; value?: string }>;
-  apikey?: Array<{ key: string; value?: string }>;
-  digest?: Array<{ key: string; value?: string }>;
-  oauth1?: Array<{ key: string; value?: string }>;
-  oauth2?: Array<{ key: string; value?: string }>;
-  awsv4?: Array<{ key: string; value?: string }>;
-  ntlm?: Array<{ key: string; value?: string }>;
-  hawk?: Array<{ key: string; value?: string }>;
+  bearer?: Array<{ key: string; value?: string }> | Record<string, string>;
+  basic?: Array<{ key: string; value?: string }> | Record<string, string>;
+  apikey?: Array<{ key: string; value?: string }> | Record<string, string>;
+  digest?: Array<{ key: string; value?: string }> | Record<string, string>;
+  oauth1?: Array<{ key: string; value?: string }> | Record<string, string>;
+  oauth2?: Array<{ key: string; value?: string }> | Record<string, string>;
+  awsv4?: Array<{ key: string; value?: string }> | Record<string, string>;
+  ntlm?: Array<{ key: string; value?: string }> | Record<string, string>;
+  hawk?: Array<{ key: string; value?: string }> | Record<string, string>;
 }
 
 interface PostmanEnvironment {
@@ -85,6 +85,7 @@ export function importPostmanEnvironment(filePath: string, destDir: string): voi
 
 function writeItems(items: PostmanItem[], dir: string, seqStart: number): number {
   let seq = seqStart;
+  const used = new Set<string>();
   for (const item of items) {
     if (item.item) {
       const folder = path.join(dir, sanitize(item.name || "folder"));
@@ -94,8 +95,9 @@ function writeItems(items: PostmanItem[], dir: string, seqStart: number): number
     }
     if (!item.request) continue;
     const req = typeof item.request === "string" ? { method: "GET", url: item.request } : item.request;
-    const file = path.join(dir, `${String(seq).padStart(2, "0")}-${sanitize(item.name || "request")}.x360.yaml`);
-    saveRequest(file, toRequestFile(item.name || "request", seq, req, item.event));
+    const unique = uniqueName(used, item.name || "request");
+    const file = path.join(dir, `${String(seq).padStart(2, "0")}-${sanitize(unique)}.x360.yaml`);
+    saveRequest(file, toRequestFile(unique, seq, req, item.event));
     seq += 1;
   }
   return seq;
@@ -107,7 +109,7 @@ function toRequestFile(
   req: PostmanRequest,
   events?: PostmanItem["event"],
 ): RequestFile {
-  const urlRaw = typeof req.url === "string" ? req.url : req.url?.raw || "";
+  const urlRaw = typeof req.url === "string" ? req.url : req.url?.raw || postmanUrl(req.url);
   const params: KeyValue[] =
     typeof req.url === "object"
       ? (req.url.query || []).map((q) => ({
@@ -116,11 +118,7 @@ function toRequestFile(
           enabled: !q.disabled,
         }))
       : [];
-  const headers: KeyValue[] = (req.header || []).map((h) => ({
-    name: h.key,
-    value: h.value || "",
-    enabled: !h.disabled,
-  }));
+  const headers: KeyValue[] = parseHeaders(req.header);
 
   const request: RequestFile = {
     kind: "request",
@@ -140,6 +138,42 @@ function toRequestFile(
   const post = scriptFromEvents(events, "test");
   if (pre || post) request.scripts = { pre, post };
   return request;
+}
+
+function postmanUrl(url?: { protocol?: string; host?: string | string[]; port?: string; path?: string | string[] }): string {
+  if (!url?.host) return "";
+  const host = Array.isArray(url.host) ? url.host.join(".") : url.host;
+  const path = Array.isArray(url.path) ? url.path.join("/") : url.path || "";
+  const port = url.port ? `:${url.port}` : "";
+  return `${url.protocol || "https"}://${host}${port}/${path}`.replace(/\/$/, path ? "" : "/");
+}
+
+function uniqueName(used: Set<string>, name: string): string {
+  if (!used.has(name)) {
+    used.add(name);
+    return name;
+  }
+  let n = 2;
+  while (used.has(`${name} ${n}`)) n += 1;
+  const unique = `${name} ${n}`;
+  used.add(unique);
+  return unique;
+}
+
+function parseHeaders(header: PostmanRequest["header"]): KeyValue[] {
+  if (!header) return [];
+  if (typeof header === "string") {
+    return header.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+      const idx = line.indexOf(":");
+      if (idx < 0) return { name: line, value: "", enabled: true };
+      return { name: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim(), enabled: true };
+    });
+  }
+  return header.map((h) => ({
+    name: h.key,
+    value: h.value || "",
+    enabled: !h.disabled,
+  }));
 }
 
 function convertBody(body: PostmanRequest["body"]): RequestFile["request"]["body"] {
@@ -182,9 +216,14 @@ function convertBody(body: PostmanRequest["body"]): RequestFile["request"]["body
 
 function convertAuth(auth?: PostmanAuth): AuthConfig | undefined {
   if (!auth || !auth.type || auth.type === "noauth") return { type: "none" };
-  const kv = (arr?: Array<{ key: string; value?: string }>) => {
+  const kv = (arr?: Array<{ key: string; value?: string }> | Record<string, string>) => {
     const out: Record<string, string> = {};
-    for (const i of arr || []) out[i.key] = i.value || "";
+    if (!arr) return out;
+    if (Array.isArray(arr)) {
+      for (const i of arr) out[i.key] = i.value || "";
+      return out;
+    }
+    for (const [key, value] of Object.entries(arr)) out[key] = value || "";
     return out;
   };
   if (auth.type === "bearer") return { type: "bearer", token: kv(auth.bearer).token };

@@ -1,7 +1,8 @@
 import path from "node:path";
 import * as grpc from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
-import type { HttpResponseData, RequestConfig } from "../types.js";
+import fs from "node:fs";
+import type { HttpResponseData, RequestConfig, TlsOptions } from "../types.js";
 import { RoverError } from "../errors.js";
 import { safeJoin } from "../security/paths.js";
 import { protocolResponse } from "./session.js";
@@ -26,30 +27,34 @@ export async function runGrpc(
   started: number,
   signal?: AbortSignal,
   headers: Record<string, string> = {},
+  timeoutMs?: number,
+  tls?: TlsOptions,
 ): Promise<HttpResponseData> {
   const grpcConfig = request.grpc;
   if (!grpcConfig?.service || !grpcConfig.method) {
     throw new RoverError("X360_CONFIG", "gRPC requests need grpc.service and grpc.method");
   }
   const target = grpcTarget(url).replace(/^\/\//, "");
-  const client = await createClient(grpcConfig, collectionDir, target);
+  const secure = /^grpcs:\/\//i.test(url) || /^https:\/\//i.test(url);
+  const client = await createClient(grpcConfig, collectionDir, target, secure, tls || request.tls);
   const payloads = readPayloads(grpcConfig);
   const streaming = grpcConfig.streaming || "unary";
+  const deadlineMs = timeoutMs || request.timeoutMs;
 
   try {
     if (streaming === "server") {
-      const messages = await callServerStream(client, grpcConfig.method, payloads[0] ?? {}, signal, headers);
+      const messages = await callServerStream(client, grpcConfig.method, payloads[0] ?? {}, signal, headers, deadlineMs);
       return protocolResponse(200, { messages }, started, url);
     }
     if (streaming === "client") {
-      const message = await callClientStream(client, grpcConfig.method, payloads, signal, headers);
+      const message = await callClientStream(client, grpcConfig.method, payloads, signal, headers, deadlineMs);
       return protocolResponse(200, message, started, url);
     }
     if (streaming === "bidi") {
-      const messages = await callBidi(client, grpcConfig.method, payloads, signal, headers);
+      const messages = await callBidi(client, grpcConfig.method, payloads, signal, headers, deadlineMs);
       return protocolResponse(200, { messages }, started, url);
     }
-    const message = await callUnary(client, grpcConfig.method, payloads[0] ?? {}, signal, headers);
+    const message = await callUnary(client, grpcConfig.method, payloads[0] ?? {}, signal, headers, deadlineMs);
     return protocolResponse(200, message, started, url);
   } finally {
     client.close();
@@ -69,7 +74,7 @@ export async function inspectGrpc(options: {
 }
 
 function grpcTarget(url: string): string {
-  return url.replace(/^grpc:\/\//i, "").replace(/^https?:\/\//i, "");
+  return url.replace(/^grpcs?:\/\//i, "").replace(/^https?:\/\//i, "");
 }
 
 function resolveProto(collectionDir: string, protoPath: string): string {
@@ -95,6 +100,8 @@ async function createClient(
   config: NonNullable<RequestConfig["grpc"]>,
   collectionDir: string,
   target: string,
+  secure = false,
+  tls?: TlsOptions,
 ): Promise<grpc.Client & Record<string, Function>> {
   if (!config.protoPath && !config.useReflection) {
     throw new RoverError("X360_CONFIG", "gRPC needs grpc.protoPath or grpc.useReflection");
@@ -112,13 +119,21 @@ async function createClient(
     loaded = grpc.loadPackageDefinition(definition) as Record<string, unknown>;
   } else {
     const { GrpcReflection } = await import("grpc-js-reflection-client");
-    const reflection = new GrpcReflection(target, grpc.credentials.createInsecure());
+    const reflection = new GrpcReflection(target, channelCredentials(secure, tls));
     const descriptor = await reflection.getDescriptorBySymbol(config.service);
     loaded = descriptor.getPackageObject(options) as Record<string, unknown>;
   }
   const Service = findService(loaded, config.service);
   if (!Service) throw new RoverError("X360_CONFIG", `gRPC service ${config.service} was not found`);
-  return new Service(target, grpc.credentials.createInsecure()) as grpc.Client & Record<string, Function>;
+  return new Service(target, channelCredentials(secure, tls)) as grpc.Client & Record<string, Function>;
+}
+
+function channelCredentials(secure: boolean, tls?: TlsOptions): grpc.ChannelCredentials {
+  if (!secure || tls?.insecure) return grpc.credentials.createInsecure();
+  const root = tls?.caFile ? fs.readFileSync(tls.caFile) : null;
+  const key = tls?.keyFile ? fs.readFileSync(tls.keyFile) : null;
+  const cert = tls?.certFile ? fs.readFileSync(tls.certFile) : null;
+  return grpc.credentials.createSsl(root, key, cert);
 }
 
 function findService(loaded: Record<string, unknown>, name: string): grpc.ServiceClientConstructor | undefined {
@@ -137,10 +152,11 @@ function callUnary(
   payload: unknown,
   signal?: AbortSignal,
   headers: Record<string, string> = {},
+  timeoutMs?: number,
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const call = invoke(client, method);
-    const rpc = call(payload, metadataOf(headers), (err: grpc.ServiceError | null, response: unknown) => {
+    const rpc = call(payload, metadataOf(headers), callOptions(timeoutMs), (err: grpc.ServiceError | null, response: unknown) => {
       if (err) reject(new RoverError("X360_NETWORK", `gRPC ${method} failed: ${err.message}`));
       else resolve(response);
     });
@@ -154,9 +170,10 @@ function callServerStream(
   payload: unknown,
   signal?: AbortSignal,
   headers: Record<string, string> = {},
+  timeoutMs?: number,
 ): Promise<unknown[]> {
   return new Promise((resolve, reject) => {
-    const stream = invoke(client, method)(payload, metadataOf(headers)) as grpc.ClientReadableStream<unknown>;
+    const stream = invoke(client, method)(payload, metadataOf(headers), callOptions(timeoutMs)) as grpc.ClientReadableStream<unknown>;
     const messages: unknown[] = [];
     signal?.addEventListener("abort", () => stream.cancel(), { once: true });
     stream.on("data", (message) => messages.push(message));
@@ -171,9 +188,10 @@ function callClientStream(
   payloads: unknown[],
   signal?: AbortSignal,
   headers: Record<string, string> = {},
+  timeoutMs?: number,
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    const stream = invoke(client, method)(metadataOf(headers), (err: grpc.ServiceError | null, response: unknown) => {
+    const stream = invoke(client, method)(metadataOf(headers), callOptions(timeoutMs), (err: grpc.ServiceError | null, response: unknown) => {
       if (err) reject(new RoverError("X360_NETWORK", `gRPC ${method} failed: ${err.message}`));
       else resolve(response);
     }) as grpc.ClientWritableStream<unknown>;
@@ -189,9 +207,10 @@ function callBidi(
   payloads: unknown[],
   signal?: AbortSignal,
   headers: Record<string, string> = {},
+  timeoutMs?: number,
 ): Promise<unknown[]> {
   return new Promise((resolve, reject) => {
-    const stream = invoke(client, method)(metadataOf(headers)) as grpc.ClientDuplexStream<unknown, unknown>;
+    const stream = invoke(client, method)(metadataOf(headers), callOptions(timeoutMs)) as grpc.ClientDuplexStream<unknown, unknown>;
     const messages: unknown[] = [];
     signal?.addEventListener("abort", () => stream.cancel(), { once: true });
     stream.on("data", (message) => messages.push(message));
@@ -200,6 +219,10 @@ function callBidi(
     for (const payload of payloads) stream.write(payload);
     stream.end();
   });
+}
+
+function callOptions(timeoutMs?: number): grpc.CallOptions {
+  return timeoutMs ? { deadline: new Date(Date.now() + timeoutMs) } : {};
 }
 
 function metadataOf(headers: Record<string, string>): grpc.Metadata {

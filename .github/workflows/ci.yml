@@ -67,8 +67,55 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xvfb
           xvfb-run -a npm run test:vscode
+      - name: Validate JUnit report
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 20
+        run: |
+          node packages/cli/dist/cli.js run examples/jsonplaceholder --env local --reporter junit --out reports --no-history
+          xmllint --noout --schema schemas/junit.xsd reports/x360-junit.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: matrix.os == 'ubuntu-latest' && matrix.node == 20
         with:
           name: reports
           path: reports
+
+  license:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+      - uses: actions/setup-node@ebcb37d84df9ac7f6d8499870d7b519060d3c7f1
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @x360ai/rover-core && npm run build -w @x360ai/rover
+      - name: Licensed CI mode
+        env:
+          X360_LICENSE_KEY: ${{ secrets.X360_LICENSE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${X360_LICENSE_KEY}" ]; then
+            echo "X360_LICENSE_KEY is unavailable on this run."
+            exit 0
+          fi
+          CI=true node packages/cli/dist/cli.js license --license "$X360_LICENSE_KEY" | tee /tmp/license.json
+          grep -q '"ok": true' /tmp/license.json
+          tampered="${X360_LICENSE_KEY}x"
+          if CI=true node packages/cli/dist/cli.js run examples/jsonplaceholder --env local --license "$tampered" --no-history; then
+            echo "tampered license was accepted"
+            exit 1
+          fi
+          kid=$(node -e 'const t=process.env.X360_LICENSE_KEY.trim().split("."); if (t[1]==="v2") { t[2]="wrong-kid"; console.log(t.join(".")); } else { console.log("x360lic.v2.wrong-kid."+t[2]+"."+t[3]); }')
+          if CI=true node packages/cli/dist/cli.js run examples/jsonplaceholder --env local --license "$kid" --no-history; then
+            echo "wrong kid was accepted"
+            exit 1
+          fi
+          npm exec -w @x360ai/rover -- vitest run test/license.test.ts
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+      - run: docker build -t x360ai/rover .
+      - run: docker run --rm x360ai/rover --version | grep 1.2.1
+      - run: docker run --rm -v "$PWD/examples/jsonplaceholder:/work" x360ai/rover run /work --env local --reporter junit --out /work/reports --no-history
+

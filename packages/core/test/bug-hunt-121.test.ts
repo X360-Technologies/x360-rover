@@ -5,8 +5,13 @@ import os from "node:os";
 import path from "node:path";
 import { validateExchange } from "../src/contract/validate.js";
 import { importOpenApi } from "../src/import/openapi.js";
+import { importPostmanCollection } from "../src/import/postman.js";
+import { importInsomnia } from "../src/import/insomnia.js";
 import { loadCollection } from "../src/format/yaml.js";
 import { parseHttpFile } from "../src/httpfile/parse.js";
+import { parseYamlSafe } from "../src/security/yaml-safe.js";
+import { interpolate } from "../src/vars/resolve.js";
+import { importBruno } from "../src/import/bruno.js";
 import { prepareRequest } from "../src/http/execute.js";
 import { sendPrepared } from "../src/http/client.js";
 
@@ -123,5 +128,52 @@ describe("1.2.1 bug hunt regressions", () => {
     expect(created?.data.request.body?.type).toBe("json");
     const status = loaded.requests.find((item) => item.data.request.url.includes("findByStatus"));
     expect(status?.data.request.params?.[0]?.value).toBe("available");
+  });
+
+  it("imports Postman v2 string headers, object auth, and URLs without raw", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pm-v2-"));
+    const spec = path.join(dir, "collection.json");
+    fs.writeFileSync(spec, JSON.stringify({
+      info: { name: "v2" },
+      item: [
+        { name: "same", request: "https://example.test/a" },
+        { name: "same", request: { method: "POST", url: "https://example.test/b", header: "X-Test: yes" } },
+        { name: "auth", request: { url: { protocol: "https", host: "example.test", path: ["v1", "x"] }, auth: { type: "basic", basic: { username: "ada", password: "pw" } } } },
+      ],
+    }));
+    const dest = path.join(dir, "out");
+    importPostmanCollection(spec, dest);
+    const loaded = loadCollection(dest);
+    expect(loaded.requests.map((item) => item.data.name).sort()).toEqual(["auth", "same", "same 2"]);
+    const posted = loaded.requests.find((item) => item.data.request.method === "POST");
+    expect(posted?.data.request.headers?.[0]).toMatchObject({ name: "X-Test", value: "yes" });
+    const auth = loaded.requests.find((item) => item.data.name === "auth");
+    expect(auth?.data.request.url).toContain("example.test");
+    expect(auth?.data.request.auth).toMatchObject({ type: "basic", username: "ada" });
+  });
+
+  it("imports an Insomnia v5 YAML collection and uniquifies duplicate names", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ins-v5-"));
+    const spec = path.join(dir, "collection.yaml");
+    fs.writeFileSync(spec, "type: collection.insomnia.rest/5.0\nname: Flights\ncollection:\n  - name: List\n    method: GET\n    url: https://example.test/flights\n  - name: List\n    method: GET\n    url: https://example.test/flights?page=2\n");
+    const dest = path.join(dir, "out");
+    importInsomnia(spec, dest);
+    const loaded = loadCollection(dest);
+    expect(loaded.requests.map((item) => item.data.name)).toEqual(["List", "List 2"]);
+  });
+
+  it("loads imported scripts that contain HTML closing tags", () => {
+    const parsed = parseYamlSafe<{ body: string }>("body: 'Hello Bruno!</h2>'\n", "cheerio.yaml");
+    expect(parsed.body).toContain("</h2>");
+    expect(() => parseYamlSafe("value: !<tag:example.com,2000:foo> bar\n", "tag.yaml")).toThrow(/tags/);
+  });
+
+  it("interpolates object paths and array indexes stored by scripts", () => {
+    const ctx = {
+      vars: { arr: "[1,2,3]", obj: "{\"foo\":{\"bar\":1},\"nil\":null}" },
+      secrets: { names: new Set<string>(), values: {} },
+      processEnv: {},
+    };
+    expect(interpolate("{{arr[1]}} {{obj.foo.bar}} {{obj.nil}} {{obj.missing}}", ctx)).toBe("2 1 null {{obj.missing}}");
   });
 });

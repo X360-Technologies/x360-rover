@@ -44,6 +44,12 @@ function hasDisallowedYamlTag(text: string): boolean {
   while (from < text.length) {
     const start = text.indexOf("!<", from);
     if (start < 0) return false;
+    const before = text.slice(0, start).trimEnd();
+    const lead = before.at(-1);
+    if (lead && lead !== ":" && lead !== "-" && lead !== "[" && lead !== "," && lead !== "{") {
+      from = start + 2;
+      continue;
+    }
     const end = text.indexOf(">", start + 2);
     if (end < 0) return false;
     const tag = text.slice(start + 2, end);

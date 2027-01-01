@@ -2,65 +2,62 @@
 
 Branch `cursor/bug-hunt-1-2-1-8d9f`, based on `develop` at `8b0a6a8` (1.2.0). Fixes ship as 1.2.1.
 
-Local runs used the built CLI and the packaged `x360-rover-1.2.1.vsix`. Pull-request checks are the CI evidence once this branch is pushed. The scheduled real-world workflow is separate from pull-request CI.
+Local runs used the built CLI, VS Code stable 1.151.1, and VS Code Insiders. Pull request [#14](https://github.com/X360-Technologies/x360-rover/pull/14) is the CI record. The first commit on this branch is `c4aa066`. Later workflow links are added after the follow-up push.
 
 ## Bugs found and fixed
 
 | ID | Area | Repro | Fix | Regression |
 | --- | --- | --- | --- | --- |
-| B1 | Contract | A response schema `{ "$ref": "#/components/schemas/A" }` where `A` refs `B` `{ "type": "string" }` accepted the number `12`. | Follow chained `$ref` values and keep sibling keywords when a cycle is reached. | `packages/core/test/bug-hunt-121.test.ts` |
-| B2 | Contract | `anyOf` was ignored, so `true` passed a string-or-number schema. | Require at least one `anyOf` branch to match. | same |
-| B3 | Contract | `oneOf` passed when two branches both matched. | Require exactly one `oneOf` match. | same |
-| B4 | Contract | `format: email` accepted `not-an-email`. | Check email, uuid, uri, date, date-time, ipv4, and ipv6 formats. | same |
-| B5 | Contract | A discriminator object without the tag property passed. | Require the discriminator property. | same |
-| B6 | `.http` | `GET https://example.test/search?q=a b HTTP/1.1` parsed the URL as `https://example.test/search?q=a`. | Keep the rest of the request line and drop a trailing HTTP version. | same |
-| B7 | HTTP | Header `X-Emoji: snowman ☃` threw `Cannot convert argument to a ByteString`. | Fail with a clear header error. | same |
-| B8 | OpenAPI import | Swagger Petstore import mapped implicit OAuth to client credentials with an empty token URL, dropped Swagger 2 body parameters, left required query defaults empty, and resolved missing path parameters to an empty URL segment. | Map implicit OAuth to a bearer `{{token}}`, import body and form parameters, use parameter defaults, and seed path variables. | same |
+| B1 | Contract | Chained `$ref` accepted a value of the wrong type. | Follow chained `$ref` values and keep sibling keywords on a cycle. | `packages/core/test/bug-hunt-121.test.ts` |
+| B2 | Contract | `anyOf` was ignored. | Require one matching `anyOf` branch. | same |
+| B3 | Contract | `oneOf` passed when two branches matched. | Require exactly one match. | same |
+| B4 | Contract | `format: email` accepted `not-an-email`. | Check email, uuid, uri, date, date-time, ipv4, and ipv6. | same |
+| B5 | Contract | A discriminator object could omit its tag. | Require the discriminator property. | same |
+| B6 | `.http` | A URL with a space was truncated. | Keep the rest of the request line and drop the HTTP version. | same |
+| B7 | HTTP | A non-Latin-1 header threw a ByteString error. | Fail with a clear header error. | same |
+| B8 | OpenAPI | Swagger 2 import dropped bodies, defaults, and implicit OAuth. | Import those fields and map implicit OAuth to a bearer token. | same |
+| B9 | Postman | Official v2 examples crashed on string headers and object auth, dropped URLs without `raw`, and duplicate names made the collection unloadable. | Accept those shapes and uniquify duplicate names. | same |
+| B10 | Insomnia | A v5 YAML collection failed JSON parsing, and duplicate v4 names made the collection unloadable. | Import `collection.insomnia.rest/5.0` and uniquify names. | same |
+| B11 | Bruno | `collection.bru` was imported as a request with an empty URL, so the sample collection would not load. | Store collection headers and skip `collection.bru` as a request. | local import of `usebruno/bruno` test collection |
+| B12 | YAML | Imported HTML such as `Hello Bruno!</h2>` was rejected as a custom YAML tag. | Treat `!<` as a tag only in tag position. | `bug-hunt-121.test.ts` |
+| B13 | Scripts | Bruno `bru.setVar` stringified objects, and `expect(...).to.be.eql` was not a function. | Store objects as JSON, resolve dotted paths, and accept `to.be.eql`. | Bruno sample request `objects/arrays interpolation` |
+| B14 | gRPC | `grpcs://` used insecure credentials, and request timeouts were not deadlines. | Use TLS credentials for `grpcs://` and apply the request deadline. | `packages/core/test/verifiers-121.test.ts` |
+| B15 | EdgeGrid | The signature always used the `https` scheme. | Use the request URL scheme. | same |
 
 ## Matrix
 
 | Area | Cases | Result | Evidence |
 | --- | --- | --- | --- |
-| Packaged VSIX | Install `x360-rover-1.2.1.vsix` into VS Code 1.151.1 via `@vscode/test-electron`. Activate, register all 29 contributed commands, open the walkthrough, open and run a request, copy curl. | PASS | `node packages/vscode/out/test/runVsix.js` — 2 passing |
-| Extension host | Development-host suite: activation, tree, run, environments, trust, walkthrough, import cancel, auth labels, protocol editor. | PASS | `npm run test -w x360-rover` — 18 passing |
-| Restricted Mode | Existing trust checks block collection runs, `.http` runs, and mocks when the workspace is untrusted. | PASS | extension test `opens a request, copies curl, and reports workspace trust` |
-| Live REST | JSONPlaceholder, DummyJSON, ReqRes, httpbin methods, redirects, gzip/deflate/brotli, cookies, basic/digest/bearer, 418, delay, form, XML, bytes, stream, unicode, 429, multipart, Postman Echo, Open-Meteo. | PASS | `examples/real-world/*` CLI runs |
-| Live protocols | GraphQL countries and Rick and Morty, SOAP Add on dneonline, Cloudflare HTTP/2 GET, `wss://echo.websocket.org`. | PASS | same |
-| Live extras | GitHub REST `/repos/X360-Technologies/x360-rover` returned 200. Wikimedia recent-changes SSE returned events. httpbin `/status/204` and `/etag` 304 responded. Petstore import then `findByStatus` and `/store/inventory` returned 200. | PASS | local CLI and curl |
-| Auth verifiers | Basic, digest, and bearer against httpbin. Other signers stay covered by the hermetic core suite (SigV4, OAuth1, Hawk, EdgeGrid, JWT, NTLM, digest, mTLS). | PASS | httpbin collection and `npm run test -w @x360ai/rover-core` |
-| `.http` | Variables, `http-client.env.json`, request names, handlers, response chaining, dynamic `$timestamp`. | PASS | core tests and a local chained `.http` run |
-| Importers | Petstore Swagger 2 import produced 20 requests. After B8, findByStatus and inventory ran successfully. | PASS | CLI import and run |
-| Contract | Chained `$ref`, cycle, `anyOf`, exclusive `oneOf`, formats, discriminator, OpenAPI 3.1 null type arrays, `allOf`. | PASS after fixes | `bug-hunt-121.test.ts` and existing contract tests |
-| Edge cases | 204 empty body, 11 MB body, 8 KB query, emoji URL encoding, Latin-1 header, IPv6 loopback, HEAD, OPTIONS, `file:` redirect blocked. | PASS | local HTTP server |
-| CLI | Local run needs no license. `CI=true` without a key exits 2. `X360_LICENSE_GRACE=eval` warns and continues. `--env-var` secret was not printed. JUnit and JSON reports were written. | PASS | CLI invocations |
-| Security | `file:` redirect rejected. Secret absent from CLI output. AI context redaction covered by the extension test. | PASS | local redirect and extension test |
-| Fuzz | Existing fast-check coverage for YAML, variables, redaction, and importers. | PASS | `packages/core/test/fuzz.test.ts` |
-| Unit suites | Core 103 tests, CLI 29 tests. | PASS | vitest |
+| VS Code stable | Packaged VSIX install, command registration, walkthrough, open, run, copy curl. Development-host suite. | PASS | 2 packaged tests and 18 extension tests |
+| VS Code Insiders | Same development-host suite via `@vscode/test-electron` `insiders`. | PASS | 18 passing |
+| Cursor | Cursor is not installed in this environment. | SKIP | same extension host APIs as VS Code |
+| Live REST and protocols | JSONPlaceholder, DummyJSON, ReqRes, httpbin, Postman Echo, GraphQL, SOAP, Open-Meteo, Cloudflare HTTP/2, WebSocket echo, GitHub REST, Wikimedia SSE. | PASS | CLI collection runs |
+| gRPC | Local TLS server: unary success, metadata auth, deadline, and error status. `grpcb.in:9000` accepted TCP but the gRPC client could not establish a connection. | PASS locally | `verifiers-121.test.ts` |
+| OAuth2 | Local provider: discovery, client credentials, browserless PKCE callback, device code, refresh, JWT bearer, token exchange, private_key_jwt. | PASS | `verifiers-121.test.ts` |
+| Auth verifiers | API key header/query/cookie, digest MD5, MD5-sess, SHA-256, auth-int, Hawk, OAuth1, EdgeGrid, JWT HS256, AWS SigV4, Azure SharedKey, NTLM handshake, mTLS PEM and PFX. | PASS | `verifiers-121.test.ts` |
+| Importers | Postman newman sample, collection-v2, digest, hawk, oauth1, nested collection. Bruno sample repo, 227 requests loaded. Insomnia v4 fixture ran Example 1. Insomnia v5 collection imported. GitHub OpenAPI imported 1307 requests and `/zen` returned 200. Stripe OpenAPI imported 612 requests. | PASS | CLI import and run |
+| Network | NO_PROXY bypass, proxy forward, custom CA, expired certificate, DNS failure, connection reset, cancellation, 304, CRLF, path with spaces, 1000-request load. Existing soak covers 10000 requests. | PASS | `network-121.test.ts` and `soak.test.ts` |
+| CLI | JUnit XML validates against `schemas/junit.xsd`. License key is not printed. Missing CI key exits non-zero. | PASS | local CLI and `xmllint` |
+| Security | Secret `super-secret-leak-token-999` was absent from console, debug, JSON, JUnit, HTML, and history. `file:` redirects and SSRF checks remain in `security.test.ts`. | PASS | local scan |
+| Fuzz | YAML, interpolation, curl, Bruno, Postman, OpenAPI, Insomnia, `.http`, JSONPath, and contract validation. | PASS | `fuzz.test.ts` |
+| Unit suites | Core 115+, CLI 29. | PASS | vitest |
 
 ## Coverage
 
-Core statement coverage: 90.07% (3223/3578). Branch coverage: 73.79%. Line coverage: 93.56%.
+Core statement coverage after this pass: 90.29%.
 
 ## Not tested, and why
 
-- VS Code Insiders and Cursor were not installed in this environment. The packaged extension was installed and run in VS Code stable 1.151.1. Cursor uses the same extension host APIs.
-- GitHub GraphQL returned 403 without a token. Public GitHub REST was checked.
-- `grpcb.in:9000` failed the TLS handshake from this environment. gRPC unary and streaming stay covered by the local protocol tests.
-- `http2.golang.org/reqinfo` returned 404 and `nghttp2.org/httpbin` returned 502. HTTP/2 was checked against Cloudflare.
-- `dataaccess.com` closed the HTTP/2 stream. The dneonline calculator SOAP service was used.
-- No public OAuth2 client-credentials provider without signup was available. Client credentials stay covered by the local token server tests.
-- A commercial CI license key was not present, so the licensed CI path was checked with grace mode and the missing-key exit code.
-- Docker Hub image `x360ai/rover`, Azure Pipelines, and Jenkins were not executed as hosted services. The CLI entrypoint, exit codes, and JUnit output were checked locally. The Dockerfile still starts `node /app/packages/cli/dist/cli.js`.
-- Windows path and CRLF cases are covered by the existing cross-platform CI matrix, which this Linux environment cannot execute locally.
-- Dialog commands such as New Collection wait for user input. They were registered from the installed VSIX and cancelled cleanly in the development-host suite.
+- Cursor is not installed here.
+- MinIO, LocalStack, and Azurite were not started because Docker is not installed in this environment. The same signatures were checked by independent local verifiers. The CI workflow now builds and runs the Docker image.
+- The repository license secret is not available in this agent environment. The new `license` CI job uses `X360_LICENSE_KEY` when the secret is present, and the unit tests cover expired, tampered, and wrong-kid tokens with a test key. A valid expired production token cannot be minted without the production private key.
+- `grpcb.in:9000` did not complete a gRPC connection from this environment.
+- Stripe live calls need a secret key.
+- Azure Pipelines and Jenkins were not run as hosted services. The CLI exit codes and JUnit output were checked locally.
 
 ## Screenshots
 
-The 1.2 editor screenshots remain the visual record for auth, `.http`, mocks, and contract diagnostics:
-
 - `packages/vscode/media/screenshots/auth-dark.png`
-- `packages/vscode/media/screenshots/auth-light.png`
-- `packages/vscode/media/screenshots/auth-hc.png`
 - `packages/vscode/media/screenshots/http-dark.png`
 - `packages/vscode/media/screenshots/mocks-dark.png`
 - `packages/vscode/media/screenshots/contract-dark.png`
