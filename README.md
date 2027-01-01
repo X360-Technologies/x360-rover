@@ -25,7 +25,7 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 ## VS Code
 
 1. Build the extension: `npm run package:vsix`
-2. Install `packages/vscode/x360-rover-1.0.1.vsix` with **Extensions: Install from VSIX…**
+2. Install `packages/vscode/x360-rover-1.1.0.vsix` with **Extensions: Install from VSIX…**
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
@@ -44,6 +44,18 @@ Ask Copilot opens chat with a redacted prompt. In VS Code it uses `workbench.act
 ![SSE event stream](packages/vscode/media/screenshots/sse-editor.png)
 
 ![gRPC call log](packages/vscode/media/screenshots/grpc-editor.png)
+
+![Environment editor in the dark theme](packages/vscode/media/screenshots/environment-editor-dark.png)
+
+![Environment editor in the light theme](packages/vscode/media/screenshots/environment-editor-light.png)
+
+![Environment editor in the high contrast theme](packages/vscode/media/screenshots/environment-editor-hc.png)
+
+![Compare environments in the dark theme](packages/vscode/media/screenshots/environment-compare-dark.png)
+
+![Compare environments in the light theme](packages/vscode/media/screenshots/environment-compare-light.png)
+
+![Compare environments in the high contrast theme](packages/vscode/media/screenshots/environment-compare-hc.png)
 
 ## Cursor, Windsurf, and VSCodium
 

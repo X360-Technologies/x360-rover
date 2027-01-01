@@ -13,6 +13,16 @@ import {
   saveRequest,
 } from "@x360ai/rover-core";
 import { CollectionTreeProvider, type RequestNode, type TreeNode } from "./tree.js";
+import { EnvironmentTreeProvider, type EnvNode } from "./env-tree.js";
+import { openCompareView, openEnvironmentEditor } from "./environment-editor.js";
+import { secretKey } from "./secrets.js";
+import {
+  createEnvironment,
+  deleteEnvironment,
+  duplicateEnvironment,
+  readEnvironment,
+  renameEnvironment,
+} from "@x360ai/rover-core";
 import { findCollectionRoot, openRequestEditor, showRunResults } from "./editor.js";
 import { registerCopilotIntegration } from "./copilot.js";
 import { PRODUCT_NAME } from "./product.js";
@@ -29,8 +39,12 @@ export function activate(context: vscode.ExtensionContext): void {
   const tree = new CollectionTreeProvider();
   tree.refresh();
   vscode.window.registerTreeDataProvider("x360.collections", tree);
+  currentEnv = context.workspaceState.get<string | undefined>("x360.activeEnv");
+  const envTree = new EnvironmentTreeProvider(() => currentEnv);
+  envTree.refresh();
+  vscode.window.registerTreeDataProvider("x360.environments", envTree);
   registerCopilotIntegration(context);
-  registerVariableDiagnostics(context);
+  registerVariableDiagnostics(context, () => currentEnv);
   output = vscode.window.createOutputChannel("X360 Rover");
   context.subscriptions.push(output);
   output.appendLine("X360 Rover is ready.");
@@ -44,6 +58,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const refresh = () => {
     tree.refresh();
+    envTree.refresh();
     updateStatusBar();
   };
 
@@ -53,7 +68,13 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("x360.newRequest", (node?: TreeNode) => newRequest(node, refresh)),
     vscode.commands.registerCommand("x360.openRequest", (node: RequestNode | vscode.Uri) => {
       const filePath = node instanceof vscode.Uri ? node.fsPath : node.filePath;
-      openRequestEditor(context, filePath, () => currentEnv);
+      openRequestEditor(context, filePath, () => currentEnv || undefined, async () => {
+        const root = collectionRootFromNode();
+        return {
+          noEnvironment: currentEnv === "",
+          secretValues: root ? await loadEditorSecrets(context, root, currentEnv) : {},
+        };
+      });
     }),
     vscode.commands.registerCommand("x360.runRequest", async (node?: RequestNode) => {
       const editorPath = vscode.window.activeTextEditor?.document.uri.fsPath;
@@ -62,7 +83,13 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.window.showErrorMessage("Open an X360 request to run it.");
         return;
       }
-      openRequestEditor(context, filePath, () => currentEnv);
+      openRequestEditor(context, filePath, () => currentEnv || undefined, async () => {
+        const root = collectionRootFromNode();
+        return {
+          noEnvironment: currentEnv === "",
+          secretValues: root ? await loadEditorSecrets(context, root, currentEnv) : {},
+        };
+      });
     }),
     vscode.commands.registerCommand("x360.runCollection", async (node?: TreeNode) => {
       const root = collectionRootFromNode(node);
@@ -80,7 +107,9 @@ export function activate(context: vscode.ExtensionContext): void {
         async () => {
           const summary = await runCollection({
             collectionDir: root,
-            envName: currentEnv,
+            envName: currentEnv || undefined,
+            noEnvironment: currentEnv === "",
+            secretValues: await loadEditorSecrets(context, root, currentEnv),
             cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
             scriptsEnabled: vscode.workspace.isTrusted,
           });
@@ -108,8 +137,112 @@ export function activate(context: vscode.ExtensionContext): void {
         placeHolder: "Choose the environment used when sending requests",
       });
       if (!pick) return;
-      currentEnv = pick === "(none)" ? undefined : pick;
-      updateStatusBar();
+      currentEnv = pick === "(none)" ? "" : pick;
+      await context.workspaceState.update("x360.activeEnv", currentEnv);
+      refresh();
+    }),
+    vscode.commands.registerCommand("x360.openEnvironment", (node: EnvNode) => {
+      if (node?.kind === "environment") openEnvironmentEditor(context, node.rootDir, { kind: "environment", name: node.name });
+    }),
+    vscode.commands.registerCommand("x360.newEnvironment", async (node?: EnvNode) => {
+      const root = node?.rootDir || collectionRootFromNode();
+      if (!root) return;
+      const name = await vscode.window.showInputBox({ title: "New environment", prompt: "Environment name" });
+      if (!name) return;
+      createEnvironment(root, name);
+      refresh();
+      openEnvironmentEditor(context, root, { kind: "environment", name });
+    }),
+    vscode.commands.registerCommand("x360.duplicateEnvironment", async (node: EnvNode) => {
+      if (node?.kind !== "environment") return;
+      const name = await vscode.window.showInputBox({ title: "Duplicate environment", value: `${node.name}-copy` });
+      if (!name) return;
+      duplicateEnvironment(node.rootDir, node.name, name);
+      refresh();
+    }),
+    vscode.commands.registerCommand("x360.renameEnvironment", async (node: EnvNode) => {
+      if (node?.kind !== "environment") return;
+      const name = await vscode.window.showInputBox({ title: "Rename environment", value: node.name });
+      if (!name || name === node.name) return;
+      renameEnvironment(node.rootDir, node.name, name);
+      if (currentEnv === node.name) {
+        currentEnv = name;
+        await context.workspaceState.update("x360.activeEnv", currentEnv);
+      }
+      refresh();
+    }),
+    vscode.commands.registerCommand("x360.deleteEnvironment", async (node: EnvNode) => {
+      if (node?.kind !== "environment") return;
+      const confirm = await vscode.window.showWarningMessage(`Delete environment ${node.name}?`, { modal: true }, "Delete");
+      if (confirm !== "Delete") return;
+      deleteEnvironment(node.rootDir, node.name);
+      if (currentEnv === node.name) {
+        currentEnv = "";
+        await context.workspaceState.update("x360.activeEnv", currentEnv);
+      }
+      refresh();
+    }),
+    vscode.commands.registerCommand("x360.setActiveEnvironment", async (node: EnvNode) => {
+      if (node?.kind !== "environment") return;
+      currentEnv = node.name;
+      await context.workspaceState.update("x360.activeEnv", currentEnv);
+      refresh();
+    }),
+    vscode.commands.registerCommand("x360.compareEnvironments", (node?: EnvNode) => {
+      const root = node?.rootDir || collectionRootFromNode();
+      if (root) {
+        openCompareView(context, root, {
+          getActive: () => currentEnv,
+          setActive: async (name) => {
+            currentEnv = name;
+            await context.workspaceState.update("x360.activeEnv", currentEnv);
+            refresh();
+          },
+        });
+      }
+    }),
+    vscode.commands.registerCommand("x360.editCollectionVariables", (node?: EnvNode) => {
+      const root = node?.rootDir || collectionRootFromNode();
+      if (root) openEnvironmentEditor(context, root, { kind: "collection" });
+    }),
+    vscode.commands.registerCommand("x360.editGlobalVariables", (node?: EnvNode) => {
+      const root = node?.rootDir || collectionRootFromNode();
+      if (root) openEnvironmentEditor(context, root, { kind: "globals" });
+    }),
+    vscode.commands.registerCommand("x360.createVariableInActiveEnvironment", async (filePath: string, name: string) => {
+      const root = collectionRootFromNode();
+      if (!root) return;
+      const envName = currentEnv || readFirstEnv(root);
+      if (!envName) {
+        vscode.window.showErrorMessage("Create an environment before adding a variable.");
+        return;
+      }
+      const value = await vscode.window.showInputBox({ title: `Create ${name}`, prompt: "Value for the active environment" });
+      if (value == null) return;
+      const { setEnvironmentVariable } = await import("@x360ai/rover-core");
+      setEnvironmentVariable(root, envName, { name, value, secret: false, enabled: true });
+      refresh();
+    }),
+    vscode.commands.registerCommand("x360.debugEnvironment", async (action: string, root: string, name: string, extra?: string) => {
+      if (action === "create") return createEnvironment(root, name);
+      if (action === "duplicate") return duplicateEnvironment(root, name, String(extra));
+      if (action === "rename") return renameEnvironment(root, name, String(extra));
+      if (action === "delete") {
+        deleteEnvironment(root, name);
+        return true;
+      }
+      if (action === "read") return readEnvironment(root, name);
+      if (action === "secretKey") return secretKey(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || "", root, name, String(extra));
+      if (action === "setCompare") {
+        const { setCompareValue } = await import("./environment-editor.js");
+        await setCompareValue(context, root, name, String(extra), "edited-from-compare", false);
+        return true;
+      }
+      if (action === "storeSecret") {
+        await context.secrets.store(secretKey(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || "", root, name, String(extra)), "stored-secret-value");
+        return true;
+      }
+      return undefined;
     }),
     vscode.commands.registerCommand("x360.import", () => importCollection(refresh)),
     vscode.commands.registerCommand("x360.pasteCurl", () => pasteCurl(refresh)),
@@ -123,7 +256,9 @@ export function activate(context: vscode.ExtensionContext): void {
       if (!root) return { passed: false, error: "no collection" };
       const summary = await runCollection({
         collectionDir: root,
-        envName: currentEnv,
+        envName: currentEnv || undefined,
+        noEnvironment: currentEnv === "",
+        secretValues: await loadEditorSecrets(context, root, currentEnv),
         requestFilter: path.relative(root, filePath).replaceAll("\\", "/"),
         cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
         scriptsEnabled: vscode.workspace.isTrusted,
@@ -194,15 +329,49 @@ export function activate(context: vscode.ExtensionContext): void {
 
   vscode.workspace.onDidOpenTextDocument((doc) => {
     if (doc.fileName.endsWith(".x360.yaml") && !doc.fileName.endsWith("x360.collection.yaml") && !doc.fileName.endsWith("x360.folder.yaml")) {
-      openRequestEditor(context, doc.fileName, () => currentEnv);
+      openRequestEditor(context, doc.fileName, () => currentEnv || undefined, async () => {
+        const root = collectionRootFromNode();
+        return {
+          noEnvironment: currentEnv === "",
+          secretValues: root ? await loadEditorSecrets(context, root, currentEnv) : {},
+        };
+      });
     }
   });
 }
 
 export function deactivate(): void {}
 
+function readFirstEnv(root: string): string | undefined {
+  try {
+    return readEnvironment(root, loadCollection(root).environments[0]?.name || "").name;
+  } catch {
+    return undefined;
+  }
+}
+
 function updateStatusBar(): void {
-  statusBar.text = `X360: ${currentEnv || "no env"}`;
+  statusBar.text = `X360: ${currentEnv ? currentEnv : "no env"}`;
+}
+
+async function loadEditorSecrets(
+  context: vscode.ExtensionContext,
+  root: string,
+  envName: string | undefined,
+): Promise<Record<string, string>> {
+  if (!envName) return {};
+  const values: Record<string, string> = {};
+  try {
+    const env = readEnvironment(root, envName);
+    const workspace = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || "";
+    for (const name of env.secrets || []) {
+      const stored = await context.secrets.get(secretKey(workspace, root, envName, name));
+      if (stored) values[name] = stored;
+    }
+  } catch {
+    return values;
+  }
+  return values;
 }
 
 async function pasteCurl(refresh: () => void): Promise<void> {

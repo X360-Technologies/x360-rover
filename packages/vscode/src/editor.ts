@@ -21,6 +21,7 @@ export function openRequestEditor(
   context: vscode.ExtensionContext,
   filePath: string,
   getEnvName: () => string | undefined,
+  getRunExtras?: () => Promise<{ noEnvironment?: boolean; secretValues?: Record<string, string> }>,
 ): void {
   const existing = panels.get(filePath);
   if (existing) {
@@ -134,7 +135,8 @@ export function openRequestEditor(
       try {
         const summary = await runCollection({
           collectionDir,
-          envName: getEnvName(),
+          envName: getEnvName() || undefined,
+          ...(getRunExtras ? await getRunExtras() : {}),
           requestFilter: path.relative(collectionDir, filePath).replaceAll("\\", "/"),
           timeoutMs: vscode.workspace.getConfiguration("x360").get<number>("timeoutMs") || 30000,
           cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
@@ -188,9 +190,9 @@ export function showRunResults(summaryTitle: string, results: RequestRunResult[]
     .join("");
   const nonce = crypto.randomBytes(16).toString("base64");
   panel.webview.html = `<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
+<meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}';" />
   <style nonce="${nonce}">
     body { font-family: var(--vscode-font-family); color: var(--vscode-foreground); background: var(--vscode-editor-background); padding: 16px; }
@@ -205,7 +207,7 @@ export function showRunResults(summaryTitle: string, results: RequestRunResult[]
 </head>
 <body>
   <h1>${escapeHtml(summaryTitle)}</h1>
-  <div class="muted">${passed} passed · ${failed} failed · ${results.length} total</div>
+  <div class="muted">${passed} passed &middot; ${failed} failed &middot; ${results.length} total</div>
   <table>
     <thead><tr><th>Result</th><th>Method</th><th>Status</th><th>Time</th><th>Request</th></tr></thead>
     <tbody>${rows}</tbody>
@@ -219,7 +221,7 @@ function renderHtml(webview: vscode.Webview, css: vscode.Uri, js: vscode.Uri): s
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+<meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="${css}" />

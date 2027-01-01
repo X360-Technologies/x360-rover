@@ -19,6 +19,17 @@ import {
   type RequestFile,
 } from "@x360ai/rover-core";
 import { checkLicense, LICENSE_ENV } from "./license.js";
+import {
+  createEnvironment,
+  listEnvironments,
+  readEnvironment,
+  setEnvironmentVariable,
+  unsetEnvironmentVariable,
+} from "@x360ai/rover-core";
+
+function requireCore() {
+  return { createEnvironment, listEnvironments, readEnvironment, setEnvironmentVariable, unsetEnvironmentVariable };
+}
 import { startMcpServer } from "./mcp.js";
 
 const program = new Command();
@@ -36,7 +47,7 @@ function exit(code: number): never {
 program
   .name("x360-rover")
   .description("X360 Rover — a rover that explores your APIs and reports back. `x360` is a short alias.")
-  .version("1.0.1");
+  .version("1.1.0");
 
 program
   .command("run")
@@ -221,6 +232,82 @@ program
       exit(1);
     }
     console.log(`Imported ${format} into ${out}`);
+  });
+
+const envCommand = program.command("env").description("List and edit collection environments");
+
+envCommand
+  .command("list")
+  .description("List environments in a collection")
+  .argument("<collection>", "Collection directory")
+  .action((collection: string) => {
+    const { listEnvironments } = requireCore();
+    for (const env of listEnvironments(path.resolve(collection))) {
+      console.log(env.name);
+    }
+  });
+
+envCommand
+  .command("create")
+  .description("Create an environment")
+  .argument("<collection>", "Collection directory")
+  .argument("<name>", "Environment name")
+  .action((collection: string, name: string) => {
+    const { createEnvironment } = requireCore();
+    createEnvironment(path.resolve(collection), name);
+    console.log(`Created environment ${name}`);
+  });
+
+envCommand
+  .command("set")
+  .description("Set a variable in an environment")
+  .argument("<collection>", "Collection directory")
+  .argument("<environment>", "Environment name")
+  .argument("<name>", "Variable name")
+  .argument("[value]", "Variable value. Omit for a secret placeholder.")
+  .option("--secret", "Store only the secret name. The value comes from the OS environment, .env, or --env-var.", false)
+  .option("--description <text>", "Variable description", "")
+  .action((collection: string, environment: string, name: string, value: string | undefined, opts: { secret?: boolean; description?: string }) => {
+    const { setEnvironmentVariable } = requireCore();
+    if (!opts.secret && value === undefined) {
+      console.error("A value is required unless --secret is set.");
+      exit(1);
+    }
+    setEnvironmentVariable(path.resolve(collection), environment, {
+      name,
+      value: opts.secret ? undefined : value,
+      secret: Boolean(opts.secret),
+      description: opts.description || "",
+      enabled: true,
+    });
+    console.log(`Set ${name} in ${environment}`);
+  });
+
+envCommand
+  .command("unset")
+  .description("Remove a variable from an environment")
+  .argument("<collection>", "Collection directory")
+  .argument("<environment>", "Environment name")
+  .argument("<name>", "Variable name")
+  .action((collection: string, environment: string, name: string) => {
+    const { unsetEnvironmentVariable } = requireCore();
+    unsetEnvironmentVariable(path.resolve(collection), environment, name);
+    console.log(`Removed ${name} from ${environment}`);
+  });
+
+envCommand
+  .command("show")
+  .description("Show environment variables. Secret values are masked.")
+  .argument("<collection>", "Collection directory")
+  .argument("<environment>", "Environment name")
+  .action((collection: string, environment: string) => {
+    const { readEnvironment } = requireCore();
+    const env = readEnvironment(path.resolve(collection), environment);
+    for (const entry of env.entries || []) {
+      const shown = entry.secret ? "***" : entry.value ?? "";
+      const flag = entry.enabled === false ? " disabled" : "";
+      console.log(`${entry.name}=${shown}${entry.secret ? " (secret)" : ""}${flag}`);
+    }
   });
 
 program

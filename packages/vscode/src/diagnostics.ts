@@ -1,10 +1,14 @@
 import * as vscode from "vscode";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { loadCollection, loadGlobals, readEnvironment, resolveVariable } from "@x360ai/rover-core";
 
 const VAR_RE = /\{\{\s*([^}]+?)\s*\}\}/g;
 
-export function registerVariableDiagnostics(context: vscode.ExtensionContext): vscode.DiagnosticCollection {
+export function registerVariableDiagnostics(
+  context: vscode.ExtensionContext,
+  getActiveEnv: () => string | undefined = () => undefined,
+): vscode.DiagnosticCollection {
   const collection = vscode.languages.createDiagnosticCollection("x360");
   context.subscriptions.push(collection);
 
@@ -42,11 +46,8 @@ export function registerVariableDiagnostics(context: vscode.ExtensionContext): v
         const range = doc.getWordRangeAtPosition(position, /\{\{\s*[^}]+\s*\}\}/);
         if (!range) return undefined;
         const name = doc.getText(range).replace(/^\{\{\s*|\s*\}\}$/g, "");
-        const known = knownVariables(doc);
-        const text = known.has(name)
-          ? `{{${name}}} is defined. The value is not shown here.`
-          : `{{${name}}} is not defined in the current collection or environment.`;
-        return new vscode.Hover(text, range);
+        const resolved = describeVariable(doc, name, getActiveEnv());
+        return new vscode.Hover(resolved, range);
       },
     }),
     vscode.languages.registerCompletionItemProvider({ pattern: "**/*.x360.yaml" }, {
@@ -59,8 +60,61 @@ export function registerVariableDiagnostics(context: vscode.ExtensionContext): v
         });
       },
     }, "{"),
+    vscode.languages.registerCodeActionsProvider({ pattern: "**/*.x360.yaml" }, {
+      provideCodeActions(doc, _range, context) {
+        const actions: vscode.CodeAction[] = [];
+        for (const diagnostic of context.diagnostics) {
+          const match = diagnostic.message.match(/\{\{([^}]+)\}\}/);
+          if (!match) continue;
+          const action = new vscode.CodeAction(`Create variable ${match[1]} in the active environment`, vscode.CodeActionKind.QuickFix);
+          action.command = { command: "x360.createVariableInActiveEnvironment", title: "Create variable", arguments: [doc.uri.fsPath, match[1]] };
+          action.diagnostics = [diagnostic];
+          actions.push(action);
+        }
+        return actions;
+      },
+    }),
   );
   return collection;
+}
+
+function describeVariable(doc: vscode.TextDocument, name: string, activeEnv: string | undefined): string {
+  const root = collectionRoot(doc);
+  if (!root) return `{{${name}}} is not defined.`;
+  try {
+    const loaded = loadCollection(root);
+    const envName = activeEnv || loaded.environments[0]?.name;
+    const env = envName ? readEnvironment(root, envName) : undefined;
+    const globals = loadGlobals(root);
+    const resolved = resolveVariable(name, {
+      vars: {},
+      secrets: { values: {}, names: new Set(env?.secrets || []) },
+      processEnv: process.env,
+      scopes: [
+        { scope: "environment", values: env?.variables || {}, secrets: new Set(env?.secrets || []) },
+        { scope: "collection", values: loaded.collection.variables || {} },
+        { scope: "global", values: globals.variables || {}, secrets: new Set(globals.secrets || []) },
+      ],
+    });
+    if (resolved.scope === "missing" || resolved.value === undefined) {
+      return `{{${name}}} is not defined. Create it in the active environment.`;
+    }
+    const shown = resolved.secret ? "***" : resolved.value;
+    return `{{${name}}} = ${shown}\n\nScope: ${resolved.scope}`;
+  } catch {
+    return knownVariables(doc).has(name) ? `{{${name}}} is defined.` : `{{${name}}} is not defined.`;
+  }
+}
+
+function collectionRoot(doc: vscode.TextDocument): string | undefined {
+  let dir = path.dirname(doc.uri.fsPath);
+  for (let i = 0; i < 8; i++) {
+    if (fs.existsSync(path.join(dir, "x360.collection.yaml"))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return undefined;
 }
 
 function knownVariables(doc: vscode.TextDocument): Set<string> {

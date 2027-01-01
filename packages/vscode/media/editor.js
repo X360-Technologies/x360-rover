@@ -82,7 +82,7 @@ window.addEventListener("message", (event) => {
     renderPanel();
   }
   if (msg.type === "running") {
-    statusEl.textContent = "Sending…";
+    statusEl.textContent = "Sending\u2026";
     statusEl.className = "muted";
     bodyEl.textContent = "";
     timelineEl.textContent = "";
@@ -183,13 +183,13 @@ function applyProtocolChrome() {
 function renderResponse(result) {
   if (!result) return;
   const ok = result.passed;
-  statusEl.textContent = `${result.status ?? "No response"} · ${result.timeMs} ms · ${ok ? "Passed" : "Failed"}`;
+  statusEl.textContent = `${result.status ?? "No response"} \u00b7 ${result.timeMs} ms \u00b7 ${ok ? "Passed" : "Failed"}`;
   statusEl.className = ok ? "ok" : "bad";
   const pretty = result.response?.bodyJson
     ? JSON.stringify(result.response.bodyJson, null, 2)
     : result.response?.bodyText || result.error || "";
   const asserts = (result.assertions || [])
-    .map((a) => `${a.passed ? "Passed" : "Failed"}: ${a.name}${a.error ? " — " + a.error : ""}`)
+    .map((a) => `${a.passed ? "Passed" : "Failed"}: ${a.name}${a.error ? " \u2014 " + a.error : ""}`)
     .join("\n");
   const help = result.help
     ? `${result.help.message}\nCause: ${result.help.cause}\nFix: ${result.help.fix}\nDocs: ${result.help.docs}\n\n`
@@ -201,7 +201,7 @@ function renderResponse(result) {
   for (const assertion of result.assertions || []) {
     logLines.unshift({
       dir: assertion.passed ? "Passed" : "Failed",
-      text: `${assertion.name}${assertion.error ? " — " + assertion.error : ""}`,
+      text: `${assertion.name}${assertion.error ? " \u2014 " + assertion.error : ""}`,
     });
   }
   if (result.error) logLines.unshift({ dir: "Error", text: result.error });
@@ -224,7 +224,7 @@ function renderResponse(result) {
         `Retries: ${timeline.retries}`,
         `Timings: ${JSON.stringify(timeline.timings)}`,
         `TLS: ${timeline.tls ? JSON.stringify(timeline.tls) : "not used"}`,
-        `Redirects: ${(timeline.redirects || []).map((hop) => hop.status + " " + hop.url).join(" → ") || "none"}`,
+        `Redirects: ${(timeline.redirects || []).map((hop) => hop.status + " " + hop.url).join(" \u2192 ") || "none"}`,
         `Variables: ${(timeline.variables || []).map((item) => item.name + " from " + item.scope).join(", ") || "none"}`,
         "Headers:",
         JSON.stringify(timeline.requestHeaders || {}, null, 2),
@@ -460,7 +460,7 @@ function fillGrpcDropdowns() {
   serviceEl.innerHTML = grpcCatalog.map((service) => `<option value="${escapeAttr(service.name)}" ${service.name === currentService ? "selected" : ""}>${escapeHtml(service.name)}</option>`).join("");
   const service = grpcCatalog.find((item) => item.name === serviceEl.value) || grpcCatalog[0];
   const currentMethod = state.request.grpc?.method || service.methods[0]?.name || "";
-  methodElGrpc.innerHTML = service.methods.map((method) => `<option value="${escapeAttr(method.name)}" ${method.name === currentMethod ? "selected" : ""}>${escapeHtml(method.name)} · ${escapeHtml(method.streaming)}</option>`).join("");
+  methodElGrpc.innerHTML = service.methods.map((method) => `<option value="${escapeAttr(method.name)}" ${method.name === currentMethod ? "selected" : ""}>${escapeHtml(method.name)} \u00b7 ${escapeHtml(method.streaming)}</option>`).join("");
   applyGrpcMethod();
 }
 

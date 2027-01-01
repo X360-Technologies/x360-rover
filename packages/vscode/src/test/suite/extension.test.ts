@@ -84,11 +84,35 @@ suite("X360 Rover extension", () => {
       "x360.configureMcp",
       "x360.openWalkthrough",
       "x360.storeSecret",
+      "x360.newEnvironment",
+      "x360.compareEnvironments",
+      "x360.debugEnvironment",
       "x360.debugTrust",
       "x360.debugChatRoute",
     ]) {
       assert.ok(commands.includes(command), `missing command ${command}`);
     }
+  });
+
+  test("creates, compares, and deletes environments without writing secret values", async () => {
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    await vscode.commands.executeCommand("x360.debugEnvironment", "create", root, "staging");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "duplicate", root, "staging", "preview");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "rename", root, "preview", "review");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "storeSecret", root, "staging", "API_TOKEN");
+    const yaml = fs.readFileSync(path.join(root, "environments", "staging.yaml"), "utf8");
+    assert.ok(!yaml.includes("stored-secret-value"), "secret values must not be written to YAML");
+    const key = String(await vscode.commands.executeCommand("x360.debugEnvironment", "secretKey", root, "staging", "API_TOKEN"));
+    assert.ok(key.includes("staging"));
+    assert.ok(key.includes("API_TOKEN"));
+    await vscode.commands.executeCommand("x360.debugEnvironment", "setCompare", root, "staging", "region");
+    const compared = fs.readFileSync(path.join(root, "environments", "staging.yaml"), "utf8");
+    assert.ok(compared.includes("region"));
+    assert.ok(compared.includes("edited-from-compare"));
+    await vscode.commands.executeCommand("x360.compareEnvironments");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "delete", root, "review");
+    await vscode.commands.executeCommand("x360.debugEnvironment", "delete", root, "staging");
+    assert.ok(!fs.existsSync(path.join(root, "environments", "staging.yaml")));
   });
 
   test("opens a request, copies curl, and reports workspace trust", async () => {
@@ -134,6 +158,33 @@ suite("X360 Rover extension", () => {
     } finally {
       vscode.window.showQuickPick = original;
     }
+  });
+
+  test("webviews declare UTF-8 and the active separator round-trips", async () => {
+    const ext = vscode.extensions.getExtension("x360aitech.x360-rover");
+    const root = ext!.extensionPath;
+    const templates = [
+      fs.readFileSync(path.join(root, "src", "environment-editor.ts"), "utf8"),
+      fs.readFileSync(path.join(root, "src", "editor.ts"), "utf8"),
+    ];
+    for (const source of templates) {
+      const heads = source.split("<head>").slice(1);
+      assert.ok(heads.length > 0, "each webview template has a head");
+      for (const head of heads) {
+        const first = head.replace(/^\s*/, "");
+        assert.ok(first.startsWith('<meta charset="UTF-8">'), "charset must be the first head element");
+      }
+    }
+    const compareJs = fs.readFileSync(path.join(root, "media", "environment.js"), "utf8");
+    const editorJs = fs.readFileSync(path.join(root, "media", "editor.js"), "utf8");
+    assert.ok(compareJs.includes("\\u00b7 Active"));
+    assert.ok(editorJs.includes("\\u00b7"));
+    const label = "local \u00b7 Active";
+    assert.strictEqual(Buffer.from(label, "utf8").toString("utf8"), "local · Active");
+    assert.ok(!label.includes("Â"));
+    assert.ok(compareJs.includes('title="Set active"'));
+    assert.ok(compareJs.includes('aria-label="Set ${escapeAttr(name)} active"'));
+    assert.ok(compareJs.includes('class="env-head"'));
   });
 
   test("request editor includes protocol controls for WebSocket, SSE, and gRPC", async () => {

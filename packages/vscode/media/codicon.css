@@ -1,0 +1,22 @@
+@font-face {
+  font-family: codicon;
+  font-display: block;
+  src: url("./codicon.ttf") format("truetype");
+}
+.codicon {
+  font: normal normal normal 16px/1 codicon;
+  display: inline-block;
+  text-decoration: none;
+  text-rendering: auto;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+}
+.codicon-eye:before { content: "\ea70"; }
+.codicon-eye-closed:before { content: "\eae7"; }
+.codicon-copy:before { content: "\ebcc"; }
+.codicon-trash:before { content: "\ea81"; }
+.codicon-add:before { content: "\ea60"; }
+.codicon-check:before { content: "\eab2"; }
+.codicon-save:before { content: "\eb4b"; }
+.codicon-edit:before { content: "\ea73"; }
+.codicon-warning:before { content: "\ea6c"; }

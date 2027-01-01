@@ -2,7 +2,7 @@
   "name": "x360-rover",
   "displayName": "X360 Rover",
   "description": "Create, edit, and run git-friendly API collections in VS Code, Cursor, and other VS Code forks.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publisher": "x360aitech",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
@@ -47,6 +47,10 @@
         {
           "id": "x360.collections",
           "name": "Collections"
+        },
+        {
+          "id": "x360.environments",
+          "name": "Environments"
         }
       ]
     },
@@ -65,7 +69,16 @@
       { "command": "x360.reportIssue", "title": "Report an Issue", "category": "X360 Rover" },
       { "command": "x360.configureMcp", "title": "Configure MCP Server", "category": "X360 Rover" },
       { "command": "x360.openWalkthrough", "title": "Open Walkthrough", "category": "X360 Rover" },
-      { "command": "x360.storeSecret", "title": "Store Secret", "category": "X360 Rover" }
+      { "command": "x360.storeSecret", "title": "Store Secret", "category": "X360 Rover" },
+      { "command": "x360.openEnvironment", "title": "Open Environment", "category": "X360 Rover" },
+      { "command": "x360.newEnvironment", "title": "New Environment", "category": "X360 Rover", "icon": "$(add)" },
+      { "command": "x360.duplicateEnvironment", "title": "Duplicate Environment", "category": "X360 Rover" },
+      { "command": "x360.renameEnvironment", "title": "Rename Environment", "category": "X360 Rover" },
+      { "command": "x360.deleteEnvironment", "title": "Delete Environment", "category": "X360 Rover" },
+      { "command": "x360.setActiveEnvironment", "title": "Set Active Environment", "category": "X360 Rover" },
+      { "command": "x360.compareEnvironments", "title": "Compare Environments", "category": "X360 Rover" },
+      { "command": "x360.editCollectionVariables", "title": "Edit Collection Variables", "category": "X360 Rover" },
+      { "command": "x360.editGlobalVariables", "title": "Edit Global Variables", "category": "X360 Rover" }
     ],
     "menus": {
       "commandPalette": [
@@ -76,13 +89,19 @@
       "view/title": [
         { "command": "x360.newRequest", "when": "view == x360.collections", "group": "navigation" },
         { "command": "x360.refresh", "when": "view == x360.collections", "group": "navigation" },
-        { "command": "x360.newCollection", "when": "view == x360.collections", "group": "navigation" }
+        { "command": "x360.newCollection", "when": "view == x360.collections", "group": "navigation" },
+        { "command": "x360.newEnvironment", "when": "view == x360.environments", "group": "navigation" },
+        { "command": "x360.compareEnvironments", "when": "view == x360.environments", "group": "navigation" }
       ],
       "view/item/context": [
         { "command": "x360.runCollection", "when": "view == x360.collections && viewItem == collection", "group": "inline" },
         { "command": "x360.runRequest", "when": "view == x360.collections && viewItem == request", "group": "inline" },
         { "command": "x360.newRequest", "when": "view == x360.collections && (viewItem == collection || viewItem == folder)", "group": "1_edit" },
-        { "command": "x360.askCopilot", "when": "view == x360.collections && viewItem == request", "group": "2_help" }
+        { "command": "x360.askCopilot", "when": "view == x360.collections && viewItem == request", "group": "2_help" },
+        { "command": "x360.setActiveEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "inline" },
+        { "command": "x360.duplicateEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" },
+        { "command": "x360.renameEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" },
+        { "command": "x360.deleteEnvironment", "when": "view == x360.environments && viewItem == environment", "group": "1_edit" }
       ],
       "editor/title": [
         { "command": "x360.runRequest", "when": "resourceFilename =~ /\\.x360\\.yaml$/", "group": "navigation" },
@@ -97,6 +116,10 @@
       {
         "view": "x360.collections",
         "contents": "No collections in this folder yet.\n[Create Collection](command:x360.newCollection)\n[Import a collection](command:x360.import)\n[Paste curl](command:x360.pasteCurl)"
+      },
+      {
+        "view": "x360.environments",
+        "contents": "No environments yet.\n[New Environment](command:x360.newEnvironment)"
       }
     ],
     "walkthroughs": [
@@ -230,6 +253,52 @@
             "dest": { "type": "string" }
           }
         }
+      },
+      {
+        "name": "x360_list_environments",
+        "displayName": "List X360 environments",
+        "toolReferenceName": "x360Environments",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Lists environments and non-secret variables for an X360 collection. Secret values are never returned.",
+        "inputSchema": {
+          "type": "object",
+          "properties": { "collection": { "type": "string" } }
+        }
+      },
+      {
+        "name": "x360_create_environment",
+        "displayName": "Create X360 environment",
+        "toolReferenceName": "x360CreateEnvironment",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Creates an empty environment in an X360 collection.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["collection", "name"],
+          "properties": {
+            "collection": { "type": "string" },
+            "name": { "type": "string" }
+          }
+        }
+      },
+      {
+        "name": "x360_update_environment_variable",
+        "displayName": "Update X360 environment variable",
+        "toolReferenceName": "x360UpdateEnvironmentVariable",
+        "canBeReferencedInPrompt": true,
+        "modelDescription": "Creates or updates one environment variable. Do not pass secret values. Secret variables store only the name.",
+        "inputSchema": {
+          "type": "object",
+          "required": ["collection", "environment", "name"],
+          "properties": {
+            "collection": { "type": "string" },
+            "environment": { "type": "string" },
+            "name": { "type": "string" },
+            "value": { "type": "string" },
+            "secret": { "type": "boolean" },
+            "description": { "type": "string" },
+            "enabled": { "type": "boolean" }
+          }
+        }
       }
     ]
   },
@@ -254,6 +323,6 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "@x360ai/rover-core": "1.0.1"
+    "@x360ai/rover-core": "1.1.0"
   }
 }

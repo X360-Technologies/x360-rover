@@ -1,15 +1,30 @@
-import type { SecretStore } from "../types.js";
+import type { SecretStore, VariableSource } from "../types.js";
 import { redactText, redactUnknown } from "../security/redact.js";
 import { RoverError } from "../errors.js";
 
 const VAR_OPEN = "{{";
 const VAR_CLOSE = "}}";
 
+export interface VariableScope {
+  scope: VariableSource["scope"];
+  values: Record<string, string>;
+  secrets?: Set<string>;
+}
+
 export interface ResolveContext {
   vars: Record<string, string>;
   secrets: SecretStore;
   processEnv: NodeJS.ProcessEnv;
   strictVars?: boolean;
+  /** Highest precedence first. When omitted, lookup uses the legacy vars map. */
+  scopes?: VariableScope[];
+}
+
+export interface ResolvedVariable {
+  name: string;
+  value?: string;
+  scope: VariableSource["scope"];
+  secret: boolean;
 }
 
 export function interpolate(input: string, ctx: ResolveContext, depth = 0, seen: string[] = []): string {
@@ -65,24 +80,46 @@ function containsVariable(input: string): boolean {
 }
 
 export function lookup(key: string, ctx: ResolveContext): string | undefined {
+  return resolveVariable(key, ctx).value;
+}
+
+export function resolveVariable(key: string, ctx: ResolveContext): ResolvedVariable {
   if (key.startsWith("process.env.")) {
     const envKey = key.slice("process.env.".length);
-    return readSecretOrEnv(envKey, ctx);
+    return { name: key, value: readSecretOrEnv(envKey, ctx), scope: "process", secret: true };
   }
   if (key.startsWith("secret:")) {
     const envKey = key.slice("secret:".length).trim();
-    return readSecretOrEnv(envKey, ctx);
+    return { name: key, value: readSecretOrEnv(envKey, ctx), scope: "secret", secret: true };
+  }
+  if (ctx.scopes?.length) {
+    for (const scope of ctx.scopes) {
+      if (scope.secrets?.has(key)) {
+        const value = readSecretOrEnv(key, ctx);
+        return { name: key, value, scope: scope.scope, secret: true };
+      }
+      if (Object.prototype.hasOwnProperty.call(scope.values, key)) {
+        return { name: key, value: scope.values[key], scope: scope.scope, secret: false };
+      }
+    }
+    if (ctx.secrets.names.has(key) || Object.prototype.hasOwnProperty.call(ctx.secrets.values, key)) {
+      return { name: key, value: readSecretOrEnv(key, ctx), scope: "secret", secret: true };
+    }
+    if (ctx.processEnv[key] !== undefined) {
+      return { name: key, value: ctx.processEnv[key], scope: "process", secret: false };
+    }
+    return { name: key, scope: "missing", secret: false };
   }
   if (Object.prototype.hasOwnProperty.call(ctx.vars, key)) {
-    return ctx.vars[key];
+    return { name: key, value: ctx.vars[key], scope: key === "iteration" ? "iteration" : "environment", secret: false };
   }
   if (ctx.secrets.names.has(key) || Object.prototype.hasOwnProperty.call(ctx.secrets.values, key)) {
-    return ctx.secrets.values[key] ?? ctx.processEnv[key];
+    return { name: key, value: readSecretOrEnv(key, ctx), scope: "secret", secret: true };
   }
   if (ctx.processEnv[key] !== undefined) {
-    return ctx.processEnv[key];
+    return { name: key, value: ctx.processEnv[key], scope: "process", secret: false };
   }
-  return undefined;
+  return { name: key, scope: "missing", secret: false };
 }
 
 function readSecretOrEnv(envKey: string, ctx: ResolveContext): string | undefined {

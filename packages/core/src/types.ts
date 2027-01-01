@@ -133,6 +133,7 @@ export interface RequestFile {
   seq?: number;
   tags?: string[];
   enabled?: boolean;
+  variables?: Record<string, string>;
   request: RequestConfig;
   scripts?: ScriptBlock;
   tests?: TestCase[];
@@ -146,6 +147,7 @@ export interface FolderFile {
   seq?: number;
   auth?: AuthConfig;
   headers?: KeyValue[];
+  variables?: Record<string, string>;
   scripts?: ScriptBlock;
   docs?: string;
 }
@@ -162,12 +164,29 @@ export interface CollectionFile {
   docs?: string;
 }
 
+export interface EnvironmentVariable {
+  name: string;
+  value?: string;
+  secret?: boolean;
+  description?: string;
+  enabled?: boolean;
+}
+
 export interface EnvironmentFile {
   kind: "environment";
   name: string;
   variables?: Record<string, string>;
   /** Names of secret variables. Values must come from the OS environment or a gitignored .env file. */
   secrets?: string[];
+  /** Rich variable rows used by the environment editor. Secret values are never stored here. */
+  entries?: EnvironmentVariable[];
+}
+
+export interface GlobalsFile {
+  kind: "globals";
+  variables?: Record<string, string>;
+  secrets?: string[];
+  entries?: EnvironmentVariable[];
 }
 
 export interface LoadedRequest {
@@ -215,7 +234,7 @@ export interface TlsInfo {
 
 export interface VariableSource {
   name: string;
-  scope: "runtime" | "environment" | "collection" | "secret" | "process" | "iteration" | "missing";
+  scope: "runtime" | "request" | "folder" | "environment" | "collection" | "global" | "secret" | "process" | "iteration" | "missing";
 }
 
 export interface RequestTimeline {
@@ -315,7 +334,11 @@ export interface HttpClientOptions {
 export interface RunOptions {
   collectionDir: string;
   envName?: string;
+  /** When true, do not load an environment file. */
+  noEnvironment?: boolean;
   envVars?: Record<string, string>;
+  /** Secret values supplied by the editor secret store. Never written to YAML. */
+  secretValues?: Record<string, string>;
   requestFilter?: string;
   folderFilter?: string;
   tags?: string[];

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Environments view with New, Duplicate, Rename, Delete, and Set Active.
+- Environment editor, compare view, secret masking, and variable hover with scope.
+- Active environment is saved per workspace, including a No environment choice.
+
 ## 1.0.1
 
 - CI license wiring, secret-safe CLI output, Digest SHA-256 support, and dependency upgrades from the 1.0.1 patch.
