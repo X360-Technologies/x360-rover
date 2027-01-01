@@ -37,7 +37,7 @@ export function interpolate(input: string, ctx: ResolveContext, depth = 0, seen:
   let replaced = "";
   let cursor = 0;
   while (cursor < input.length) {
-    const start = input.indexOf(VAR_OPEN, cursor);
+    let start = input.indexOf(VAR_OPEN, cursor);
     if (start < 0) {
       replaced += input.slice(cursor);
       break;
@@ -47,6 +47,8 @@ export function interpolate(input: string, ctx: ResolveContext, depth = 0, seen:
       replaced += input.slice(cursor);
       break;
     }
+    const nested = input.lastIndexOf(VAR_OPEN, end);
+    if (nested > start) start = nested;
     const raw = input.slice(start + VAR_OPEN.length, end);
     const key = raw.trim();
     replaced += input.slice(cursor, start);

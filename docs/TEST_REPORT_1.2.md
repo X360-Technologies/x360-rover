@@ -1,6 +1,25 @@
 # X360 Rover 1.2 test report
 
-Branch `cursor/bug-hunt-1-2-1-8d9f`, based on `develop` at `8b0a6a8` (1.2.0). Fixes ship as 1.2.1.
+Round 3 is branch `cursor/round-3-verifiers-8d9f`, based on `develop` at `4847ca9` (1.2.1). Product fixes ship as 1.2.2.
+
+## Round 3
+
+| ID | Area | Repro | Fix | Regression |
+| --- | --- | --- | --- | --- |
+| B19 | AWS SigV4 | MinIO rejected `prefix=hello world` because the canonical query used `URLSearchParams` encoding and left keys unsorted. | Sort encoded query pairs and encode with RFC 3986. | `aws-query-122.test.ts` and the MinIO CI job |
+| B20 | Variables | `{{{host}}}` treated `{host` as the variable name and replaced the token with an empty string. | Use the innermost `{{` before the closing braces. | `fuzz.test.ts` |
+
+Round 3 checks:
+
+- MinIO: SigV4 put/get, unsigned payload, query with a space, and STS session token. Local run against MinIO RELEASE.2025-04-22 passed.
+- Azurite: SharedKey container create/list and a service SAS. Local run passed.
+- Mock OIDC `ghcr.io/navikt/mock-oauth2-server:8.1.1`: discovery, client credentials, authorization code with PKCE, refresh, JWT bearer, token exchange, and private_key_jwt. Device code is not implemented by that server, so the test uses a local device-code endpoint when discovery has no device authorization URL.
+- gRPC: plaintext, TLS, and mTLS each cover unary, server stream, client stream, bidi, reflection, metadata auth, deadline, and an INTERNAL status. `grpc-122.test.ts` passed.
+- Fuzz: 1000 runs each for YAML, collection load, `.http`, Postman, Bruno, Insomnia, OpenAPI, Swagger, curl, interpolation, JSONPath/extract, contract validation, and redaction.
+- Collection soak: 1000 requests, 60s budget, heap snapshot delta under 80 MiB.
+- VS Code Insiders: CI runs the extension suite with `X360_VSCODE_VERSION=insiders`.
+
+The sections below are the 1.2.1 record from pull request #14.
 
 Local runs used the built CLI, VS Code stable 1.151.1, and VS Code Insiders. Pull request [#14](https://github.com/X360-Technologies/x360-rover/pull/14) is the CI record. The green commit is `7f6f53f`.
 
