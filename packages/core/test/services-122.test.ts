@@ -98,14 +98,16 @@ describe("1.2.2 service verifiers", () => {
     const client = { accessTokenUrl: doc.token_endpoint, clientId: "rover", clientSecret: "rover-secret" };
     await token({ ...client, grantType: "client_credentials" });
 
-    const pending = captureAuthorizationCode({
-      authorizationUrl: doc.authorization_endpoint,
-      clientId: "rover",
-      onReady: (info) => {
-        void fetch(info.authorizeUrl, { redirect: "follow" });
-      },
-    });
-    const captured = await pending;
+    const capture = () =>
+      captureAuthorizationCode({
+        authorizationUrl: doc.authorization_endpoint,
+        clientId: "rover",
+        scope: "openid",
+        onReady: (info) => {
+          void fetch(info.authorizeUrl, { redirect: "follow" });
+        },
+      });
+    const captured = await capture();
     expect(captured.code).toBeTruthy();
     await token({
       ...client,
@@ -115,13 +117,24 @@ describe("1.2.2 service verifiers", () => {
       codeVerifier: captured.codeVerifier,
     });
 
+    const refreshCapture = await capture();
     const issued = await fetch(doc.token_endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ grant_type: "client_credentials", client_id: "rover", client_secret: "rover-secret" }),
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: "rover",
+        client_secret: "rover-secret",
+        code: refreshCapture.code,
+        redirect_uri: refreshCapture.redirectUri,
+        code_verifier: refreshCapture.codeVerifier,
+      }),
     });
-    const issuedJson = (await issued.json()) as { refresh_token?: string; access_token?: string };
-    expect(issuedJson.refresh_token).toBeTruthy();
+    const issuedText = await issued.text();
+    expect(issued.status, issuedText).toBe(200);
+    const issuedJson = JSON.parse(issuedText) as { refresh_token?: string; access_token?: string };
+    expect(issuedJson.refresh_token, issuedText).toBeTruthy();
+    expect(issuedJson.access_token, issuedText).toBeTruthy();
     await token({ ...client, grantType: "refresh_token", refreshToken: issuedJson.refresh_token });
 
     const assertion = signJwt({ iss: "rover", sub: "rover", aud: doc.token_endpoint }, "HS256", "rover-secret");

@@ -13,7 +13,7 @@ Round 3 checks:
 
 - MinIO: SigV4 put/get, unsigned payload, query with a space, and STS session token. Local run against MinIO RELEASE.2025-04-22 passed. Official `minio/minio` images are no longer publicly pullable, so CI downloads that same release binary and checks its published SHA-256.
 - Azurite: SharedKey container create/list and a service SAS. Local run passed.
-- Mock OIDC `ghcr.io/navikt/mock-oauth2-server:8.1.1`: discovery, client credentials, authorization code with PKCE, refresh, JWT bearer, token exchange, and private_key_jwt. Device code is not implemented by that server, so the test uses a local device-code endpoint when discovery has no device authorization URL.
+- Mock OIDC `ghcr.io/navikt/mock-oauth2-server:8.1.1`: discovery, client credentials, authorization code with PKCE, refresh, JWT bearer, token exchange, and private_key_jwt. Client credentials on that server do not return a refresh token, so the refresh grant uses the refresh token from the authorization-code response. Device code is not implemented by that server, so the test uses a local device-code endpoint when discovery has no device authorization URL.
 - gRPC: plaintext, TLS, and mTLS each cover unary, server stream, client stream, bidi, reflection, metadata auth, deadline, and an INTERNAL status. `grpc-122.test.ts` passed.
 - Fuzz: 1000 runs each for YAML, collection load, `.http`, Postman, Bruno, Insomnia, OpenAPI, Swagger, curl, interpolation, JSONPath/extract, contract validation, and redaction.
 - Collection soak: 1000 requests, 60s budget, heap snapshot delta under 80 MiB.
