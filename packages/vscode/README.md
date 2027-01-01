@@ -6,12 +6,6 @@ A rover that explores your APIs and reports back. Local-first API testing for VS
 
 Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.com](https://x360aitech.com). Marketplace publisher id: `x360aitech`.
 
-Always display the product as **X360 Rover**. Do not shorten the public name to "Rover": Apollo GraphQL ships a well-known `rover` CLI, and Open VSX already lists `byterover.rover`. The canonical name lives in `packages/core/src/brand.ts`.
-
-## Why this exists
-
-Bruno is awkward to drive from the command line and to feed secrets at run time. X360 Rover keeps collections git-friendly and makes CLI / CI execution first-class.
-
 ## Quick start
 
 ```bash
@@ -25,7 +19,7 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 ## VS Code
 
 1. Build the extension: `npm run package:vsix`
-2. Install `packages/vscode/x360-rover-1.2.2.vsix` with **Extensions: Install from VSIX…**
+2. Install `packages/vscode/x360-rover-1.2.3.vsix` with **Extensions: Install from VSIX…**
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
@@ -214,16 +208,7 @@ Choice:
 - Elastic License 2.0 and FSL restrict hosted/competing use, but they do not by themselves require a paid CI license
 - A custom fair-source license keeps the source public, keeps local developer use free, and requires a commercial license for CI/CD and hosted use
 
-**This license needs legal review.**
-
 Local runs never need a key. CI detection looks for common variables such as `CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `TF_BUILD`, `JENKINS_URL`, and `BITBUCKET_BUILD_NUMBER`. Keys are Ed25519-signed tokens verified offline with an embedded public key. Generate keys with `tools/license/` (not shipped in the npm package).
-
-## Publishing (do not publish from this task)
-
-- VS Code Marketplace: `npx vsce publish` from `packages/vscode` as publisher `x360aitech` (extension id `x360aitech.x360-rover`)
-- Open VSX: `npx ovsx publish packages/vscode/*.vsix -p $OVSX_PAT`
-- npm: `@x360ai/rover-core` and `@x360ai/rover` (binaries `x360-rover` and `x360`)
-- Docker: `x360ai/rover`
 
 ## Monorepo
 
