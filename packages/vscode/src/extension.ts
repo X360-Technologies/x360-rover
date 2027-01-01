@@ -9,6 +9,8 @@ import {
   importPostmanCollection,
   loadCollection,
   runCollection,
+  runWorkflow,
+  workflowTimeline,
   saveCollection,
   saveEnvironment,
   saveRequest,
@@ -19,6 +21,7 @@ import { openCompareView, openEnvironmentEditor } from "./environment-editor.js"
 import { secretKey } from "./secrets.js";
 import { registerHttpSupport } from "./http-support.js";
 import { MockTreeProvider, registerMocks } from "./mocks.js";
+import { WorkflowTreeProvider, type WorkflowNode } from "./workflow-tree.js";
 import {
   createEnvironment,
   deleteEnvironment,
@@ -54,6 +57,8 @@ export function activate(context: vscode.ExtensionContext): void {
   const mockTree = new MockTreeProvider();
   vscode.window.registerTreeDataProvider("x360.mocks", mockTree);
   registerMocks(context, mockTree);
+  const workflowTree = new WorkflowTreeProvider();
+  vscode.window.registerTreeDataProvider("x360.workflows", workflowTree);
   output = vscode.window.createOutputChannel("X360 Rover");
   context.subscriptions.push(output);
   output.appendLine("X360 Rover is ready.");
@@ -68,6 +73,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const refresh = () => {
     tree.refresh();
     envTree.refresh();
+    workflowTree.refresh();
     updateStatusBar();
   };
 
@@ -100,6 +106,45 @@ export function activate(context: vscode.ExtensionContext): void {
         };
       });
     }),
+    vscode.commands.registerCommand("x360.runWorkflow", async (node?: WorkflowNode) => {
+      if (!vscode.workspace.isTrusted) {
+        vscode.window.showWarningMessage("Trust this workspace to run X360 Rover workflows.");
+        return;
+      }
+      const picked = node || workflowTree.getChildren()[0];
+      if (!picked) {
+        vscode.window.showErrorMessage("No workflow file found. Add x360.workflow.yaml to a collection.");
+        return;
+      }
+      const summary = await runWorkflow({
+        workflowPath: picked.filePath,
+        collectionDir: picked.collectionDir,
+        envName: currentEnv || undefined,
+        secretValues: await loadEditorSecrets(context, picked.collectionDir, currentEnv),
+        scriptsEnabled: vscode.workspace.isTrusted,
+        http: await editorTlsOptions(context),
+      });
+      const panel = vscode.window.createWebviewPanel("x360.workflow", picked.name, vscode.ViewColumn.Beside, { enableScripts: true });
+      const rows = summary.results
+        .map((result) => {
+          const extracts = Object.entries(result.extracts || {}).map(([name, value]) => `${name}=${value}`).join(", ");
+          const mark = result.skipped ? "Skipped" : result.passed ? "Passed" : "Failed";
+          return `<li><strong>${mark}</strong> ${escapeHtml(result.name)} · ${result.status ?? ""} · ${result.timeMs} ms${extracts ? ` · ${escapeHtml(extracts)}` : ""}${result.passed || result.skipped ? "" : ` <button data-step="${escapeHtml(result.name)}">Ask Copilot</button>`}</li>`;
+        })
+        .join("");
+      panel.webview.html = `<!DOCTYPE html><html><body><h1>${escapeHtml(picked.name)}</h1><ol>${rows}</ol><script>
+        const vscode = acquireVsCodeApi();
+        document.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => vscode.postMessage({ type: "ask", step: button.dataset.step })));
+      </script></body></html>`;
+      panel.webview.onDidReceiveMessage(async (msg) => {
+        if (msg.type !== "ask") return;
+        const failed = summary.results.find((result) => result.name === msg.step);
+        await openAssistant({ intent: "explain-failure", result: failed, environmentName: currentEnv });
+      });
+      output.appendLine(workflowTimeline(summary));
+      return summary;
+    }),
+    vscode.commands.registerCommand("x360.debugListWorkflows", () => workflowTree.getChildren().map((node) => node.name)),
     vscode.commands.registerCommand("x360.runCollection", async (node?: TreeNode) => {
       const root = collectionRootFromNode(node);
       if (!root) {
@@ -374,6 +419,10 @@ export function activate(context: vscode.ExtensionContext): void {
 }
 
 export function deactivate(): void {}
+
+function escapeHtml(value: string): string {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
 
 function readFirstEnv(root: string): string | undefined {
   try {

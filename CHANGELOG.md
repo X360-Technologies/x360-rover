@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0
+
+- Workflows are YAML files with ordered steps, setup, and teardown. A step can reference a request or include an inline request, with per-step variables.
+- Extracted values pass to later steps. `when` and `skip` expressions, and `pm.execution.setNextRequest` or `bru.setNextRequest`, choose the next step.
+- Poll-until and retry-until repeat a step until an expression matches, with a timeout and backoff.
+- Loops run a step over an array from a previous response or a data file. `maxSteps` and `maxLoopIterations` stop runaway workflows.
+- Teardown runs after a failure. `failFast` stops the remaining steps or continues.
+- `x360-rover run workflow.yaml` and `--workflow` run a workflow. Console, JSON, JUnit, and HTML reports include each step.
+- The Workflows view runs a workflow and shows status, duration, and masked extracted values. Ask Copilot is available on a failed step.
+- MCP and `@x360` chat can list and run workflows after confirmation.
+- Postman import writes `x360.workflow.yaml` for the imported request order.
+- Windows fuzz tests reuse one temporary directory, use fewer runs, and have a longer timeout.
+
 ## 1.2.4
 
 - gRPC responses store the real status code, status name, message, and trailers for unary and streaming calls. A successful call stays at HTTP status 200.

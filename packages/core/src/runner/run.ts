@@ -14,7 +14,8 @@ import type {
   RunSummary,
   SecretStore,
 } from "../types.js";
-import { loadCollection } from "../format/yaml.js";
+import { loadCollection, readYamlFile } from "../format/yaml.js";
+import type { RequestFile } from "../types.js";
 import { enabledValues, entriesFrom, loadGlobals } from "../environments.js";
 import type { VariableScope } from "../vars/resolve.js";
 import { resolveVariable } from "../vars/resolve.js";
@@ -82,7 +83,16 @@ export async function runCollection(options: RunOptions): Promise<RunSummary> {
       (r) => r.folderPath === folder || r.folderPath.startsWith(`${folder}/`) || r.relativePath.startsWith(`${folder}/`),
     );
   }
-  if (options.requestFilter) {
+  if (options.requestPath) {
+    const filePath = path.resolve(options.requestPath);
+    const data = readYamlFile<RequestFile>(filePath);
+    selected = [{
+      filePath,
+      relativePath: path.relative(collection.rootDir, filePath).replaceAll("\\", "/") || path.basename(filePath),
+      folderPath: "",
+      data,
+    }];
+  } else if (options.requestFilter) {
     const needle = options.requestFilter.replaceAll("\\", "/");
     selected = selected.filter(
       (r) =>
@@ -111,10 +121,19 @@ export async function runCollection(options: RunOptions): Promise<RunSummary> {
       : ctx;
     const label = row ? ` [iteration ${i + 1}]` : "";
     if (sequential) {
-      for (const req of selected) {
+      const byName = new Map(selected.map((req) => [req.data.name, req]));
+      let cursor = 0;
+      let jumps = 0;
+      while (cursor < selected.length) {
+        const req = selected[cursor];
         if (options.signal?.aborted) break;
         if (options.delayMs) await sleep(options.delayMs);
         const result = await runOne(req, collection, iterCtx, options, secretValues);
+        const next = iterCtx.vars.$nextRequest;
+        if (next) {
+          delete iterCtx.vars.$nextRequest;
+          result.nextRequest = next;
+        }
         if (label) result.name = `${result.name}${label}`;
         iterCtx.responses = iterCtx.responses || {};
         iterCtx.responses[req.data.name] = {
@@ -124,6 +143,15 @@ export async function runCollection(options: RunOptions): Promise<RunSummary> {
         };
         results.push(result);
         if (options.bail && !result.passed) break;
+        if (next && !options.requestPath) {
+          jumps += 1;
+          if (jumps > 100) throw new Error("setNextRequest exceeded 100 jumps");
+          const target = byName.get(next) || selected.find((item) => item.relativePath === next || item.relativePath.endsWith(next));
+          if (!target) throw new Error(`setNextRequest target "${next}" was not found`);
+          cursor = selected.indexOf(target);
+          continue;
+        }
+        cursor += 1;
       }
     } else {
       const queue = [...selected];

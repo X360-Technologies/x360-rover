@@ -29,7 +29,7 @@ npm install
 npm run package:vsix
 ```
 
-Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.2.4.vsix`.
+Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.3.0.vsix`.
 
 ### Cursor
 

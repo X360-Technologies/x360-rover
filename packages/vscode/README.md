@@ -19,11 +19,11 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 ## VS Code
 
 1. Build the extension: `npm run package:vsix`
-2. Install `packages/vscode/x360-rover-1.2.4.vsix` with **Extensions: Install from VSIX…**
+2. Install `packages/vscode/x360-rover-1.3.0.vsix` with **Extensions: Install from VSIX…**
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
-The request editor supports HTTP plus WebSocket, SSE, and gRPC. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection. The response panel shows the gRPC status name, code, message, and trailers. Auth settings can pick a client certificate, key, custom CA, and PFX. The passphrase is stored as a secret and is not written to YAML.
+The Workflows view runs ordered request steps and shows status, duration, and masked extracted values. The request editor supports HTTP plus WebSocket, SSE, and gRPC. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection. The response panel shows the gRPC status name, code, message, and trailers. Auth settings can pick a client certificate, key, custom CA, and PFX. The passphrase is stored as a secret and is not written to YAML.
 
 ![Collections tree and request editor](media/screenshots/tree-and-editor.png)
 

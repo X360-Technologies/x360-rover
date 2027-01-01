@@ -37,6 +37,8 @@ function registerLanguageModelTools(context: vscode.ExtensionContext): void {
     ["x360_upsert_request", upsertRequestTool()],
     ["x360_run_request", runRequestTool()],
     ["x360_run_collection", runCollectionTool()],
+    ["x360_list_workflows", listWorkflowsTool()],
+    ["x360_run_workflow", runWorkflowTool()],
     ["x360_import_collection", importCollectionTool()],
     ["x360_list_environments", listEnvironmentsTool()],
     ["x360_create_environment", createEnvironmentTool()],
@@ -82,6 +84,29 @@ async function handleChat(
     response.markdown(
       "Import an OpenAPI file with the `x360_import_collection` tool, or run `x360 import openapi <spec> <dest>`. Then ask me to list the generated requests.",
     );
+    return;
+  }
+  if (/\bworkflows?\b/i.test(prompt) && /list|show/i.test(prompt)) {
+    const { findWorkflows, readWorkflow } = await import("@x360ai/rover-core");
+    const lines = workspaceCollections().flatMap((dir) => findWorkflows(dir).map((file) => `- ${readWorkflow(file).name} (\`${file}\`)`));
+    response.markdown(lines.length ? `Workflows:\n\n${lines.join("\n")}` : "No workflows found.");
+    return;
+  }
+  if (/run workflow/i.test(prompt)) {
+    const choice = await vscode.window.showInformationMessage("Run this workflow? This sends network requests.", { modal: true }, "Run");
+    if (choice !== "Run") {
+      response.markdown("Workflow run cancelled.");
+      return;
+    }
+    const { findWorkflows, runWorkflow } = await import("@x360ai/rover-core");
+    const collection = workspaceCollections()[0];
+    const file = collection ? findWorkflows(collection)[0] : undefined;
+    if (!collection || !file) {
+      response.markdown("No workflow found.");
+      return;
+    }
+    const summary = await runWorkflow({ collectionDir: collection, workflowPath: file, scriptsEnabled: vscode.workspace.isTrusted, http: { ssrfGuard: true } });
+    response.markdown(`Workflow finished: ${summary.passed} passed, ${summary.failed} failed.`);
     return;
   }
   if (request.command === "explain") {
@@ -253,6 +278,40 @@ function runCollectionTool(): vscode.LanguageModelTool<ToolInput> {
         collectionDir: collection,
         envName: options.input.env ? String(options.input.env) : undefined,
         folderFilter: options.input.folder ? String(options.input.folder) : undefined,
+        scriptsEnabled: vscode.workspace.isTrusted,
+        http: { ssrfGuard: true },
+      });
+      return textResult(summarize(summary));
+    },
+  };
+}
+
+function listWorkflowsTool(): vscode.LanguageModelTool<ToolInput> {
+  return {
+    async invoke(options) {
+      const { findWorkflows, readWorkflow } = await import("@x360ai/rover-core");
+      const collection = String(options.input.collection || "");
+      if (!collection) throw new Error("collection is required");
+      const rows = findWorkflows(collection).map((file) => ({ name: readWorkflow(file).name, path: file }));
+      return textResult(JSON.stringify(rows, null, 2));
+    },
+  };
+}
+
+function runWorkflowTool(): vscode.LanguageModelTool<ToolInput> {
+  return {
+    async prepareInvocation(options) {
+      return confirm("Run X360 workflow", `Run workflow \`${String(options.input.workflow || options.input.collection || "")}\`? This makes network requests.`);
+    },
+    async invoke(options) {
+      requireTrust("send requests");
+      const { runWorkflow } = await import("@x360ai/rover-core");
+      const collection = String(options.input.collection || "");
+      if (!collection) throw new Error("collection is required");
+      const summary = await runWorkflow({
+        collectionDir: collection,
+        workflowPath: String(options.input.workflow || collection),
+        envName: options.input.env ? String(options.input.env) : undefined,
         scriptsEnabled: vscode.workspace.isTrusted,
         http: { ssrfGuard: true },
       });

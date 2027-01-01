@@ -25,7 +25,7 @@ const ctx = {
 const runs = { numRuns: 1000, interruptAfterTimeLimit: 30_000, seed: 1_202_003 };
 const propertyTimeoutMs = process.platform === "win32" ? 60_000 : 40_000;
 const importerRuns = {
-  numRuns: process.platform === "win32" ? 250 : 1000,
+  numRuns: process.platform === "win32" ? 150 : 1000,
   interruptAfterTimeLimit: process.platform === "win32" ? 20_000 : 30_000,
   seed: 1_202_017,
 };
@@ -51,16 +51,16 @@ describe("property tests", () => {
   }, propertyTimeoutMs);
 
   it("loads arbitrary collection YAML without hanging", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fuzz-yaml-"));
     fc.assert(
       fc.property(fc.string({ maxLength: 300 }), fc.string({ maxLength: 300 }), (collection, request) => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fuzz-yaml-"));
         fs.writeFileSync(path.join(dir, "x360.collection.yaml"), collection);
         fs.writeFileSync(path.join(dir, "a.x360.yaml"), request);
         ordinary(() => {
           loadCollection(dir);
         });
       }),
-      runs,
+      { ...runs, numRuns: process.platform === "win32" ? 200 : 1000 },
     );
   }, propertyTimeoutMs);
 

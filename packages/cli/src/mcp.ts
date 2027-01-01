@@ -8,6 +8,9 @@ import {
   loadCollection,
   requestFromCurl,
   runCollection,
+  findWorkflows,
+  readWorkflow,
+  runWorkflow,
   saveRequest,
   type RequestFile,
 } from "@x360ai/rover-core";
@@ -48,6 +51,28 @@ const tools = [
         request: { type: "object" },
       },
       required: ["filePath", "request"],
+    },
+  },
+  {
+    name: "list_workflows",
+    description: "List workflow files in a collection. Returns names and paths only.",
+    inputSchema: {
+      type: "object",
+      properties: { collection: { type: "string" } },
+      required: ["collection"],
+    },
+  },
+  {
+    name: "run_workflow",
+    description: "Run a workflow. This sends network requests. The host should ask the user to confirm. Secret values are redacted.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        collection: { type: "string" },
+        workflow: { type: "string" },
+        env: { type: "string" },
+      },
+      required: ["collection"],
     },
   },
   {
@@ -148,7 +173,7 @@ export async function handleMcpMessage(msg: JsonRpc): Promise<unknown> {
       return ok(msg.id, {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name: "x360-rover", version: "1.2.4" },
+        serverInfo: { name: "x360-rover", version: "1.3.0" },
       });
     }
     if (msg.method === "tools/list") {
@@ -195,6 +220,34 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
   if (name === "upsert_request") {
     saveRequest(path.resolve(String(args.filePath)), args.request as RequestFile);
     return `Wrote ${args.filePath}`;
+  }
+  if (name === "list_workflows") {
+    const collection = path.resolve(String(args.collection));
+    return JSON.stringify(
+      findWorkflows(collection).map((file) => ({ name: readWorkflow(file).name, path: file })),
+      null,
+      2,
+    );
+  }
+  if (name === "run_workflow") {
+    const collection = path.resolve(String(args.collection));
+    const summary = await runWorkflow({
+      collectionDir: collection,
+      workflowPath: String(args.workflow || collection),
+      envName: args.env ? String(args.env) : undefined,
+      http: { ssrfGuard: true },
+    });
+    const { redactUnknown } = await import("@x360ai/rover-core");
+    return JSON.stringify(
+      redactUnknown({
+        collection: summary.collection,
+        passed: summary.passed,
+        failed: summary.failed,
+        results: summary.results.map((item) => ({ name: item.name, passed: item.passed, status: item.status, extracts: item.extracts })),
+      }),
+      null,
+      2,
+    );
   }
   if (name === "run_collection") {
     const summary = await runCollection({

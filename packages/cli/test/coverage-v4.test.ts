@@ -39,7 +39,7 @@ describe("CLI coverage for Vitest 4", () => {
     expect(await handleMcpMessage({ method: "notifications/initialized" })).toBeUndefined();
     expect(await handleMcpMessage({ id: 1 })).toBeUndefined();
     const init = (await handleMcpMessage({ id: 2, method: "initialize" })) as { result: { serverInfo: { version: string } } };
-    expect(init.result.serverInfo.version).toBe("1.2.4");
+    expect(init.result.serverInfo.version).toBe("1.3.0");
     const listed = (await handleMcpMessage({ id: 8, method: "tools/list" })) as { result: { tools: Array<{ name: string; description: string }> } };
     expect(JSON.stringify(listed)).not.toMatch(/passphrase/i);
     process.env.X360_CLIENT_CERT_PASSPHRASE = "mcp-passphrase-secret";

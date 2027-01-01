@@ -11,6 +11,8 @@ import {
   readYamlFile,
   requestFromCurl,
   runCollection,
+  runWorkflow,
+  resolveWorkflowPath,
   saveCollection,
   saveEnvironment,
   saveRequest,
@@ -48,7 +50,7 @@ function exit(code: number): never {
 program
   .name("x360-rover")
   .description("X360 Rover — a rover that explores your APIs and reports back. `x360` is a short alias.")
-  .version("1.2.4");
+  .version("1.3.0");
 
 program
   .command("run")
@@ -58,6 +60,7 @@ program
   .option("--env-var <pair>", "Override a variable as KEY=VALUE", collect, [])
   .option("--folder <path>", "Run only requests under this folder")
   .option("--request <name>", "Run a single request by name or relative path")
+  .option("--workflow <name>", "Run a workflow by name from the collection")
   .option("--tag <tag>", "Require a tag (repeatable)", collect, [])
   .option("--bail", "Stop on first failure", false)
   .option("--retry <n>", "Retry failed requests", (v) => Number(v), 0)
@@ -113,6 +116,12 @@ program
 
     try {
       const target = path.resolve(collection);
+      const workflowTarget =
+        Boolean(opts.workflow) ||
+        target.endsWith(".workflow.yaml") ||
+        target.endsWith(".workflow.yml") ||
+        target.endsWith("x360.workflow.yaml") ||
+        (/\.ya?ml$/i.test(target) && fs.existsSync(target) && /^\s*kind:\s*workflow\s*$/m.test(fs.readFileSync(target, "utf8")));
       const summary = target.endsWith(".http") || target.endsWith(".rest")
         ? await (await import("@x360ai/rover-core")).runHttpFile(target, {
             envName: opts.env as string | undefined,
@@ -120,6 +129,33 @@ program
             contractPath: opts.contract as string | undefined,
             dotenvPath: opts.dotenv as string | undefined,
             cwd: process.cwd(),
+          })
+        : workflowTarget
+        ? await runWorkflow({
+            workflowPath: resolveWorkflowPath(target, opts.workflow as string | undefined),
+            collectionDir: fs.existsSync(target) && fs.statSync(target).isDirectory() ? target : undefined,
+            envName: opts.env as string | undefined,
+            envVars,
+            timeoutMs: opts.timeout as number | undefined,
+            dotenvPath: opts.dotenv as string | undefined,
+            cwd: process.cwd(),
+            http: {
+              followRedirects: !opts.noRedirect,
+              maxRedirects: Number(opts.maxRedirects || 10),
+              http2: Boolean(opts.http2),
+              proxyUrl: opts.proxy as string | undefined,
+              noProxy: opts.noproxy as string | undefined,
+              tls: {
+                insecure: Boolean(opts.insecure),
+                caFile: opts.cacert as string | undefined,
+                certFile: opts.cert as string | undefined,
+                keyFile: opts.key as string | undefined,
+                pfxFile: opts.pfx as string | undefined,
+                passphrase: (opts.passphrase as string | undefined) || process.env.X360_CLIENT_CERT_PASSPHRASE,
+              },
+              ssrfGuard: Boolean(opts.ssrfGuard),
+              allowPrivateNetwork: Boolean(opts.allowPrivate),
+            },
           })
         : await runCollection({
         collectionDir: target,
