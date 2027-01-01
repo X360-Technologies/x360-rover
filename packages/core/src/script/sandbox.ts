@@ -287,6 +287,7 @@ function grpcStatusMatches(expected) {
   return grpc.status === text.toUpperCase();
 }
 const bru = {
+  setNextRequest: (name) => x360.setVar("$nextRequest", name == null ? "" : String(name)),
   setVar: (name, value) => x360.setVar(name, value),
   getVar: (name) => x360.getVar(name),
   setEnvVar: (name, value) => x360.setEnvVar(name, value),
@@ -302,6 +303,9 @@ function variableBag() {
   };
 }
 const pm = {
+  execution: {
+    setNextRequest: (name) => x360.setVar("$nextRequest", name == null ? "" : String(name)),
+  },
   environment: variableBag(),
   collectionVariables: variableBag(),
   variables: variableBag(),

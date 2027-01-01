@@ -44,6 +44,7 @@ X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. A request 
 - [Troubleshooting](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/TROUBLESHOOTING.md): Every X360 Rover error has a code, a plain-English cause, a fix, and this page. The CLI prints that summary after a failed run, including the request file and line.
 - [VS Code UX checklist](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/UX_CHECKLIST.md): Audited against the VS Code UX guidelines.
 - [API testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-testing-in-cursor.md): **Use X360 Rover in Cursor to send API requests from YAML collections or `.http` files.** Install the VSIX, open a collection folder, and run requests from the X360 Rover activity bar.
+- [API workflow testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-workflow-testing.md): Use an X360 Rover workflow to run API requests in order, pass extracted values forward, and clean up afterward.
 - [Bruno alternative for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/bruno-alternative-vscode.md): 
 - [API collections in git](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/git-api-collections.md): **X360 Rover keeps API collections in git as YAML.** One request is one `*.x360.yaml` file. Folders are directories. Environments store secret names only.
 - [gRPC bidirectional streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md): X360 Rover tests bidirectional gRPC streams. Set grpc.streaming to bidi and send a JSON array of messages. The client writes those messages, reads the replies, and records them in res.body.messages. The same request runs
@@ -85,6 +86,7 @@ X360 Rover tests gRPC from VS Code, Cursor, and the `x360-rover` CLI. A request 
 - [OpenAPI contract testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/contract-testing.md): 
 - [Data-driven runs](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/data-driven.md): 
 - [Environments and secrets](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/environments-secrets.md): 
+- [Workflows](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md): A workflow is a YAML file that runs existing requests, or inline requests, in order. Use it for a login, a CRUD lifecycle, or a job that must be polled.
 - [gRPC testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md): 
 - [HTTP and REST files](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/http-files.md): 
 - [Import collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/import.md): 

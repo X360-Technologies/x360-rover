@@ -14,7 +14,7 @@ Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.
 2. Open a folder that contains `x360.collection.yaml`
 3. Use the **X360 Rover** activity bar to open requests, switch environments, and run collections
 
-The request editor supports HTTP, WebSocket, SSE, and gRPC. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection. The response panel shows the gRPC status name, code, message, and trailers. The Auth tab can pick a client certificate, key, custom CA, and PFX. The passphrase is stored as a secret and is not written to YAML.
+The Workflows view runs ordered request steps and shows status, duration, and masked extracted values. The request editor supports HTTP, WebSocket, SSE, and gRPC. WebSocket shows a message log, SSE shows the event stream, and gRPC loads services and methods from a proto file or server reflection. The response panel shows the gRPC status name, code, message, and trailers. The Auth tab can pick a client certificate, key, custom CA, and PFX. The passphrase is stored as a secret and is not written to YAML.
 
 ![Collections tree and request editor](media/screenshots/tree-and-editor.png)
 
@@ -55,7 +55,7 @@ Cursor’s agent can:
 
 When GitHub Copilot is installed in VS Code, the extension contributes:
 
-- Language model tools for agent mode: list collections and requests, create or update a request, run a request or collection, and import Bruno, Postman, or OpenAPI
+- Language model tools for agent mode: list collections and requests, create or update a request, run a request, collection, or workflow, and import Bruno, Postman, or OpenAPI
 - Chat participant `@x360` for questions about collections, generating a request from curl, and explaining failures
 
 These features are optional. The extension loads and runs collections when Copilot is not installed.
@@ -66,6 +66,7 @@ These features are optional. The extension loads and runs collections when Copil
 x360-rover run <collection-dir> --env ci
 x360-rover run <collection-dir> --folder posts --tag smoke
 x360-rover run <collection-dir> --request "List posts"
+x360-rover run ./collection/x360.workflow.yaml --env ci
 x360-rover import bruno ./bruno-collection ./imported
 x360-rover import postman ./collection.json ./imported
 x360-rover import openapi ./openapi.yaml ./imported

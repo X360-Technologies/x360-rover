@@ -4,6 +4,7 @@ Product page: https://x360aitech.com/rover
 gRPC testing: https://x360aitech.com/rover/grpc-testing
 Docs home: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md
 gRPC guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md
+Workflows guide: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md
 
 ## gRPC
 
@@ -31,6 +32,13 @@ Supported:
 - [gRPC metadata, auth, and TLS](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-metadata-auth-tls.md)
 - [gRPC bidirectional streaming](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-bidirectional-streaming.md)
 - [gRPC test automation in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-test-automation-ci.md)
+
+## Workflows
+
+Since 1.3.0, a workflow is a YAML file that runs requests in order, passes extracted values forward, and can poll, loop, and tear down.
+
+- [Workflows guide](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md)
+- [API workflow testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-workflow-testing.md)
 
 ---
 
@@ -68,6 +76,7 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 ## Guides
 
 - [Collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/collections.md)
+- [Workflows](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md)
 - [Environments and secrets](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/environments-secrets.md)
 - [HTTP and REST files](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/http-files.md)
 - [Scripting with pm and bru](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/scripting.md)
@@ -115,6 +124,7 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 - [Bruno alternative for VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/bruno-alternative-vscode.md)
 - [Run Postman collections in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/run-postman-collections-in-ci.md)
 - [API testing in Cursor](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-testing-in-cursor.md)
+- [API workflow testing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-workflow-testing.md)
 - [API collections in git](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/git-api-collections.md)
 - [Run .http files from VS Code in CI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/http-file-vscode-ci.md)
 - [gRPC testing in VS Code](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/grpc-testing-vscode.md)
@@ -1619,6 +1629,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog
 
 ## Contents
 
+- [1.3.0](#130)
 - [1.2.4](#124)
 - [1.2.3](#123)
 - [1.2.2](#122)
@@ -1628,7 +1639,12 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.2.4**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.0**.
+
+## 1.3.0
+
+- Workflows run ordered steps with extract, conditions, polling, loops, setup, and teardown.
+- The CLI, Workflows view, MCP, and `@x360` chat can run a workflow.
 
 ## 1.2.4
 
@@ -2021,7 +2037,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/cli.md
 - [Related](#related)
 
 
-The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.2.4 help output.
+The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.3.0 help output.
 
 Always display the product as **X360 Rover**. The binary name is `x360-rover` because other products already use the short name Rover.
 
@@ -2600,7 +2616,7 @@ npm install
 npm run package:vsix
 ```
 
-Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.2.4.vsix`.
+Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.3.0.vsix`.
 
 ### Cursor
 
@@ -3922,7 +3938,7 @@ Yes. Set the request protocol to gRPC, load the service from reflection or a `.p
       "name": "X360 Rover",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "1.2.4",
+      "softwareVersion": "1.3.0",
       "url": "https://x360aitech.com/rover",
       "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
       "license": "https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE",
@@ -4480,3 +4496,147 @@ Source: [docs/TROUBLESHOOTING.md](https://github.com/X360-Technologies/x360-rove
 ---
 
 [Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · Previous: [Security and compliance](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/security.md) · Next: [FAQ](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/faq.md)
+
+---
+
+## API workflow testing
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/answers/api-workflow-testing.md
+
+# API workflow testing
+
+**Use an X360 Rover workflow to run API requests in order, pass extracted values forward, and clean up afterward.**
+
+1. Put the requests in a collection.
+2. Add `x360.workflow.yaml` with `steps` that name those request files.
+3. Extract values such as a token or an id, and reference them as `{{token}}` in later steps.
+4. Run `x360-rover run ./collection/x360.workflow.yaml`, or use **Run Workflow** in the Workflows view.
+
+```yaml
+kind: workflow
+name: Login then read
+steps:
+  - name: Login
+    request: login.x360.yaml
+    extract:
+      - name: token
+        from: body
+        path: $.token
+  - name: Read
+    request: read.x360.yaml
+```
+
+Use `poll` for an async job, `loop` for a list from a previous response, and `teardown` for cleanup. See [Workflows](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md).
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md)
+
+---
+
+## Workflows
+
+URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/workflows.md
+
+# Workflows
+
+## Contents
+
+- [Workflow file](#workflow-file)
+- [Steps](#steps)
+- [Run a workflow](#run-a-workflow)
+- [Related](#related)
+
+A workflow is a YAML file that runs existing requests, or inline requests, in order. Use it for a login, a CRUD lifecycle, or a job that must be polled.
+
+## Workflow file
+
+Save `x360.workflow.yaml` in a collection, or a file under `workflows/`.
+
+```yaml
+kind: workflow
+name: Item lifecycle
+failFast: true
+maxSteps: 100
+maxLoopIterations: 25
+setup:
+  - name: Login
+    request: auth/login.x360.yaml
+    extract:
+      - name: token
+        from: body
+        path: $.token
+steps:
+  - name: Create
+    request: items/create.x360.yaml
+    vars:
+      name: widget
+    extract:
+      - name: itemId
+        from: body
+        path: $.id
+  - name: Poll
+    request: jobs/status.x360.yaml
+    poll:
+      until: res.body.status === "done"
+      timeoutMs: 10000
+      intervalMs: 200
+      backoff: 2
+  - name: Archive
+    when: vars.archive === "yes"
+    request: items/archive.x360.yaml
+teardown:
+  - name: Delete
+    request: items/delete.x360.yaml
+```
+
+`setup` runs first. `teardown` always runs, including after a failure. `failFast` stops the remaining steps when a step fails. Set it to `false` to continue.
+
+## Steps
+
+| Field | Meaning |
+| --- | --- |
+| `request` | Path of an existing `.x360.yaml` request |
+| `inline` | A request object with `method` and `url` |
+| `vars` | Variable overrides for this step |
+| `extract` | Values passed to later steps |
+| `tests` | Assertions for this step |
+| `when` | Run the step only when the expression is true |
+| `skip` | Skip the step when the expression is true |
+| `poll` / `retryUntil` | Repeat until `until` matches, or the timeout expires |
+| `loop` | Repeat the step for each item in `from` or `data` |
+
+A script can branch with `pm.execution.setNextRequest("Step name")` or `bru.setNextRequest("Step name")`.
+
+`maxSteps` counts request executions, including polls and loops. `maxLoopIterations` limits one loop. The defaults are 100 and 25.
+
+`loop.data`, request paths, and iteration data must be relative paths inside the collection or workspace. Absolute paths, `..`, and symlinks that leave those roots are rejected.
+
+`when`, `skip`, and `poll.until` run in the script sandbox. They need a trusted workspace. Poll `timeoutMs` is at most 10 minutes, `intervalMs` is at least 100, and `backoff` is between 1 and 10. The result shows the attempt count.
+
+Workflows use the same runner as a normal request, so REST, GraphQL, SOAP, gRPC, WebSocket, and SSE requests work when the request file uses that protocol.
+
+## Run a workflow
+
+```bash
+x360-rover run ./collection/x360.workflow.yaml --env local
+x360-rover run ./collection --workflow "Item lifecycle" --reporter console --reporter junit
+```
+
+The exit code is `1` when a step fails. Extracted values in the report are masked when they contain secrets.
+
+In VS Code or Cursor, open the **Workflows** view and run a workflow. The timeline shows each step, its status, duration, and extracted values. **Ask Copilot** is available on a failed step.
+
+MCP tools `list_workflows` and `run_workflow`, and `@x360` chat, ask for confirmation once per workflow run and list the steps and hosts first. Call `run_workflow` without `confirm` to see that list, then call it again with `confirm: true`. AI tools see variable names, not secret values. Extracted secrets are masked in the timeline and in reports.
+
+Postman import writes `x360.workflow.yaml` with the imported requests in order. Imported `setNextRequest` scripts keep working.
+
+## Related
+
+- [Collections](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/collections.md)
+- [Scripting](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/scripting.md)
+- [CLI](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/cli.md)
+
+---
+
+[Docs home](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md)

@@ -57,6 +57,9 @@ export type { EnvironmentVariable, GlobalsFile } from "./types.js";
 export { parseDotenv, loadDotenvFiles } from "./vars/dotenv.js";
 export { getByJsonPath } from "./vars/jsonpath.js";
 export { runCollection } from "./runner/run.js";
+export { runWorkflow, workflowTimeline, previewWorkflow, parseWorkflow, readWorkflow, findWorkflows, resolveWorkflowPath } from "./workflow/run.js";
+export { confineFile } from "./security/paths.js";
+export type { WorkflowFile, WorkflowStep } from "./workflow/parse.js";
 export { prepareRequest, sendPrepared } from "./http/execute.js";
 export {
   renderConsole,

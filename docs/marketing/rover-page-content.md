@@ -78,7 +78,7 @@ Yes. Set the request protocol to gRPC, load the service from reflection or a `.p
       "name": "X360 Rover",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "1.2.4",
+      "softwareVersion": "1.3.0",
       "url": "https://x360aitech.com/rover",
       "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
       "license": "https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE",

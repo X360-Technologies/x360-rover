@@ -28,6 +28,7 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 ## Guides
 
 - [Collections](guides/collections.md)
+- [Workflows](guides/workflows.md)
 - [Environments and secrets](guides/environments-secrets.md)
 - [HTTP and REST files](guides/http-files.md)
 - [Scripting with pm and bru](guides/scripting.md)
@@ -75,6 +76,7 @@ X360 Rover is a VS Code and Cursor extension plus the `x360-rover` CLI (alias `x
 - [Bruno alternative for VS Code](answers/bruno-alternative-vscode.md)
 - [Run Postman collections in CI](answers/run-postman-collections-in-ci.md)
 - [API testing in Cursor](answers/api-testing-in-cursor.md)
+- [API workflow testing](answers/api-workflow-testing.md)
 - [API collections in git](answers/git-api-collections.md)
 - [Run .http files from VS Code in CI](answers/http-file-vscode-ci.md)
 - [gRPC testing in VS Code](answers/grpc-testing-vscode.md)

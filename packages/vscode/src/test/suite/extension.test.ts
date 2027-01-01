@@ -368,6 +368,20 @@ suite("X360 Rover extension", () => {
     assert.ok(source.includes("x360.debugStoreCertPassphrase"));
   });
 
+  test("workflows view lists a workflow and the run command is registered", async () => {
+    const commands = await vscode.commands.getCommands(true);
+    assert.ok(commands.includes("x360.runWorkflow"));
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const file = path.join(root, "x360.workflow.yaml");
+    fs.writeFileSync(file, "kind: workflow\nname: Sample workflow\nsteps:\n  - name: List\n    request: posts/01-list-posts.x360.yaml\n");
+    try {
+      const names = (await vscode.commands.executeCommand("x360.debugListWorkflows")) as string[];
+      assert.ok(names.includes("Sample workflow"), `workflows view missing Sample workflow: ${names.join(", ")}`);
+    } finally {
+      fs.rmSync(file, { force: true });
+    }
+  });
+
   test("import command is registered and can be cancelled cleanly", async () => {
     const original = vscode.window.showQuickPick;
     vscode.window.showQuickPick = (async () => undefined) as unknown as typeof vscode.window.showQuickPick;

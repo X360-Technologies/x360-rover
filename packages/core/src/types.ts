@@ -413,6 +413,10 @@ export interface RequestRunResult {
   error?: string;
   assertions: AssertionResult[];
   extracts: Record<string, string>;
+  /** Set when a script calls pm.execution.setNextRequest or bru.setNextRequest. */
+  nextRequest?: string;
+  /** Number of poll or retry-until attempts for this step. */
+  pollAttempts?: number;
   requestHeaders?: Record<string, string>;
   response?: HttpResponseData;
   logs: string[];
@@ -477,6 +481,8 @@ export interface RunOptions {
   /** Secret values supplied by the editor secret store. Never written to YAML. */
   secretValues?: Record<string, string>;
   requestFilter?: string;
+  /** Run one request file, including a temporary inline workflow request. */
+  requestPath?: string;
   folderFilter?: string;
   tags?: string[];
   bail?: boolean;
