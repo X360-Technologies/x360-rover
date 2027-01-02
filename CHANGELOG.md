@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2
+
+- Finalized the X360 Rover Source-Available License v1.0 (effective January 2, 2027): removed the draft review note, added definitions, license-key, contribution, termination and cure, export, and general terms, and updated the liability terms. The permitted free uses and the commercial CI/CD and hosted-service requirements are unchanged. Versions received earlier remain under the license they were provided under.
+- packages/core now ships the same LICENSE as the other packages.
+
 ## 1.3.1
 
 - 1.3.1: Adds license clarifications (commercial CI/CD definition, evaluation period, governing law), privacy and trademark notices, and third-party license notices. No functional changes.

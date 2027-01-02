@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [1.3.2](#132)
 - [1.3.1](#131)
 - [1.3.0](#130)
 - [1.2.4](#124)
@@ -13,7 +14,12 @@
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.1**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.2**.
+
+## 1.3.2
+
+- Finalized the X360 Rover Source-Available License v1.0 (effective January 2, 2027): removed the draft review note, added definitions, license-key, contribution, termination and cure, export, and general terms, and updated the liability terms. The permitted free uses and the commercial CI/CD and hosted-service requirements are unchanged. Versions received earlier remain under the license they were provided under.
+- packages/core now ships the same LICENSE as the other packages.
 
 ## 1.3.1
 

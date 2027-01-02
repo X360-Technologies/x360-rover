@@ -96,7 +96,7 @@ Sample requests call [JSONPlaceholder](https://jsonplaceholder.typicode.com). Co
 ## VS Code
 
 1. Build the extension: `npm run package:vsix`
-2. Install `packages/vscode/x360-rover-1.3.1.vsix` with **Extensions: Install from VSIX…**
+2. Install `packages/vscode/x360-rover-1.3.2.vsix` with **Extensions: Install from VSIX…**
 3. Open a folder that contains `x360.collection.yaml`
 4. Use the **X360 Rover** activity bar view to open requests, switch environments, and run collections
 
@@ -219,7 +219,7 @@ Exit code is `1` when a request or assertion fails and `2` when a CI license che
 
 ## CI examples
 
-Commercial CI/CD use requires a license key. Set `X360_LICENSE_KEY`. For a short evaluation, set `X360_LICENSE_GRACE=eval` (prints a warning and continues).
+Commercial CI/CD use requires a license key. Set `X360_LICENSE_KEY`. For a commercial-pipeline evaluation of no more than 30 days, or a non-commercial pipeline, set `X360_LICENSE_GRACE=eval` (prints a warning and continues).
 
 ### GitHub Actions
 
@@ -294,7 +294,7 @@ See [docs/import.md](docs/import.md). Supported sources: Bruno `.bru`, Postman c
 
 This repository is **source-available**, not OSI open source. See [LICENSE](LICENSE) and [docs/licensing.md](docs/licensing.md).
 
-Local runs never need a key. Commercial CI/CD needs `X360_LICENSE_KEY`.
+Local runs never need a key. Commercial CI/CD needs `X360_LICENSE_KEY`. Offering X360 Rover as a hosted or managed service requires a commercial license. See [LICENSE](LICENSE).
 
 ## Monorepo
 

@@ -1,6 +1,6 @@
 {
   "name": "@x360ai/rover-core",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Shared engine for X360 Rover: collections, variables, HTTP, scripts, assertions, reporters, importers",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
@@ -27,10 +27,12 @@
   },
   "files": [
     "dist",
-    "schemas"
+    "schemas",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs => fs.copyFileSync('../../THIRD_PARTY_NOTICES', 'THIRD_PARTY_NOTICES'))\"",
     "lint": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"

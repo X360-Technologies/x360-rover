@@ -1629,6 +1629,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog
 
 ## Contents
 
+- [1.3.2](#132)
 - [1.3.1](#131)
 - [1.3.0](#130)
 - [1.2.4](#124)
@@ -1640,7 +1641,12 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.1**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.2**.
+
+## 1.3.2
+
+- Finalized the X360 Rover Source-Available License v1.0 (effective January 2, 2027): removed the draft review note, added definitions, license-key, contribution, termination and cure, export, and general terms, and updated the liability terms. The permitted free uses and the commercial CI/CD and hosted-service requirements are unchanged. Versions received earlier remain under the license they were provided under.
+- packages/core now ships the same LICENSE as the other packages.
 
 ## 1.3.1
 
@@ -1980,7 +1986,7 @@ X360 Rover is built to run the same YAML collection locally and in CI. The CLI i
 
 ## License in CI
 
-Commercial CI/CD use requires a license key. Set `X360_LICENSE_KEY`. Local runs never need a key. For a short evaluation, set `X360_LICENSE_GRACE=eval` or pass `--license-grace` (prints a warning and continues).
+Commercial CI/CD use requires a license key. Set `X360_LICENSE_KEY`. Local runs never need a key. For a commercial-pipeline evaluation of no more than 30 days, or a non-commercial pipeline, set `X360_LICENSE_GRACE=eval` or pass `--license-grace` (prints a warning and continues).
 
 CI detection looks for variables such as `CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `TF_BUILD`, `JENKINS_URL`, and `BITBUCKET_BUILD_NUMBER`. A failed license check exits with code `2`.
 
@@ -2042,7 +2048,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/cli.md
 - [Related](#related)
 
 
-The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.3.1 help output.
+The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.3.2 help output.
 
 Always display the product as **X360 Rover**. The binary name is `x360-rover` because other products already use the short name Rover.
 
@@ -2621,7 +2627,7 @@ npm install
 npm run package:vsix
 ```
 
-Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.3.1.vsix`.
+Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.3.2.vsix`.
 
 ### Cursor
 
@@ -3822,13 +3828,14 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/licensing
 - [Related](#related)
 
 
-X360 Rover is **source-available**, not OSI open source. The license text is [LICENSE](https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE) in the repository. The repository notes that the license needs legal review.
+X360 Rover is **source-available**, not OSI open source. The license text is the [X360 Rover Source-Available License v1.0](https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE) (effective January 2, 2027).
 
 ## Permitted without a commercial license
 
 - Personal, educational, and evaluation use
 - Local developer use, including authoring and running collections on a workstation or in the VS Code / Cursor extension
 - Reading, modifying, and contributing to the source
+- Pipelines for personal, educational, or other non-commercial projects
 
 ## Commercial CI/CD and hosted use
 
@@ -3836,7 +3843,7 @@ You may not use the software in a commercial continuous-integration or continuou
 
 A commercial continuous-integration or continuous-delivery pipeline is any automated pipeline used by or for a business or other organization in connection with its commercial products or services. You may use the software without a commercial license in pipelines for personal, educational or other non-commercial projects. You may also use the software in a commercial pipeline solely to evaluate it, for no more than 30 days. Whether the command-line runner detects a pipeline or enforces a license-key check does not change these terms.
 
-The CLI requires a valid `X360_LICENSE_KEY` in detected CI environments. Local runs do not require a key. For a commercial-pipeline evaluation of no more than 30 days, set `X360_LICENSE_GRACE=eval`.
+The CLI checks for a valid `X360_LICENSE_KEY` in detected CI environments. Local runs do not require a key. For a use the license allows without a commercial license, such as a non-commercial pipeline or a commercial-pipeline evaluation of no more than 30 days, you can set `X360_LICENSE_GRACE=eval` if the CLI asks for a key. Keys are issued to a named licensee; see the LICENSE for terms.
 
 This site does not publish commercial prices. Contact [support@x360aitech.com](mailto:support@x360aitech.com) or [x360aitech.com](https://x360aitech.com/).
 
@@ -3945,7 +3952,7 @@ Yes. Set the request protocol to gRPC, load the service from reflection or a `.p
       "name": "X360 Rover",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "1.3.1",
+      "softwareVersion": "1.3.2",
       "url": "https://x360aitech.com/rover",
       "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
       "license": "https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE",

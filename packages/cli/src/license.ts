@@ -62,7 +62,6 @@ const CI_MARKERS = [
 ];
 
 export function isCiEnvironment(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.X360_FORCE_LOCAL === "1") return false;
   return CI_MARKERS.some((key) => {
     const value = env[key];
     if (value == null || value === "") return false;
@@ -151,9 +150,9 @@ export function checkLicense(options: {
       ci: true,
       grace: false,
       reason:
-        "X360 Rover detected a CI/CD environment. Commercial use in CI/CD requires a license key.\n" +
+        "X360 Rover detected a CI/CD environment. Commercial CI/CD use requires a license key.\n" +
         "Set X360_LICENSE_KEY or pass --license <key>. Local runs never need a key.\n" +
-        "Evaluation: set X360_LICENSE_GRACE=eval to continue with a warning.\n" +
+        "Evaluation (up to 30 days) or non-commercial pipelines: set X360_LICENSE_GRACE=eval to continue with a warning.\n" +
         "Contact X360 AI Tech: https://x360aitech.com or support@x360aitech.com",
     };
   }

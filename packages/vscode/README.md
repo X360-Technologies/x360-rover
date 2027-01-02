@@ -2,7 +2,7 @@
 
 Local-first API testing for VS Code, Cursor, and CI/CD, including gRPC. Collections are plain YAML files in your own repository. The `x360-rover` CLI (`x360` alias) runs the same collections in pipelines.
 
-X360 Rover is source-available. Local developer use is free. Commercial CI/CD use and offering it as a hosted or managed service require a paid license.
+X360 Rover is source-available. Local developer use is free. Commercial CI/CD use and offering it as a hosted or managed service require a commercial license.
 
 **Featured: gRPC testing in VS Code and Cursor.** Unary and streaming calls, reflection or a `.proto` file, metadata auth, deadlines, and TLS. Since 1.2.4, tests can assert real gRPC status codes and names such as `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`, and the Auth tab can set a client certificate, client key, PFX, passphrase, and custom CA. Guide: [docs/guides/grpc.md](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md). Product page: [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
 
@@ -86,7 +86,7 @@ x360-rover mcp
 
 ## CI
 
-Commercial CI/CD use requires `X360_LICENSE_KEY`. Local runs do not need a key.
+Commercial CI/CD use requires `X360_LICENSE_KEY`. Local runs do not need a key. For a commercial-pipeline evaluation of no more than 30 days, set `X360_LICENSE_GRACE=eval`.
 
 ```yaml
 - uses: actions/setup-node@v4
@@ -104,7 +104,7 @@ Supported sources: Bruno `.bru`, Postman collection v2.1 and environments, and O
 
 ## Licensing
 
-X360 Rover is source-available. Local developer use is free. Commercial CI/CD and hosted use need a paid license. See [LICENSE](https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE) and [licensing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/licensing.md).
+X360 Rover is source-available. Local developer use is free. Commercial CI/CD use and offering it as a hosted or managed service require a commercial license. See [LICENSE](https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE) and [licensing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/licensing.md).
 
 ## Privacy
 

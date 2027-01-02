@@ -1,77 +1,249 @@
 X360 Rover Source-Available License
 Version 1.0
 
-Copyright (c) 2026 X360 Technologies Limited (X360 AI Tech)
+Effective January 2, 2027
 
-This license is a custom fair-source / source-available license. It is
-inspired by the Functional Source License, Elastic License 2.0, and
-Business Source License. It is NOT an OSI-approved open source license.
-This text needs legal review before production use.
+Copyright (c) 2026-2027 X360 Technologies Limited (X360 AI Tech)
 
-1. Grant
+X360 Rover is source-available software. Its source code is publicly
+available under this license. This is not an OSI-approved open source
+license.
 
-Subject to the limitations below, X360 AI Tech grants you a worldwide,
+By installing, copying, modifying, or using the Software, you agree to
+this license. If you do not agree, do not install, copy, modify, or use
+the Software.
+
+1. Definitions
+
+"Software" means the X360 Rover software, including the VS Code and Cursor
+extension, the x360-rover command-line runner (including its MCP server
+mode), the shared engine, the Docker image, and their source code and
+documentation, as made available by the Licensor, together with any
+modified version of them.
+
+"Licensor" means X360 Technologies Limited, which does business as
+X360 AI Tech.
+
+"You" means the individual or Organization exercising rights under this
+license. If you use the Software on behalf of an Organization, "You" also
+includes that Organization, and you confirm that you are authorized to
+accept this license for it.
+
+"Organization" means any company, partnership, government body,
+non-profit, or other legal entity.
+
+"Local Developer Use" means authoring, editing, and running collections,
+requests, and workflows on a workstation or other machine operated by a
+developer, including in the VS Code or Cursor extension, the command-line
+runner, and the MCP server, where the run is not part of an automated
+continuous-integration or continuous-delivery pipeline.
+
+"Commercial CI/CD Use" means use of the Software in a commercial
+continuous-integration or continuous-delivery pipeline. A commercial
+continuous-integration or continuous-delivery pipeline is any automated
+pipeline used by or for a business or other Organization in connection
+with its commercial products or services.
+
+"Hosted Service" means offering the Software, or a modified version or
+substantial part of it, to third parties as a hosted or managed service,
+including making its functionality available to third parties over a
+network.
+
+"Commercial License" means a written agreement, order, or other written
+terms under which the Licensor permits Commercial CI/CD Use, a Hosted
+Service, or another use that this license does not permit without one.
+
+"License Key" means a license key or token issued by the Licensor, or by
+someone acting with its written permission, that the command-line runner
+can verify.
+
+"Contribution" means any change, addition, or other material that you
+intentionally submit to the Licensor for inclusion in the Software, for
+example through a pull request, issue, or patch.
+
+2. Free grant
+
+Subject to this license, the Licensor grants you a worldwide,
 royalty-free, non-exclusive license to use, copy, modify, and distribute
-the software and its source code.
+the Software and its source code.
 
-2. Permitted use
+You may use the Software without a Commercial License for:
 
-You may use the software without a commercial license for:
+- personal, educational, and evaluation use;
+- Local Developer Use, including by developers working for a business or
+  other Organization;
+- reading, modifying, and contributing to the source code; and
+- pipelines for personal, educational, or other non-commercial projects,
+  as described in section 3.
 
-- personal, educational, and evaluation use
-- local developer use, including authoring and running collections on a
-  workstation or in the VS Code / Cursor extension
-- reading, modifying, and contributing to the source
+Redistribution. You may redistribute the Software, or a modified version,
+in source or compiled form, only if you:
 
-3. Commercial CI/CD and hosted use
+- include a copy of this license with it;
+- retain all copyright, license, and other notices, including
+  THIRD_PARTY_NOTICES; and
+- do not license it, or any part of it, under terms that remove or relax
+  the restrictions in this license.
 
-You may not use the software in a commercial continuous-integration or
-continuous-delivery pipeline, or offer it as a hosted or managed service,
-unless you have a commercial license from X360 AI Tech.
+Redistribution does not give anyone the right to make Commercial CI/CD
+Use of the Software, or to offer it as a Hosted Service, without a
+Commercial License.
+
+3. Commercial CI/CD and Hosted Service use
+
+You may not make Commercial CI/CD Use of the Software, or offer it as a
+Hosted Service, unless you have a Commercial License from the Licensor.
 
 A commercial continuous-integration or continuous-delivery pipeline is any automated pipeline used by or for a business or other organization in connection with its commercial products or services. You may use the software without a commercial license in pipelines for personal, educational or other non-commercial projects. You may also use the software in a commercial pipeline solely to evaluate it, for no more than 30 days. Whether the command-line runner detects a pipeline or enforces a license-key check does not change these terms.
 
-The command-line runner enforces this by requiring a valid
-X360_LICENSE_KEY in detected CI environments. Local runs do not require a
-key.
+The command-line runner checks for a valid License Key in CI environments
+that it detects. Local runs do not require a key.
 
-4. License keys
+4. Commercial licenses and license keys
 
-You may not circumvent, disable, or tamper with license-key checks, or
-generate license keys unless you are X360 AI Tech or acting with its
-written permission.
+Where the command-line runner requests a License Key for a use that
+requires a Commercial License, you must provide a valid License Key issued
+for that use. If the runner requests a key for a use that this license
+allows without a Commercial License, such as a pipeline for a personal,
+educational, or other non-commercial project, or a commercial-pipeline
+evaluation of no more than 30 days, you may use the runner's built-in
+evaluation option instead. Doing so for such a use is not circumvention.
 
-5. Redistribution
+You may not circumvent, disable, or tamper with license-key checks or CI
+detection, or generate, forge, alter, or share License Keys, unless you
+are the Licensor or acting with its written permission.
 
-If you redistribute the software or a modified version, you must include
-this license and retain copyright notices. You may not relicense the
-software under terms that remove the commercial CI/CD restriction.
+A License Key is personal to the licensee named in it or in the related
+Commercial License. It may be used only by that licensee and the people
+authorized under its Commercial License, within any seat, term, or other
+limits stated there.
 
-6. Trademarks
+Each Commercial License is governed by its own written or order terms. If
+those terms conflict with this license, they prevail for the uses they
+cover. Uses that a Commercial License does not cover remain subject to
+this license.
 
-This license does not grant rights to the names "X360", "X360 Rover",
-or "X360 AI Tech", except as needed to describe the origin of the software.
+5. Restrictions
 
-7. No warranty
+Except as this license or a Commercial License expressly allows, you may
+not:
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+- remove, alter, or obscure any copyright, license, trademark, or other
+  notice in the Software;
+- circumvent, disable, or tamper with license-key checks or other
+  technical measures in the Software;
+- use the names, logos, or trademarks of the Licensor except as section 7
+  allows; or
+- offer the Software, or a modified version or substantial part of it, as
+  a Hosted Service, or otherwise offer a competing hosted or managed
+  service based on it, without a Commercial License.
 
-8. Limitation of liability
+6. Contributions
 
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, X360 TECHNOLOGIES LIMITED SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR THE USE OF THE SOFTWARE. NOTHING IN THIS LICENSE EXCLUDES OR LIMITS LIABILITY THAT CANNOT BE EXCLUDED OR LIMITED UNDER APPLICABLE LAW.
+By submitting a Contribution, you represent that you have the right to
+submit it, and you grant X360 Technologies Limited a perpetual, worldwide,
+non-exclusive, royalty-free license to use, copy, modify, distribute, and
+sublicense your Contribution under any license, including commercial
+licenses. You retain copyright in your Contribution. Unless you state
+otherwise in writing when you submit it, a Contribution is provided under
+these terms, and no other terms apply to it.
 
-9. Termination
+7. Trademarks
 
-This license ends automatically if you breach it. Sections 6–8, 10 and 11 survive.
+This license does not grant rights to the names "X360", "X360 Rover", or
+"X360 AI Tech", or to the Licensor's logos, except as needed to describe
+the origin of the Software, to reproduce notices as section 2 requires,
+or as applicable law otherwise permits. If you distribute a modified
+version, you may not present it as an official release of the Licensor or
+use these names in a way that suggests the Licensor endorses it.
 
-10. Third-party components
+8. Termination and cure
+
+This license ends automatically if you breach it. If this is your first
+breach and you cure it within 30 days after the Licensor notifies you of
+it, this license is reinstated, retroactively to the date it ended,
+unless the Licensor has told you in writing that the breach cannot be
+cured. A later breach ends this license without a right to cure, unless
+the Licensor agrees otherwise in writing.
+
+When this license ends, you must stop using the Software under it. Copies
+that you distributed to others before termination, in compliance with
+this license, remain under this license for those recipients, as long as
+they comply with it. Rights under a Commercial License are governed by
+that Commercial License, including its termination terms.
+
+9. No warranty
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OR
+CONDITION OF ANY KIND, EXPRESS, IMPLIED, OR STATUTORY, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, MERCHANTABLE QUALITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NONINFRINGEMENT. THE LICENSOR
+DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE, UNINTERRUPTED, OR
+SECURE, OR THAT IT WILL MEET YOUR REQUIREMENTS. YOU USE THE SOFTWARE AT
+YOUR OWN RISK.
+
+10. Limitation of liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, X360 TECHNOLOGIES
+LIMITED SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY
+ARISING FROM THE SOFTWARE, THIS LICENSE, OR THE USE OF OR INABILITY TO USE
+THE SOFTWARE, INCLUDING ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL,
+EXEMPLARY, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS, REVENUE, DATA,
+GOODWILL, OR BUSINESS INTERRUPTION, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES, AND WHETHER THE CLAIM IS IN CONTRACT, TORT (INCLUDING
+NEGLIGENCE), OR OTHERWISE.
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE TOTAL AGGREGATE
+LIABILITY OF X360 TECHNOLOGIES LIMITED ARISING OUT OF OR RELATING TO THE
+SOFTWARE OR THIS LICENSE SHALL NOT EXCEED: (A) FOR USE UNDER THIS LICENSE
+WITHOUT A COMMERCIAL LICENSE, CAD $100; OR (B) FOR A COMMERCIAL LICENSEE,
+THE FEES THAT LICENSEE PAID TO X360 TECHNOLOGIES LIMITED FOR THE SOFTWARE
+IN THE 12 MONTHS BEFORE THE CLAIM AROSE.
+
+NOTHING IN THIS LICENSE EXCLUDES OR LIMITS LIABILITY THAT CANNOT BE
+EXCLUDED OR LIMITED UNDER APPLICABLE LAW, INCLUDING LIABILITY FOR FRAUD OR
+FRAUDULENT MISREPRESENTATION. NOTHING IN THIS LICENSE LIMITS ANY RIGHTS
+YOU HAVE UNDER APPLICABLE CONSUMER PROTECTION LAW, INCLUDING THE CONSUMER
+PROTECTION ACT, 2002 (ONTARIO) WHERE IT APPLIES.
+
+11. Third-party components
 
 Third-party components included in the software remain subject to their own licenses. Nothing in this license restricts rights granted under those licenses.
 
-11. Governing law
+12. Privacy
 
-This license is governed by the laws of the Province of Ontario and the federal laws of Canada applicable there. The courts located in Toronto, Ontario have exclusive jurisdiction, except where applicable law gives a user a mandatory right to bring proceedings elsewhere.
+The Software runs on your machine and sends no telemetry to the Licensor.
+See PRIVACY.md for details.
+
+13. Export and sanctions
+
+You must comply with all applicable export control, sanctions, and trade
+laws when using, copying, or distributing the Software, and you may not
+use or distribute it where those laws prohibit it.
+
+14. Governing law
+
+This license is governed by the laws of the Province of Ontario and the federal laws of Canada applicable there. The courts located in Toronto, Ontario have exclusive jurisdiction, except where applicable law gives a user a mandatory right to bring proceedings elsewhere. The United Nations Convention on Contracts for the International Sale of Goods does not apply to this license.
+
+15. General
+
+For use of the Software without a Commercial License, this license is the
+entire agreement between you and the Licensor about the Software and
+replaces any earlier discussions about that use. If any provision of this
+license is held unenforceable, it will be enforced to the maximum extent
+permitted, and the remaining provisions will stay in effect. A failure or
+delay by the Licensor in enforcing this license is not a waiver. You may
+not assign this license except with the Licensor's written consent. The
+Licensor may assign this license, for example in connection with a merger,
+reorganization, or sale of the Software.
+
+The Licensor may publish new versions of this license, or a different
+license, for later versions of the Software. Any change applies only to
+versions of the Software released with the changed license. A version of
+the Software that you received stays under the license it was provided
+under.
+
+Sections 5, 6, 7, 8 (the obligation to stop use), 9, 10, 11, 13, 14, and
+15 survive termination of this license.
 
 Contact: support@x360aitech.com · https://x360aitech.com
