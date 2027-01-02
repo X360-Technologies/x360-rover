@@ -44,7 +44,7 @@ jobs:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: npx --yes ovsx publish packages/vscode/*.vsix -p "$OVSX_PAT"
       - name: GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             packages/vscode/*.vsix
