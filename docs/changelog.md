@@ -2,6 +2,7 @@
 
 ## Contents
 
+- [1.3.1](#131)
 - [1.3.0](#130)
 - [1.2.4](#124)
 - [1.2.3](#123)
@@ -12,7 +13,11 @@
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.0**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.1**.
+
+## 1.3.1
+
+- 1.3.1: Adds license clarifications (commercial CI/CD definition, evaluation period, governing law), privacy and trademark notices, and third-party license notices. No functional changes.
 
 ## 1.3.0
 

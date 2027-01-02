@@ -7,6 +7,7 @@ X360 Rover sends requests to the APIs and authentication servers you configure. 
 - No account is required.
 - Secrets belong in the process environment, a gitignored `.env` file, or the editor secret store. Do not put secret values in environment YAML.
 - Run history is optional, stored in `.x360/history.jsonl`, redacted, and capped. Delete that folder to remove it.
+- If a future version adds telemetry, it will be off until you opt in.
 
 See the [X360 AI privacy policy](https://x360aitech.com/privacy).
 

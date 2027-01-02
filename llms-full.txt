@@ -1629,6 +1629,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog
 
 ## Contents
 
+- [1.3.1](#131)
 - [1.3.0](#130)
 - [1.2.4](#124)
 - [1.2.3](#123)
@@ -1639,7 +1640,11 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/changelog
 - [1.0.x and 0.1.0](#10x-and-010)
 
 
-This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.0**.
+This page summarizes the repository [CHANGELOG.md](https://github.com/X360-Technologies/x360-rover/blob/develop/CHANGELOG.md). Current documented version: **1.3.1**.
+
+## 1.3.1
+
+- 1.3.1: Adds license clarifications (commercial CI/CD definition, evaluation period, governing law), privacy and trademark notices, and third-party license notices. No functional changes.
 
 ## 1.3.0
 
@@ -2037,7 +2042,7 @@ URL: https://github.com/X360-Technologies/x360-rover/blob/develop/docs/cli.md
 - [Related](#related)
 
 
-The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.3.0 help output.
+The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.3.1 help output.
 
 Always display the product as **X360 Rover**. The binary name is `x360-rover` because other products already use the short name Rover.
 
@@ -2616,7 +2621,7 @@ npm install
 npm run package:vsix
 ```
 
-Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.3.0.vsix`.
+Then use **Extensions: Install from VSIX…** and select `packages/vscode/x360-rover-1.3.1.vsix`.
 
 ### Cursor
 
@@ -3940,7 +3945,7 @@ Yes. Set the request protocol to gRPC, load the service from reflection or a `.p
       "name": "X360 Rover",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "1.3.0",
+      "softwareVersion": "1.3.1",
       "url": "https://x360aitech.com/rover",
       "downloadUrl": "https://marketplace.visualstudio.com/items?itemName=x360aitech.x360-rover",
       "license": "https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE",
