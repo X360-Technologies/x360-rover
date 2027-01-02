@@ -49,6 +49,12 @@ substantial part of it, to third parties as a hosted or managed service,
 including making its functionality available to third parties over a
 network.
 
+Making the Software available only to the employees and individual
+contractors of an Organization, for that Organization's own internal use,
+is not a Hosted Service, as long as it is not made available to customers
+or other outside parties. Any automated pipeline that such an internal
+service runs is still subject to the rules for Commercial CI/CD Use.
+
 "Commercial License" means a written agreement, order, or other written
 terms under which the Licensor permits Commercial CI/CD Use, a Hosted
 Service, or another use that this license does not permit without one.

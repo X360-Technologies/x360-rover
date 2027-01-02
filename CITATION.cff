@@ -9,7 +9,7 @@ authors:
 repository-code: https://github.com/X360-Technologies/x360-rover
 url: https://x360aitech.com/rover
 license-url: https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE
-version: 1.2.2
+version: 1.3.2
 abstract: Local-first API testing for VS Code, Cursor, and CI/CD. Collections are YAML files in git.
 keywords:
   - api-testing
