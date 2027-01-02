@@ -1,6 +1,6 @@
 {
   "name": "@x360ai/rover",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "X360 Rover CLI (x360-rover, alias x360) for API collections in CI/CD, with JUnit reports and secrets from the environment",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
@@ -24,7 +24,8 @@
   "files": [
     "dist",
     "README.md",
-    "THIRD_PARTY_NOTICES"
+    "THIRD_PARTY_NOTICES",
+    "LICENSE"
   ],
   "main": "./dist/cli.js",
   "scripts": {
@@ -35,7 +36,7 @@
     "start": "node dist/cli.js"
   },
   "dependencies": {
-    "@x360ai/rover-core": "1.3.1",
+    "@x360ai/rover-core": "1.3.2",
     "commander": "^13.1.0"
   },
   "devDependencies": {

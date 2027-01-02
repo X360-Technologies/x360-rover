@@ -6,13 +6,14 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { startMockServer } from "../../core/test/helpers/mock-server.js";
+import { localEnv } from "./local-env.js";
 
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/cli.js");
 
 function run(args: string[], env: NodeJS.ProcessEnv = {}): Promise<{ status: number | null; stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [cli, ...args], {
-      env: { ...process.env, ...env, X360_FORCE_LOCAL: env.CI ? undefined : "1" },
+      env: localEnv(env),
     });
     let stdout = "";
     let stderr = "";
@@ -62,7 +63,7 @@ describe("CLI e2e", () => {
   it("runs locally without a license and writes valid reports", async () => {
     const result = await run(
       ["run", collection, "--env", "local", "--request", "Echo", "--reporter", "console", "--reporter", "json", "--reporter", "junit", "--reporter", "html", "--out", outDir],
-      { API_TOKEN: "super-secret-token", X360_FORCE_LOCAL: "1" },
+      { API_TOKEN: "super-secret-token" },
     );
     expect(result.status).toBe(0);
     const combined = `${result.stdout}\n${result.stderr}`;
@@ -78,18 +79,16 @@ describe("CLI e2e", () => {
   });
 
   it("filters tags, bails, and returns non-zero on failure", async () => {
-    const tagged = await run(["run", collection, "--tag", "smoke", "--reporter", "console"], { X360_FORCE_LOCAL: "1" });
+    const tagged = await run(["run", collection, "--tag", "smoke", "--reporter", "console"]);
     expect(tagged.status).toBe(0);
-    const failed = await run(["run", collection, "--bail", "--reporter", "console"], { X360_FORCE_LOCAL: "1" });
+    const failed = await run(["run", collection, "--bail", "--reporter", "console"]);
     expect(failed.status).toBe(1);
   });
 
   it("runs iterations from CSV", async () => {
     const csv = path.join(collection, "rows.csv");
     fs.writeFileSync(csv, "n\n1\n2\n");
-    const result = await run(["run", collection, "--request", "Echo", "--iteration-data", csv, "--reporter", "json", "--out", outDir], {
-      X360_FORCE_LOCAL: "1",
-    });
+    const result = await run(["run", collection, "--request", "Echo", "--iteration-data", csv, "--reporter", "json", "--out", outDir]);
     expect(result.status).toBe(0);
     const json = JSON.parse(fs.readFileSync(path.join(outDir, "x360-report.json"), "utf8"));
     expect(json.total).toBe(2);
@@ -98,7 +97,7 @@ describe("CLI e2e", () => {
   it("enforces the CI license gate", () => {
     const denied = spawnSync(process.execPath, [cli, "license"], {
       encoding: "utf8",
-      env: { ...process.env, CI: "true", X360_FORCE_LOCAL: "", X360_LICENSE_KEY: "", X360_LICENSE_GRACE: "" },
+      env: { ...process.env, CI: "true", X360_LICENSE_KEY: "", X360_LICENSE_GRACE: "" },
     });
     expect(denied.status).toBe(2);
 
@@ -116,7 +115,7 @@ describe("CLI e2e", () => {
     const token = `x360lic.v1.${payloadB64}.${sign(null, Buffer.from(payloadB64), privateKey).toString("base64url")}`;
     const wrong = spawnSync(process.execPath, [cli, "license"], {
       encoding: "utf8",
-      env: { ...process.env, CI: "true", X360_FORCE_LOCAL: "", X360_LICENSE_KEY: token },
+      env: { ...process.env, CI: "true", X360_LICENSE_KEY: token },
     });
     expect(wrong.status).toBe(2);
     expect(publicKey).toBeTruthy();
@@ -125,7 +124,7 @@ describe("CLI e2e", () => {
       "x360lic.v1.eyJpc3MiOiJYMzYwIEFJIFRlY2giLCJsaWNlbnNlZSI6IlgzNjAgUm92ZXIgQ0kiLCJwbGFuIjoiY2kiLCJzZWF0cyI6NSwiaWF0IjoxNzk4NzUxODQ3LCJleHAiOjIxMTQxMTE4NDd9.D8LcxEnfKpDyFNLDw1Tum63zXrFOh1DTkoAVbWyVYgcE3wT4rniN7xKoDvEESsP72h-fOTQ1T3DypXWA4FA6BA";
     const rejected = spawnSync(process.execPath, [cli, "license"], {
       encoding: "utf8",
-      env: { ...process.env, CI: "true", X360_FORCE_LOCAL: "", X360_LICENSE_KEY: oldDevLicense },
+      env: { ...process.env, CI: "true", X360_LICENSE_KEY: oldDevLicense },
     });
     expect(rejected.status).toBe(2);
   });

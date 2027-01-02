@@ -25,7 +25,7 @@ describe("CI detection", () => {
     expect(isCiEnvironment({ JENKINS_URL: "http://jenkins" })).toBe(true);
     expect(isCiEnvironment({ BITBUCKET_BUILD_NUMBER: "12" })).toBe(true);
     expect(isCiEnvironment({})).toBe(false);
-    expect(isCiEnvironment({ CI: "true", X360_FORCE_LOCAL: "1" })).toBe(false);
+    expect(isCiEnvironment({ CI: "true" })).toBe(true);
   });
 });
 

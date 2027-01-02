@@ -12,7 +12,7 @@ X360 Rover is built to run the same YAML collection locally and in CI. The CLI i
 
 ## License in CI
 
-Commercial CI/CD use requires a license key. Set `X360_LICENSE_KEY`. Local runs never need a key. For a short evaluation, set `X360_LICENSE_GRACE=eval` or pass `--license-grace` (prints a warning and continues).
+Commercial CI/CD use requires a license key. Set `X360_LICENSE_KEY`. Local runs never need a key. For a commercial-pipeline evaluation of no more than 30 days, or a non-commercial pipeline, set `X360_LICENSE_GRACE=eval` or pass `--license-grace` (prints a warning and continues).
 
 CI detection looks for variables such as `CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `TF_BUILD`, `JENKINS_URL`, and `BITBUCKET_BUILD_NUMBER`. A failed license check exits with code `2`.
 

@@ -24,7 +24,7 @@ const result = spawnSync(
     "--out",
     out,
   ],
-  { stdio: "inherit", env: { ...process.env, API_TOKEN: process.env.API_TOKEN || "demo-token", X360_FORCE_LOCAL: "1" } },
+  { stdio: "inherit", env: { ...process.env, API_TOKEN: process.env.API_TOKEN || "demo-token" } },
 );
 
 if (result.status !== 0) process.exit(result.status ?? 1);

@@ -4,13 +4,14 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { localEnv } from "./local-env.js";
 
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/cli.js");
 
 function run(args: string[], env: NodeJS.ProcessEnv = {}, input?: string) {
   return new Promise<{ status: number | null; stdout: string; stderr: string }>((resolve, reject) => {
     const child = spawn(process.execPath, [cli, ...args], {
-      env: { ...process.env, X360_FORCE_LOCAL: "1", ...env },
+      env: localEnv(env),
     });
     let stdout = "";
     let stderr = "";
@@ -38,7 +39,7 @@ describe("CLI commands and UX", () => {
     expect(runHelp.stdout).toContain("Prefer X360_CLIENT_CERT_PASSPHRASE");
     expect(runHelp.stdout).toContain("shell history");
     const version = await run(["--version"]);
-    expect(version.stdout).toContain("1.3.1");
+    expect(version.stdout).toContain("1.3.2");
   });
 
   it("does not print a client certificate passphrase", async () => {

@@ -8,10 +8,11 @@ import { runDoctor } from "../src/doctor.js";
 import { checkLicense, decodeLicenseToken } from "../src/license.js";
 import { handleMcpMessage, startMcpServer } from "../src/mcp.js";
 import { startMockServer } from "../../core/test/helpers/mock-server.js";
+import { clearCiMarkers } from "./local-env.js";
 
 describe("CLI coverage for Vitest 4", () => {
   it("prints verbose and debug output and rejects a bad env-var", async () => {
-    process.env.X360_FORCE_LOCAL = "1";
+    clearCiMarkers();
     const server = await startMockServer();
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cli-verbose-"));
     const out = fs.mkdtempSync(path.join(os.tmpdir(), "cli-verbose-out-"));
@@ -39,7 +40,7 @@ describe("CLI coverage for Vitest 4", () => {
     expect(await handleMcpMessage({ method: "notifications/initialized" })).toBeUndefined();
     expect(await handleMcpMessage({ id: 1 })).toBeUndefined();
     const init = (await handleMcpMessage({ id: 2, method: "initialize" })) as { result: { serverInfo: { version: string } } };
-    expect(init.result.serverInfo.version).toBe("1.3.1");
+    expect(init.result.serverInfo.version).toBe("1.3.2");
     const listed = (await handleMcpMessage({ id: 8, method: "tools/list" })) as { result: { tools: Array<{ name: string; description: string }> } };
     expect(JSON.stringify(listed)).not.toMatch(/passphrase/i);
     const workflowDir = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-wf-"));

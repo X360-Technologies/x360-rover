@@ -6,13 +6,14 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { handleMcpMessage } from "../src/mcp.js";
 import { runCli } from "../src/cli.js";
+import { localEnv } from "./local-env.js";
 
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/cli.js");
 
 function run(args: string[]) {
   return new Promise<{ status: number | null; stdout: string; stderr: string }>((resolve, reject) => {
     const child = spawn(process.execPath, [cli, ...args], {
-      env: { ...process.env, X360_FORCE_LOCAL: "1" },
+      env: localEnv(),
     });
     let stdout = "";
     let stderr = "";

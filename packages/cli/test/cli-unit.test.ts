@@ -6,10 +6,11 @@ import { handleMcpMessage } from "../src/mcp.js";
 import { runCli } from "../src/cli.js";
 import { checkLicense, decodeLicenseToken } from "../src/license.js";
 import { startMockServer } from "../../core/test/helpers/mock-server.js";
+import { clearCiMarkers } from "./local-env.js";
 
 describe("CLI in-process coverage", () => {
   it("runs init, snippet, import, license, and a local collection", async () => {
-    process.env.X360_FORCE_LOCAL = "1";
+    clearCiMarkers();
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cli-unit-"));
     expect(await runCli(["node", "x360-rover", "init", dir])).toBe(0);
     fs.rmSync(path.join(dir, "get-posts.x360.yaml"));
@@ -115,7 +116,7 @@ describe("CLI in-process coverage", () => {
   });
 
   it("runs with env-var overrides and reports a failed collection", async () => {
-    process.env.X360_FORCE_LOCAL = "1";
+    clearCiMarkers();
     const server = await startMockServer();
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cli-fail-"));
     fs.writeFileSync(
