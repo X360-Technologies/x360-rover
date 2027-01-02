@@ -13,7 +13,7 @@
 - [Related](#related)
 
 
-The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.3.0 help output.
+The `x360-rover` CLI is the runner for local and CI execution. `x360` is a short alias. This reference matches `x360-rover` 1.3.1 help output.
 
 Always display the product as **X360 Rover**. The binary name is `x360-rover` because other products already use the short name Rover.
 

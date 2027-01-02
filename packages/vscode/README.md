@@ -2,6 +2,8 @@
 
 Local-first API testing for VS Code, Cursor, and CI/CD, including gRPC. Collections are plain YAML files in your own repository. The `x360-rover` CLI (`x360` alias) runs the same collections in pipelines.
 
+X360 Rover is source-available. Local developer use is free. Commercial CI/CD use and offering it as a hosted or managed service require a paid license.
+
 **Featured: gRPC testing in VS Code and Cursor.** Unary and streaming calls, reflection or a `.proto` file, metadata auth, deadlines, and TLS. Since 1.2.4, tests can assert real gRPC status codes and names such as `OK`, `NOT_FOUND`, and `UNAUTHENTICATED`, and the Auth tab can set a client certificate, client key, PFX, passphrase, and custom CA. Guide: [docs/guides/grpc.md](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/guides/grpc.md). Product page: [https://x360aitech.com/rover/grpc-testing](https://x360aitech.com/rover/grpc-testing).
 
 **Docs:** [Documentation](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/README.md) · [Install](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/getting-started.md) · [Product page](https://x360aitech.com/rover) · [CI/CD](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/ci/overview.md) · [Security](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/security.md)
@@ -103,3 +105,9 @@ Supported sources: Bruno `.bru`, Postman collection v2.1 and environments, and O
 ## Licensing
 
 X360 Rover is source-available. Local developer use is free. Commercial CI/CD and hosted use need a paid license. See [LICENSE](https://github.com/X360-Technologies/x360-rover/blob/develop/LICENSE) and [licensing](https://github.com/X360-Technologies/x360-rover/blob/develop/docs/licensing.md).
+
+## Privacy
+
+X360 Rover runs on your machine and sends no telemetry to X360 AI Tech. It sends requests to the APIs and authentication servers you configure. If you use GitHub Copilot, Cursor or an MCP host, those optional integrations may share collection details and redacted results with that assistant provider. See [PRIVACY.md](https://github.com/X360-Technologies/x360-rover/blob/develop/PRIVACY.md) and the [X360 AI privacy policy](https://x360aitech.com/privacy).
+
+X360 Rover is an independent product of X360 Technologies Limited. Microsoft, Visual Studio, Visual Studio Code and GitHub are trademarks of the Microsoft group of companies. Other product names, including Cursor, Postman, Bruno, Insomnia, gRPC and GraphQL, are trademarks of their respective owners and are used only to describe compatibility or alternatives. X360 Technologies Limited is not affiliated with or endorsed by their owners.

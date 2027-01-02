@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- 1.3.1: Adds license clarifications (commercial CI/CD definition, evaluation period, governing law), privacy and trademark notices, and third-party license notices. No functional changes.
+
 ## 1.3.0
 
 - The Workflows view lists workflow files and runs them.

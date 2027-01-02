@@ -38,7 +38,7 @@ describe("CLI commands and UX", () => {
     expect(runHelp.stdout).toContain("Prefer X360_CLIENT_CERT_PASSPHRASE");
     expect(runHelp.stdout).toContain("shell history");
     const version = await run(["--version"]);
-    expect(version.stdout).toContain("1.3.0");
+    expect(version.stdout).toContain("1.3.1");
   });
 
   it("does not print a client certificate passphrase", async () => {
