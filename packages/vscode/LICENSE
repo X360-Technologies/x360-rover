@@ -29,6 +29,8 @@ You may not use the software in a commercial continuous-integration or
 continuous-delivery pipeline, or offer it as a hosted or managed service,
 unless you have a commercial license from X360 AI Tech.
 
+A commercial continuous-integration or continuous-delivery pipeline is any automated pipeline used by or for a business or other organization in connection with its commercial products or services. You may use the software without a commercial license in pipelines for personal, educational or other non-commercial projects. You may also use the software in a commercial pipeline solely to evaluate it, for no more than 30 days. Whether the command-line runner detects a pipeline or enforces a license-key check does not change these terms.
+
 The command-line runner enforces this by requiring a valid
 X360_LICENSE_KEY in detected CI environments. Local runs do not require a
 key.
@@ -58,11 +60,18 @@ FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
 
 8. Limitation of liability
 
-IN NO EVENT SHALL X360 AI TECH BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
-LIABILITY ARISING FROM THE SOFTWARE OR THE USE OF THE SOFTWARE.
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, X360 TECHNOLOGIES LIMITED SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR THE USE OF THE SOFTWARE. NOTHING IN THIS LICENSE EXCLUDES OR LIMITS LIABILITY THAT CANNOT BE EXCLUDED OR LIMITED UNDER APPLICABLE LAW.
 
 9. Termination
 
-This license ends automatically if you breach it. Sections 6–8 survive.
+This license ends automatically if you breach it. Sections 6–8, 10 and 11 survive.
+
+10. Third-party components
+
+Third-party components included in the software remain subject to their own licenses. Nothing in this license restricts rights granted under those licenses.
+
+11. Governing law
+
+This license is governed by the laws of the Province of Ontario and the federal laws of Canada applicable there. The courts located in Toronto, Ontario have exclusive jurisdiction, except where applicable law gives a user a mandatory right to bring proceedings elsewhere.
 
 Contact: support@x360aitech.com · https://x360aitech.com

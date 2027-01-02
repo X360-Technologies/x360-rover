@@ -3829,7 +3829,9 @@ X360 Rover is **source-available**, not OSI open source. The license text is [LI
 
 You may not use the software in a commercial continuous-integration or continuous-delivery pipeline, or offer it as a hosted or managed service, unless you have a commercial license from X360 AI Tech.
 
-The CLI requires a valid `X360_LICENSE_KEY` in detected CI environments. Local runs do not require a key. For a short evaluation, set `X360_LICENSE_GRACE=eval`.
+A commercial continuous-integration or continuous-delivery pipeline is any automated pipeline used by or for a business or other organization in connection with its commercial products or services. You may use the software without a commercial license in pipelines for personal, educational or other non-commercial projects. You may also use the software in a commercial pipeline solely to evaluate it, for no more than 30 days. Whether the command-line runner detects a pipeline or enforces a license-key check does not change these terms.
+
+The CLI requires a valid `X360_LICENSE_KEY` in detected CI environments. Local runs do not require a key. For a commercial-pipeline evaluation of no more than 30 days, set `X360_LICENSE_GRACE=eval`.
 
 This site does not publish commercial prices. Contact [support@x360aitech.com](mailto:support@x360aitech.com) or [x360aitech.com](https://x360aitech.com/).
 

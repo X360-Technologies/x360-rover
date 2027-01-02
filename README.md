@@ -76,6 +76,7 @@ Read the docs on GitHub, starting at [docs/README.md](docs/README.md).
 - [Security](docs/security.md)
 - [FAQ](docs/faq.md)
 - [Licensing](docs/licensing.md)
+- [Privacy](PRIVACY.md)
 - [Changelog](docs/changelog.md)
 
 Publisher: **X360 AI Tech** · X360 Technologies Limited · [https://x360aitech.com](https://x360aitech.com).
@@ -302,3 +303,7 @@ Local runs never need a key. Commercial CI/CD needs `X360_LICENSE_KEY`.
 - `packages/vscode` — editor extension
 - `examples/jsonplaceholder` — sample collection
 - `tools/license` — key generation and signing
+
+X360 Rover runs on your machine and sends no telemetry to X360 AI Tech.
+
+X360 Rover is an independent product of X360 Technologies Limited. Microsoft, Visual Studio, Visual Studio Code and GitHub are trademarks of the Microsoft group of companies. Other product names, including Cursor, Postman, Bruno, Insomnia, gRPC and GraphQL, are trademarks of their respective owners and are used only to describe compatibility or alternatives. X360 Technologies Limited is not affiliated with or endorsed by their owners.

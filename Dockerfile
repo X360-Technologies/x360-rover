@@ -4,6 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY packages ./packages
 COPY tsconfig.base.json ./
+COPY THIRD_PARTY_NOTICES ./
 RUN npm install && npm run build -w @x360ai/rover-core && npm run build -w @x360ai/rover
 ENV PATH="/app/packages/cli/dist:${PATH}"
 WORKDIR /work
